@@ -1,0 +1,80 @@
+# =========================================
+# Global Line Ending Normalization
+# =========================================
+* text=auto eol=lf
+
+# Force specific text-based files to use LF
+*.dart      text eol=lf
+*.yaml      text eol=lf
+*.yml       text eol=lf
+*.md        text eol=lf
+*.json      text eol=lf
+*.gitignore text eol=lf
+*.gitattributes text eol=lf
+*.xml       text eol=lf
+*.gradle    text eol=lf
+*.properties text eol=lf
+*.java      text eol=lf
+*.kt        text eol=lf
+*.swift     text eol=lf
+*.m         text eol=lf
+*.mm        text eol=lf
+*.c         text eol=lf
+*.cpp       text eol=lf
+*.h         text eol=lf
+*.html      text eol=lf
+*.css       text eol=lf
+*.js        text eol=lf
+
+# =========================================
+# Binary Files (Prevent text diffs)
+# =========================================
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.ttc binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.mov binary
+*.pdf binary
+*.zip binary
+*.jar binary
+*.aab binary
+*.apk binary
+
+# =========================================
+# Lock Files (Do not merge)
+# =========================================
+pubspec.lock merge=ours
+package-lock.json merge=ours
+yarn.lock merge=ours
+
+# =========================================
+# Improve GitHub Linguist Stats
+# =========================================
+# Tell GitHub Linguist that main language is Dart
+*.dart linguist-detectable=true
+*.dart linguist-language=Dart
+
+# De-emphasize platform boilerplate code (Android/iOS)
+android/** linguist-vendored
+ios/**     linguist-vendored
+macos/**   linguist-vendored
+linux/**   linguist-vendored
+windows/** linguist-vendored
+web/**     linguist-vendored
+
+# Keep lib/ highly weighted
+lib/** linguist-detectable=true
+
+# =========================================
+# Fix Flutter Generated Files' Diffs
+# =========================================
+*.arb text eol=lf
+*.lock text eol=lf

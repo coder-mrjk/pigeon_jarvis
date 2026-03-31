@@ -1,0 +1,88 @@
+# Minimal .gitignore for files that are safe to regenerate
+
+# Flutter / Dart tool outputs
+/build/
+/.dart_tool/
+.packages
+.package_config.json
+pubspec.lock
+
+# Pub caches / temp
+/.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Generated plugin registrants and cmake files (platform-specific build artifacts)
+**/generated_plugin_registrant.*
+**/generated_plugins.cmake
+
+# Android (IDE/gradle generated)
+android/.gradle/
+android/local.properties
+android/captures/
+
+# iOS (CocoaPods / Xcode derived data)
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/.last_build_id
+ios/Flutter/ephemeral/
+ios/**/xcuserdata/
+ios/**/DerivedData/
+
+# macOS
+macos/Flutter/ephemeral/
+macos/Pods/
+
+# Windows
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugin_registrant.h
+windows/flutter/generated_plugins.cmake
+
+# Linux
+linux/flutter/generated_plugin_registrant.cc
+linux/flutter/generated_plugin_registrant.h
+linux/flutter/generated_plugins.cmake
+
+# Web build output
+web/build/
+
+# NOTE:
+# This .gitignore intentionally excludes IDE/editor files and OS artifacts
+# (e.g. .idea/, .vscode/, *.iml, .DS_Store) so they can be tracked if you
+# prefer to keep them in the repo. Only files that are reliably regenerable
+# by Flutter/Gradle/CocoaPods/pub commands are ignored here.
+
+# ================================
+# Editor / IDE files (ignored)
+# ================================
+# Visual Studio Code
+.vscode/
+
+# JetBrains (Android Studio / IntelliJ / Rider)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# macOS / Windows common files
+.DS_Store
+Thumbs.db
+
+# ================================
+# Testing logs / test reports (ignored)
+# ================================
+# Generic log files produced by tests or CI
+*.log
+
+# Common test result/report directories
+test-results/
+test_output/
+
+# Common test report files
+junit*.xml
+*.trx

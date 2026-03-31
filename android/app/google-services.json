@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "45803535223",
+    "project_id": "pigeon-6",
+    "storage_bucket": "pigeon-6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:45803535223:android:00e080c1cd557830bcff72",
+        "android_client_info": {
+          "package_name": "com.karthi.pigeon"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "45803535223-n1q48vpn7mu5t6m852986gbfah370312.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.karthi.pigeon",
+            "certificate_hash": "88432d8b3af98b47ff7a19d0ba13ae40e298da48"
+          }
+        },
+        {
+          "client_id": "45803535223-ca0gq78089ce9ofjj67aio0tdb4e0art.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBn1aXTD4YxNHuWVF63MfAJRY4f6P_fbrc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "45803535223-ca0gq78089ce9ofjj67aio0tdb4e0art.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "45803535223-tdstf549evmmuu56bb56qto811912u1l.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.karthi.pigeon"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

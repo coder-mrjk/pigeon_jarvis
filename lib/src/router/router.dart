@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../pages/auth/splash_screen.dart';
+import '../pages/auth/login_screen.dart';
+import '../pages/auth/register_screen.dart';
+import '../pages/auth/forgot_password_screen.dart';
+import '../pages/auth/onboarding_screen.dart';
+import '../pages/home/home_screen.dart';
+import '../pages/chat/chat_screen.dart';
+import '../pages/groups/groups_screen.dart';
+import '../pages/groups/communities_screen.dart';
+import '../pages/ai/ai_home_screen.dart';
+import '../pages/search/search_screen.dart';
+import '../pages/profile/profile_screen.dart';
+import '../pages/profile/edit_profile_screen.dart';
+import '../pages/profile/linked_devices_screen.dart';
+import '../pages/profile/notifications_screen.dart';
+import '../pages/profile/user_profile_screen.dart';
+import '../pages/profile/about_screen.dart';
+import '../pages/profile/help_screen.dart';
+import '../pages/profile/friends_screen.dart';
+import '../pages/profile/inbox_screen.dart';
+import '../widgets/glass/glass_navigation_bar.dart';
+
+/// PIGEON Router — GoRouter configuration
+final pigeonRouter = GoRouter(
+  initialLocation: '/',
+  routes: [
+    // ─── Auth Routes ──────────────────────────────
+    GoRoute(
+      path: '/',
+      builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: '/register',
+      builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: '/forgot-password',
+      builder: (context, state) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingScreen(),
+    ),
+
+    // ─── Chat Route (outside shell — no bottom nav) ──
+    GoRoute(
+      path: '/chat/:chatId',
+      builder: (context, state) {
+        final chatId = state.pathParameters['chatId'] ?? 'chat_1';
+        return ChatScreen(chatId: chatId);
+      },
+    ),
+
+    // ─── Main App Shell (with bottom nav) ──────────
+    ShellRoute(
+      builder: (context, state, child) =>
+          _MainShell(child: child),
+      routes: [
+        GoRoute(
+          path: '/home',
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: HomeScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/groups',
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: GroupsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/communities',
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: CommunitiesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/ai',
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: AIHomeScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/search',
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: SearchScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/profile',
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: ProfileScreen(),
+          ),
+        ),
+      ],
+    ),
+    
+    // ─── Profile Sub-Routes (outside shell) ─────────
+    GoRoute(
+      path: '/profile/edit',
+      builder: (context, state) => const EditProfileScreen(),
+    ),
+    GoRoute(
+      path: '/profile/linked-devices',
+      builder: (context, state) => const LinkedDevicesScreen(),
+    ),
+    GoRoute(
+      path: '/profile/notifications',
+      builder: (context, state) => const NotificationsScreen(),
+    ),
+    GoRoute(
+      path: '/profile/about',
+      builder: (context, state) => const AboutScreen(),
+    ),
+    GoRoute(
+      path: '/profile/help',
+      builder: (context, state) => const HelpScreen(),
+    ),
+    GoRoute(
+      path: '/profile/friends',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        final tab = extra?['tab'] as int? ?? 0;
+        return FollowersScreen(initialTab: tab);
+      },
+    ),
+    GoRoute(
+      path: '/profile/followers',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        final tab = extra?['tab'] as int? ?? 0;
+        return FollowersScreen(initialTab: tab);
+      },
+    ),
+    GoRoute(
+      path: '/profile/inbox',
+      builder: (context, state) => const InboxScreen(),
+    ),
+    GoRoute(
+      path: '/user/:userId',
+      builder: (context, state) {
+        final userId = state.pathParameters['userId'] ?? '';
+        return UserProfileScreen(userId: userId);
+      },
+    ),
+  ],
+);
+
+/// Main app shell with glass bottom navigation bar
+class _MainShell extends StatelessWidget {
+  final Widget child;
+  const _MainShell({required this.child});
+
+  static const _paths = ['/home', '/groups', '/ai', '/search', '/profile'];
+
+  int _getCurrentIndex(BuildContext context) {
+    final location = GoRouterState.of(context).uri.path;
+    final index = _paths.indexWhere((path) => location.startsWith(path));
+    return index >= 0 ? index : 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentIndex = _getCurrentIndex(context);
+
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: child,
+      bottomNavigationBar: GlassNavigationBar(
+        currentIndex: currentIndex,
+        onTap: (index) {
+          context.go(_paths[index]);
+        },
+      ),
+    );
+  }
+}
