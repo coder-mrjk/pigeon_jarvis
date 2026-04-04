@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +8,6 @@ import '../../theme/pigeon_colors.dart';
 import '../../theme/pigeon_spacing.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../services/user_service.dart';
-import '../../services/firestore_service.dart';
 import '../../state/chat_providers.dart';
 import '../../widgets/avatar_widget.dart';
 import '../../widgets/glass/glass_card.dart';
@@ -727,15 +725,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
         currentUserId,
         targetUser.id,
       );
-      if (mounted) {
-        context.push('/chat/${chat.id}');
-      }
+      if (!context.mounted) return;
+      context.push('/chat/${chat.id}');
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: PigeonColors.red(context)),
-        );
-      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e'), backgroundColor: PigeonColors.red(context)),
+      );
     }
   }
 }

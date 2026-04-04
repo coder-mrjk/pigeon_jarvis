@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -7,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gap/gap.dart';
 import '../../theme/pigeon_colors.dart';
-import '../../theme/pigeon_spacing.dart';
 import '../../services/notification_service.dart';
 import '../../widgets/glass/glass_card.dart';
 
@@ -214,7 +212,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           Switch.adaptive(
                             value: _isEnabled,
                             onChanged: _toggleNotifications,
-                            activeColor: PigeonColors.green(context),
+                            activeTrackColor: PigeonColors.green(context),
                           ),
                         ],
                       ),

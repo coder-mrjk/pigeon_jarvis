@@ -35,8 +35,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final List<TextEditingController> _linkTitleControllers = [];
   final List<TextEditingController> _linkUrlControllers = [];
 
-
-  String _selectedAvatar = '';
   int _selectedAvatarIndex = 0;
   bool _isLoading = false;
   bool _initialized = false;
@@ -85,7 +83,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _pronounsController.text = user.pronouns ?? '';
     _locationController.text = user.location ?? '';
     _websiteController.text = user.website ?? '';
-    _selectedAvatar = user.avatarValue;
     _selectedAvatarIndex = _avatarEmojis.indexOf(user.avatarValue);
     if (_selectedAvatarIndex < 0) _selectedAvatarIndex = 0;
 
@@ -424,7 +421,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               onTap: () {
                 setState(() {
                   _selectedAvatarIndex = index;
-                  _selectedAvatar = _avatarEmojis[index];
                 });
               },
               child: AnimatedContainer(
@@ -698,7 +694,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
 
   Widget _buildShareCard(BuildContext context, dynamic user) {
-    final dark = PigeonColors.isDark(context);
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),

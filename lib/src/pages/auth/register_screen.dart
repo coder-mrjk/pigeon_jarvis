@@ -98,6 +98,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (mounted) {
         final userService = ref.read(userServiceProvider);
         final pigeonUser = await userService.getUser(result.user!.uid);
+        if (!mounted) return;
         if (pigeonUser == null) {
           context.go('/onboarding');
         } else {

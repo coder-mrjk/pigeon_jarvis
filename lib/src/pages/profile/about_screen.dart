@@ -4,7 +4,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gap/gap.dart';
 import '../../theme/pigeon_colors.dart';
-import '../../theme/pigeon_spacing.dart';
 import '../../widgets/glass/glass_card.dart';
 
 /// PIGEON™ — Professional About Screen

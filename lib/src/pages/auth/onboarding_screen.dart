@@ -13,6 +13,7 @@ import '../../services/firebase_auth_service.dart';
 import '../../services/user_service.dart';
 import '../../models/user_model.dart';
 import '../../state/auth_state.dart';
+import 'package:flutter/services.dart';
 
 /// PIGEON Onboarding Wizard — Multi-step profile setup (Theme-Aware)
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -493,6 +494,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               controller: _usernameController,
               hintText: 'Choose a username',
               textInputAction: TextInputAction.done,
+              inputFormatters: [
+                TextInputFormatter.withFunction((oldValue, newValue) {
+                  return newValue.copyWith(text: newValue.text.toLowerCase());
+                }),
+              ],
               prefixIcon: Padding(
                 padding: const EdgeInsets.only(left: 16, right: 4),
                 child: Text('@',

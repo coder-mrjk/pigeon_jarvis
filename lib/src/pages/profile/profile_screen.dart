@@ -14,9 +14,9 @@ import '../../state/auth_state.dart';
 import '../../services/user_service.dart';
 import '../../widgets/avatar_widget.dart';
 import '../../widgets/glass/glass_card.dart';
-import '../../widgets/create_bottom_sheet.dart';
 import '../../widgets/glass/glass_fab.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 /// PIGEON™ — Profile Screen (Theme-Aware)
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -834,6 +834,7 @@ class ProfileScreen extends ConsumerWidget {
                 GestureDetector(
                   onTap: () {
                     final shareText = 'Connect with me on PIGEON™: @${user.username}\nhttps://pigeon.app/user/${user.id}';
+                    // ignore: deprecated_member_use
                     Share.share(shareText);
                   },
                   child: Container(
@@ -1483,6 +1484,7 @@ class ProfileScreen extends ConsumerWidget {
                               
                               try {
                                 final authUser = ref.read(firebaseAuthProvider).currentUser;
+                                if (authUser == null) return;
                                   final userService = ref.read(userServiceProvider);
                                   // Backup user in case auth deletion fails
                                   final userDoc = await userService.getUser(authUser.uid);

@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gap/gap.dart';
 import '../../theme/pigeon_colors.dart';
-import '../../theme/pigeon_spacing.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../services/user_service.dart';
 import '../../widgets/avatar_widget.dart';

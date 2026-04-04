@@ -88,6 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         // Check if user has a profile — if not, send to onboarding
         final userService = ref.read(userServiceProvider);
         final pigeonUser = await userService.getUser(result.user!.uid);
+        if (!mounted) return;
         if (pigeonUser == null) {
           context.go('/onboarding');
         } else {

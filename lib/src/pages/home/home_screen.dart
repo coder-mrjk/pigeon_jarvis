@@ -82,6 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: TextButton(
               onPressed: () async {
                 await service.markInitialPromptShown();
+                if (!ctx.mounted) return;
                 Navigator.pop(ctx);
                 await service.requestPermission();
               },
@@ -514,7 +515,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       builder: (context, snapshot) {
         final partner = snapshot.data;
         final partnerName = partner?.displayName ?? "User ${partnerId.substring(0, min(5, partnerId.length))}";
-        final isAI = false; // Add real logic once Profiles/Bots are synced.
+        // ignore: dead_code
+        bool isAI = partner?.id == 'bot'; // Add real logic once Profiles/Bots are synced.
         final isOnline = partner?.isCurrentlyOnline ?? false;
         final myUnreadCount = chat.unreadCounts[currentUser?.uid] ?? 0;
 
@@ -548,6 +550,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Expanded(
                             child: Row(
                               children: [
+                                // ignore: dead_code
                                 if (isAI)
                                   Container(
                                     margin: const EdgeInsets.only(right: 6),
@@ -795,28 +798,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 final firestoreService = ref.read(firestoreServiceProvider);
                                 
                                 final targetUser = await userService.getUserByEmail(email);
+                                if (!ctx.mounted) return;
                                 if (targetUser == null) {
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: const Text('User not found with that email'),
-                                        backgroundColor: PigeonColors.red(context),
-                                      ),
-                                    );
-                                  }
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(
+                                      content: const Text('User not found with that email'),
+                                      backgroundColor: PigeonColors.red(ctx),
+                                    ),
+                                  );
                                   setState(() => isSearching = false);
                                   return;
                                 }
                                 
                                 if (targetUser.id == currentUserId) {
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: const Text('You cannot message yourself'),
-                                        backgroundColor: PigeonColors.red(context),
-                                      ),
-                                    );
-                                  }
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(
+                                      content: const Text('You cannot message yourself'),
+                                      backgroundColor: PigeonColors.red(ctx),
+                                    ),
+                                  );
                                   setState(() => isSearching = false);
                                   return;
                                 }
@@ -826,9 +826,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   targetUser.id, 
                                 );
                                 
-                                if (mounted) {
+                                if (ctx.mounted) {
                                   Navigator.pop(ctx);
-                                  context.push('/chat/${chat.id}');
+                                  ctx.push('/chat/${chat.id}');
                                 }
                               } catch (e) {
                                 setState(() => isSearching = false);

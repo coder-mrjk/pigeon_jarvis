@@ -10,7 +10,6 @@ import '../../theme/pigeon_colors.dart';
 import '../../theme/pigeon_spacing.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../services/user_service.dart';
-import '../../services/firestore_service.dart';
 import '../../state/chat_providers.dart';
 import '../../widgets/avatar_widget.dart';
 import '../../widgets/glass/glass_card.dart';
@@ -233,7 +232,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               // Tabs
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
+                child: SizedBox(
                   height: 36,
                   child: TabBar(
                     controller: _tabController,
@@ -401,26 +400,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                         if (user.isPrivate) {
                           await ref.read(userServiceProvider).sendFollowRequest(
                                 currentUser.uid, user.id);
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Follow request sent to ${user.displayName}'),
-                                backgroundColor: PigeonColors.green(context),
-                              ),
-                            );
-                          }
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Follow request sent to ${user.displayName}'),
+                              backgroundColor: PigeonColors.green(context),
+                            ),
+                          );
                         } else {
                           await ref.read(userServiceProvider).followUser(
                                 currentUser.uid, user.id);
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Now following ${user.displayName}!'),
-                                backgroundColor: PigeonColors.green(context),
-                              ),
-                            );
-                            _performSearch(_searchController.text.trim());
-                          }
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Now following ${user.displayName}!'),
+                              backgroundColor: PigeonColors.green(context),
+                            ),
+                          );
+                          _performSearch(_searchController.text.trim());
                         }
                       },
                       child: Container(
@@ -438,24 +435,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     onTap: () async {
                       // If private and not following, show message
                       if (user.isPrivate && !isFollowing) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: const Text(
-                                  'Private account. Follow them first to message.'),
-                              backgroundColor: PigeonColors.amber(context),
-                            ),
-                          );
-                        }
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text(
+                                'Private account. Follow them first to message.'),
+                            backgroundColor: PigeonColors.amber(context),
+                          ),
+                        );
                         return;
                       }
                       if (currentUser != null) {
                         final chat = await ref
                             .read(firestoreServiceProvider)
                             .createOrGetDirectChat(currentUser.uid, user.id);
-                        if (mounted) {
-                          context.push('/chat/${chat.id}');
-                        }
+                        if (!context.mounted) return;
+                        context.push('/chat/${chat.id}');
                       }
                     },
                     child: Container(

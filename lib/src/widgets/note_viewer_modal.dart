@@ -8,7 +8,6 @@ import '../theme/pigeon_colors.dart';
 import '../theme/pigeon_spacing.dart';
 import '../models/user_model.dart';
 import '../services/user_service.dart';
-import '../services/firestore_service.dart';
 import '../services/firebase_auth_service.dart';
 import '../state/chat_providers.dart';
 import 'avatar_widget.dart';
