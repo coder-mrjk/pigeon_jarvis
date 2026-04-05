@@ -45,15 +45,15 @@ post_install do |installer|
       end
       # Remove stale Metal toolchain search paths that may not exist on this machine
       # This fixes ld: warning: search path not found errors on macOS beta
-      if config.build_settings['LIBRARY_SEARCH_PATHS']
-        config.build_settings['LIBRARY_SEARCH_PATHS'] = config.build_settings['LIBRARY_SEARCH_PATHS'].reject do |path|
+      ['LIBRARY_SEARCH_PATHS', 'SWIFT_INCLUDE_PATHS', 'FRAMEWORK_SEARCH_PATHS'].each do |key|
+        value = config.build_settings[key]
+        next unless value
+        # Value may be a String (single path) or Array — normalize to Array first
+        paths = Array(value).flat_map { |v| v.split(' ') }
+        filtered = paths.reject do |path|
           path.include?('com.apple.MobileAsset.MetalToolchain') || path.include?('com.apple.security.cryptexd')
         end
-      end
-      if config.build_settings['SWIFT_INCLUDE_PATHS']
-        config.build_settings['SWIFT_INCLUDE_PATHS'] = config.build_settings['SWIFT_INCLUDE_PATHS'].reject do |path|
-          path.include?('com.apple.MobileAsset.MetalToolchain') || path.include?('com.apple.security.cryptexd')
-        end
+        config.build_settings[key] = filtered
       end
     end
   end
