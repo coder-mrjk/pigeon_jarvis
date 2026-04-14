@@ -137,12 +137,12 @@ class DeviceInfoHelper {
       osName = 'macOS';
     } else if (platform.contains('Win')) {
       osName = 'Windows';
-    } else if (platform.contains('Linux')) {
-      osName = 'Linux';
     } else if (platform.contains('Android')) {
       osName = 'Android';
     } else if (platform.contains('iPhone') || platform.contains('iPad')) {
       osName = 'iOS';
+    } else if (platform.contains('Linux')) {
+      osName = 'Linux';
     }
 
     return {

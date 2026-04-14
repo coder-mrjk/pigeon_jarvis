@@ -14,6 +14,7 @@ import '../../services/user_service.dart';
 import '../../widgets/avatar_widget.dart';
 import '../../widgets/glass/glass_card.dart';
 import '../../widgets/glass/glass_input_field.dart';
+import '../../widgets/pigeon_emoji_picker.dart';
 
 /// PIGEON™ — Instagram-Style Edit Profile Screen
 class EditProfileScreen extends ConsumerStatefulWidget {
@@ -27,6 +28,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _nameController = TextEditingController();
   final _usernameController = TextEditingController();
   final _bioController = TextEditingController();
+  final _bioFocusNode = FocusNode();
   final _pronounsController = TextEditingController();
   final _locationController = TextEditingController();
   final _websiteController = TextEditingController();
@@ -38,6 +40,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   int _selectedAvatarIndex = 0;
   bool _isLoading = false;
   bool _initialized = false;
+  bool _showBioEmojiPicker = false;
 
   // Username availability check
   Timer? _usernameDebounce;
@@ -59,6 +62,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _nameController.dispose();
     _usernameController.dispose();
     _bioController.dispose();
+    _bioFocusNode.dispose();
     _pronounsController.dispose();
     _locationController.dispose();
     _websiteController.dispose();
@@ -95,6 +99,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
     _usernameController.addListener(_onUsernameChanged);
     _nameController.addListener(_onDisplayNameChanged);
+    _bioFocusNode.addListener(() {
+      if (_bioFocusNode.hasFocus && _showBioEmojiPicker) {
+        setState(() => _showBioEmojiPicker = false);
+      }
+    });
     _initialized = true;
   }
 
@@ -215,6 +224,39 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
+  void _showPronounsBottomSheet() {
+    final initial = _pronounsController.text.split('/').where((e) => e.trim().isNotEmpty).toList();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _PronounsSelector(initialPronouns: initial),
+    ).then((selected) {
+      if (!mounted) return;
+      if (selected != null && selected is List<String>) {
+        setState(() {
+          _pronounsController.text = selected.join('/');
+        });
+      }
+    });
+  }
+
+  void _showLocationBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const _LocationSelector(),
+    ).then((selected) {
+      if (!mounted) return;
+      if (selected != null && selected is String) {
+        setState(() {
+          _locationController.text = selected;
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = PigeonColors.isDark(context);
@@ -325,11 +367,33 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         const Gap(8),
                         GlassInputField(
                           controller: _bioController,
+                          focusNode: _bioFocusNode,
                           hintText: 'Write about yourself...',
                           maxLines: 4,
                           maxLength: 200,
                           prefixIcon: null,
+                          suffixIcon: IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _showBioEmojiPicker = !_showBioEmojiPicker;
+                                if (_showBioEmojiPicker) {
+                                  _bioFocusNode.unfocus();
+                                } else {
+                                  _bioFocusNode.requestFocus();
+                                }
+                              });
+                            },
+                            icon: Icon(
+                              _showBioEmojiPicker ? Icons.keyboard_rounded : Icons.emoji_emotions_outlined,
+                              color: PigeonColors.textTertiary(context),
+                              size: 20,
+                            ),
+                          ),
                         ),
+                        if (_showBioEmojiPicker) ...[
+                          const Gap(8),
+                          PigeonEmojiPicker(textEditingController: _bioController),
+                        ],
                         const Gap(20),
 
                         // ─── Details ──────────
@@ -337,14 +401,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         const Gap(8),
                         GlassInputField(
                           controller: _pronounsController,
-                          hintText: 'Pronouns',
+                          hintText: 'Add pronouns...',
+                          readOnly: true,
+                          onTap: _showPronounsBottomSheet,
                           prefixIcon: Icon(Icons.person_outline_rounded,
                               color: PigeonColors.textTertiary(context), size: 20),
                         ),
                         const Gap(10),
                         GlassInputField(
                           controller: _locationController,
-                          hintText: 'Location',
+                          hintText: 'Add location...',
+                          readOnly: true,
+                          onTap: _showLocationBottomSheet,
                           prefixIcon: Icon(Icons.location_on_outlined,
                               color: PigeonColors.textTertiary(context), size: 20),
                         ),
@@ -817,5 +885,285 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ),
       ),
     ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.05);
+  }
+}
+
+class _PronounsSelector extends StatefulWidget {
+  final List<String> initialPronouns;
+  const _PronounsSelector({required this.initialPronouns});
+
+  @override
+  State<_PronounsSelector> createState() => _PronounsSelectorState();
+}
+
+class _PronounsSelectorState extends State<_PronounsSelector> {
+  final TextEditingController _searchController = TextEditingController();
+  final List<String> _selectedPronouns = [];
+  
+  static const List<String> _allPronouns = [
+    'he', 'him', 'his', 'she', 'her', 'hers', 'they', 'them', 'theirs', 
+    'ce', 'cir', 'co', 'cos', 'cy', 'ey', 'em', 'eir', 'fae', 'faer', 
+    'mer', 'mers', 'ne', 'nir', 'nirs', 'nee', 'ner', 'per', 'pers', 
+    'te', 'tem', 've', 'ver', 'vis', 'vi', 'vir', 'xe', 'xem', 'xyr', 
+    'ze', 'zir', 'zie', 'hir', 'zhe', 'zher'
+  ];
+
+  List<String> get _filteredPronouns {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return _allPronouns;
+    return _allPronouns.where((p) => p.startsWith(query)).toList();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedPronouns.addAll(widget.initialPronouns);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.7,
+      decoration: BoxDecoration(
+        color: PigeonColors.bgBase(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: PigeonColors.textTertiary(context).withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              'Pronouns',
+              style: GoogleFonts.outfit(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: PigeonColors.textPrimary(context),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: Text(
+              'Add up to 4 pronouns to your profile so people know how to refer to you.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.dmSans(
+                fontSize: 13,
+                color: PigeonColors.textSecondary(context),
+              ),
+            ),
+          ),
+          const Gap(8),
+          if (_selectedPronouns.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _selectedPronouns.map((p) => Chip(
+                  label: Text(p, style: TextStyle(color: PigeonColors.textPrimary(context))),
+                  backgroundColor: PigeonColors.glassFill(context),
+                  deleteIcon: Icon(Icons.close, size: 16, color: PigeonColors.textSecondary(context)),
+                  onDeleted: () {
+                    setState(() => _selectedPronouns.remove(p));
+                  },
+                )).toList(),
+              ),
+            ),
+          const Gap(12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: GlassInputField(
+              controller: _searchController,
+              hintText: 'Search for pronouns...',
+              prefixIcon: Icon(Icons.search, color: PigeonColors.textTertiary(context)),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              itemCount: _filteredPronouns.length,
+              itemBuilder: (context, index) {
+                final p = _filteredPronouns[index];
+                final isSelected = _selectedPronouns.contains(p);
+                return ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  title: Text(p, style: TextStyle(color: PigeonColors.textPrimary(context))),
+                  trailing: isSelected ? Icon(Icons.check, color: PigeonColors.primaryBlue(context)) : null,
+                  onTap: () {
+                    setState(() {
+                      if (isSelected) {
+                        _selectedPronouns.remove(p);
+                      } else {
+                        if (_selectedPronouns.length < 4) {
+                          _selectedPronouns.add(p);
+                          _searchController.clear();
+                        }
+                      }
+                    });
+                  },
+                );
+              },
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 16, left: 20, right: 20, top: 16),
+            decoration: BoxDecoration(
+              color: PigeonColors.bgBase(context),
+              border: Border(top: BorderSide(color: PigeonColors.glassBorder(context))),
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: PigeonColors.primaryBlue(context),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                ),
+                onPressed: () => Navigator.pop(context, _selectedPronouns),
+                child: const Text('Save', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LocationSelector extends StatefulWidget {
+  const _LocationSelector();
+
+  @override
+  State<_LocationSelector> createState() => _LocationSelectorState();
+}
+
+class _LocationSelectorState extends State<_LocationSelector> {
+  final TextEditingController _searchController = TextEditingController();
+  
+  static const List<String> _indianLocations = [
+    'Agartala, Tripura', 'Agra, Uttar Pradesh', 'Ahmedabad, Gujarat', 'Ahmednagar, Maharashtra', 'Aizawl, Mizoram', 'Ajmer, Rajasthan', 'Akola, Maharashtra', 'Alappuzha, Kerala', 'Aligarh, Uttar Pradesh', 'Allahabad, Uttar Pradesh', 'Alwar, Rajasthan', 'Ambala, Haryana', 'Ambernath, Maharashtra', 'Ambattur, Tamil Nadu', 'Amravati, Maharashtra', 'Amreli, Gujarat', 'Amritsar, Punjab', 'Amroha, Uttar Pradesh', 'Anand, Gujarat', 'Anantapur, Andhra Pradesh', 'Ananthapur, Andhra Pradesh', 'Anjar, Gujarat', 'Ankleshwar, Gujarat', 'Arrah, Bihar', 'Asansol, West Bengal', 'Aurangabad, Maharashtra', 'Avadi, Tamil Nadu',
+    'Bahraich, Uttar Pradesh', 'Bally, West Bengal', 'Bangalore, Karnataka', 'Baranagar, West Bengal', 'Barasat, West Bengal', 'Bardhaman, West Bengal', 'Bareilly, Uttar Pradesh', 'Bathinda, Punjab', 'Begusarai, Bihar', 'Belgaum, Karnataka', 'Bellary, Karnataka', 'Berhampore, West Bengal', 'Berhampur, Odisha', 'Bettiah, Bihar', 'Bhagalpur, Bihar', 'Bhalswa Jahangir Pur, Delhi', 'Bharatpur, Rajasthan', 'Bharuch, Gujarat', 'Bhatpara, West Bengal', 'Bhavnagar, Gujarat', 'Bhilai, Chhattisgarh', 'Bhilwara, Rajasthan', 'Bhimavaram, Andhra Pradesh', 'Bhind, Madhya Pradesh', 'Bhiwandi, Maharashtra', 'Bhiwani, Haryana', 'Bhopal, Madhya Pradesh', 'Bhubaneswar, Odisha', 'Bhuj, Gujarat', 'Bidar, Karnataka', 'Bidhannagar, West Bengal', 'Bihar Sharif, Bihar', 'Bijapur, Karnataka', 'Bikaner, Rajasthan', 'Bilaspur, Chhattisgarh', 'Bokaro, Jharkhand', 'Botad, Gujarat', 'Bulandshahr, Uttar Pradesh', 'Burhanpur, Madhya Pradesh', 'Buxar, Bihar',
+    'Chandigarh, Chandigarh', 'Chandrapur, Maharashtra', 'Chapra, Bihar', 'Chennai, Tamil Nadu', 'Chinsurah, West Bengal', 'Chittoor, Andhra Pradesh', 'Coimbatore, Tamil Nadu', 'Cuttack, Odisha', 'Dahod, Gujarat', 'Danapur, Bihar', 'Darbhanga, Bihar', 'Davanagere, Karnataka', 'Deesa, Gujarat', 'Dehradun, Uttarakhand', 'Dehri, Bihar', 'Delhi, NCR', 'Deoghar, Jharkhand', 'Dewas, Madhya Pradesh', 'Dhanbad, Jharkhand', 'Dharmavaram, Andhra Pradesh', 'Dholka, Gujarat', 'Dhule, Maharashtra', 'Dibrugarh, Assam', 'Dindigul, Tamil Nadu', 'Durg, Chhattisgarh', 'Durgapur, West Bengal',
+    'Eluru, Andhra Pradesh', 'Erode, Tamil Nadu', 'Etawah, Uttar Pradesh', 'Faridabad, Haryana', 'Farrukhabad, Uttar Pradesh', 'Fatehpur, Uttar Pradesh', 'Firozabad, Uttar Pradesh', 'Gandhidham, Gujarat', 'Gandhinagar, Gujarat', 'Gaya, Bihar', 'Ghaziabad, Uttar Pradesh', 'Gondal, Gujarat', 'Gopalpur, West Bengal', 'Gudivada, Andhra Pradesh', 'Gulbarga, Karnataka', 'Guna, Madhya Pradesh', 'Guntakal, Andhra Pradesh', 'Guntur, Andhra Pradesh', 'Guwahati, Assam', 'Gwalior, Madhya Pradesh',
+    'Hajipur, Bihar', 'Haldia, West Bengal', 'Hapur, Uttar Pradesh', 'Haridwar, Uttarakhand', 'Hazaribagh, Jharkhand', 'Hindupur, Andhra Pradesh', 'Hospet, Karnataka', 'Howrah, West Bengal', 'Hubli-Dharwad, Karnataka', 'Hyderabad, Telangana', 'Ichalkaranji, Maharashtra', 'Imphal, Manipur', 'Indore, Madhya Pradesh', 'Jabalpur, Madhya Pradesh', 'Jaipur, Rajasthan', 'Jalandhar, Punjab', 'Jalgaon, Maharashtra', 'Jalna, Maharashtra', 'Jamalpur, Bihar', 'Jammu, Jammu and Kashmir', 'Jamnagar, Gujarat', 'Jamshedpur, Jharkhand', 'Jaunpur, Uttar Pradesh', 'Jetpur, Gujarat', 'Jhansi, Uttar Pradesh', 'Jodhpur, Rajasthan', 'Jorhat, Assam', 'Junagadh, Gujarat',
+    'Kadapa, Andhra Pradesh', 'Kakinada, Andhra Pradesh', 'Kalyan-Dombivli, Maharashtra', 'Kamarhati, West Bengal', 'Kanpur, Uttar Pradesh', 'Karawal Nagar, Delhi', 'Karimnagar, Telangana', 'Karnal, Haryana', 'Katihar, Bihar', 'Katni, Madhya Pradesh', 'Khammam, Telangana', 'Khandwa, Madhya Pradesh', 'Kharagpur, West Bengal', 'Kirari Suleman Nagar, Delhi', 'Kishanganj, Bihar', 'Kochi, Kerala', 'Kolhapur, Maharashtra', 'Kolkata, West Bengal', 'Kollam, Kerala', 'Korba, Chhattisgarh', 'Kota, Rajasthan', 'Kottayam, Kerala', 'Kozhikode, Kerala', 'Kulti, West Bengal', 'Kurnool, Andhra Pradesh',
+    'Latur, Maharashtra', 'Loni, Uttar Pradesh', 'Lucknow, Uttar Pradesh', 'Ludhiana, Punjab', 'Machilipatnam, Andhra Pradesh', 'Madanapalle, Andhra Pradesh', 'Madhyamgram, West Bengal', 'Madurai, Tamil Nadu', 'Mahesana, Gujarat', 'Maheshtala, West Bengal', 'Mahbubnagar, Telangana', 'Malda, West Bengal', 'Malegaon, Maharashtra', 'Mangalore, Karnataka', 'Mango, Jharkhand', 'Mathura, Uttar Pradesh', 'Mau, Uttar Pradesh', 'Meerut, Uttar Pradesh', 'Mira-Bhayandar, Maharashtra', 'Mirzapur, Uttar Pradesh', 'Moradabad, Uttar Pradesh', 'Morbi, Gujarat', 'Morena, Madhya Pradesh', 'Motihari, Bihar', 'Mumbai, Maharashtra', 'Munger, Bihar', 'Muzaffarnagar, Uttar Pradesh', 'Muzaffarpur, Bihar', 'Mysore, Karnataka',
+    'Nadiad, Gujarat', 'Nagaon, Assam', 'Nagercoil, Tamil Nadu', 'Nagpur, Maharashtra', 'Naihati, West Bengal', 'Nalgonda, Telangana', 'Nanded, Maharashtra', 'Nandyal, Andhra Pradesh', 'Nangloi Jat, Delhi', 'Nashik, Maharashtra', 'Navi Mumbai, Maharashtra', 'Navsari, Gujarat', 'Nellore, Andhra Pradesh', 'New Delhi, Delhi', 'Nizamabad, Telangana', 'Noida, Uttar Pradesh', 'North Dumdum, West Bengal', 'Ongole, Andhra Pradesh', 'Orai, Uttar Pradesh', 'Ozhukarai, Puducherry',
+    'Palanpur, Gujarat', 'Pali, Rajasthan', 'Pallavaram, Tamil Nadu', 'Panchkula, Haryana', 'Panihati, West Bengal', 'Panipat, Haryana', 'Panvel, Maharashtra', 'Parbhani, Maharashtra', 'Patan, Gujarat', 'Patiala, Punjab', 'Patna, Bihar', 'Pimpri-Chinchwad, Maharashtra', 'Porbandar, Gujarat', 'Proddatur, Andhra Pradesh', 'Puducherry, Puducherry', 'Pune, Maharashtra', 'Purnia, Bihar', 'Raebareli, Uttar Pradesh', 'Raichur, Karnataka', 'Raiganj, West Bengal', 'Raipur, Chhattisgarh', 'Rajahmundry, Andhra Pradesh', 'Rajkot, Gujarat', 'Rajpur Sonarpur, West Bengal', 'Ramagundam, Telangana', 'Rampur, Uttar Pradesh', 'Ranchi, Jharkhand', 'Ratlam, Madhya Pradesh', 'Rewa, Madhya Pradesh', 'Rohtak, Haryana', 'Rourkela, Odisha',
+    'Sagar, Madhya Pradesh', 'Saharanpur, Uttar Pradesh', 'Saharsa, Bihar', 'Salem, Tamil Nadu', 'Sambalpur, Odisha', 'Sambhal, Uttar Pradesh', 'Sangli-Miraj & Kupwad, Maharashtra', 'Sasaram, Bihar', 'Satara, Maharashtra', 'Satna, Madhya Pradesh', 'Secunderabad, Telangana', 'Serampore, West Bengal', 'Shahjahanpur, Uttar Pradesh', 'Shimla, Himachal Pradesh', 'Shivamogga, Karnataka', 'Shivpuri, Madhya Pradesh', 'Sikar, Rajasthan', 'Silchar, Assam', 'Siliguri, West Bengal', 'Singrauli, Madhya Pradesh', 'Sirsa, Haryana', 'Solapur, Maharashtra', 'Sonipat, Haryana', 'South Dumdum, West Bengal', 'Sri Ganganagar, Rajasthan', 'Srinagar, Jammu and Kashmir', 'Sultan Pur Majra, Delhi', 'Surat, Gujarat', 'Surendranagar Dudhrej, Gujarat',
+    'Tadipatri, Andhra Pradesh', 'Tenali, Andhra Pradesh', 'Thane, Maharashtra', 'Thanjavur, Tamil Nadu', 'Thiruvananthapuram, Kerala', 'Thoothukudi, Tamil Nadu', 'Thrissur, Kerala', 'Tiruchirappalli, Tamil Nadu', 'Tirunelveli, Tamil Nadu', 'Tirupati, Andhra Pradesh', 'Tiruvottiyur, Tamil Nadu', 'Tumkur, Karnataka', 'Udaipur, Rajasthan', 'Udupi, Karnataka', 'Ujjain, Madhya Pradesh', 'Ulhasnagar, Maharashtra', 'Uluberia, West Bengal', 'Unnao, Uttar Pradesh', 'Vadodara, Gujarat', 'Valsad, Gujarat', 'Vapi, Gujarat', 'Varanasi, Uttar Pradesh', 'Vasai-Virar, Maharashtra', 'Vellore, Tamil Nadu', 'Vijayawada, Andhra Pradesh', 'Vijayanagaram, Andhra Pradesh', 'Visakhapatnam, Andhra Pradesh', 'Warangal, Telangana', 'Yamunanagar, Haryana'
+  ];
+
+  List<String> get _filteredLocations {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return _indianLocations;
+    return _indianLocations.where((loc) => loc.toLowerCase().contains(query)).toList();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = _searchController.text.trim();
+    final items = _filteredLocations;
+    final showCustomOption = query.isNotEmpty && !items.any((l) => l.toLowerCase() == query.toLowerCase());
+
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.7,
+      decoration: BoxDecoration(
+        color: PigeonColors.bgBase(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: PigeonColors.textTertiary(context).withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              'Location',
+              style: GoogleFonts.outfit(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: PigeonColors.textPrimary(context),
+              ),
+            ),
+          ),
+          const Gap(16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: GlassInputField(
+              controller: _searchController,
+              hintText: 'Search location...',
+              prefixIcon: Icon(Icons.search, color: PigeonColors.textTertiary(context)),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          const Gap(8),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              itemCount: items.length + (showCustomOption ? 2 : 1), 
+              itemBuilder: (context, index) {
+                if (showCustomOption && index == 0) {
+                  return ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                    leading: Icon(Icons.add_location_alt_outlined, color: PigeonColors.primaryBlue(context)),
+                    title: Text('Use "$query"', style: TextStyle(color: PigeonColors.primaryBlue(context))),
+                    onTap: () => Navigator.pop(context, query),
+                  );
+                }
+                final localIndex = showCustomOption ? index - 1 : index;
+                if (localIndex == items.length) {
+                  return ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                    leading: Icon(Icons.public_rounded, color: PigeonColors.textSecondary(context)),
+                    title: Text('Others', style: TextStyle(color: PigeonColors.textSecondary(context))),
+                    onTap: () => Navigator.pop(context, 'Others'),
+                  );
+                }
+                return ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  leading: Icon(Icons.location_on_outlined, color: PigeonColors.textSecondary(context)),
+                  title: Text(items[localIndex], style: TextStyle(color: PigeonColors.textPrimary(context))),
+                  onTap: () => Navigator.pop(context, items[localIndex]),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

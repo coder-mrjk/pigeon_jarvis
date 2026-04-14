@@ -4,21 +4,21 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gap/gap.dart';
-import '../../models/chat_model.dart';
-import '../../services/mock_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../models/group_model.dart';
+import '../../models/community_model.dart';
 import '../../theme/pigeon_colors.dart';
 import '../../theme/pigeon_spacing.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../services/firebase_auth_service.dart';
+import '../../state/chat_providers.dart';
 
-/// PIGEON™ — Groups Screen (Theme-Aware)
+/// PIGEON™ — Groups Screen (Theme-Aware, Real Firestore Data)
 class GroupsScreen extends ConsumerWidget {
   const GroupsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final groupChats = MockData.chats.where((c) => c.type == 'group').toList();
-    final communities = MockData.communities;
+    final groupsAsync = ref.watch(userGroupsStreamProvider);
+    final communitiesAsync = ref.watch(userCommunitiesStreamProvider);
     final dark = PigeonColors.isDark(context);
 
     return Scaffold(
@@ -41,85 +41,49 @@ class GroupsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               _buildAppBar(context),
-
-              // Categories Row
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    _buildCategoryChip(context, 'All Groups', isSelected: true),
-                    const Gap(8),
-                    _buildCategoryChip(context, 'Work'),
-                    const Gap(8),
-                    _buildCategoryChip(context, 'Friends'),
-                  ],
-                ),
-              ).animate(delay: 200.ms).fadeIn(),
-
-              const Gap(16),
-
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   children: [
                     // Groups Section
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-                      child: Text(
-                        'GROUPS',
-                        style: GoogleFonts.outfit(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: PigeonColors.textTertiary(context),
-                          letterSpacing: 1.5,
-                        ),
-                      ),
+                      padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+                      child: Text('GROUPS', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w700, color: PigeonColors.textTertiary(context), letterSpacing: 1.5)),
                     ),
-                    ...groupChats
-                        .map((chat) => _buildGroupItem(context, ref, chat)),
+                    groupsAsync.when(
+                      loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
+                      error: (e, _) => _buildEmptyState(context, '👥', 'No groups yet', 'Create a group to start chatting with your friends!', '/groups/create'),
+                      data: (groups) => groups.isEmpty
+                          ? _buildEmptyState(context, '👥', 'No groups yet', 'Create your first group and invite your friends!', '/groups/create')
+                          : Column(children: groups.map((g) => _buildGroupItem(context, ref, g).animate().fadeIn().slideY(begin: 0.04, end: 0)).toList()),
+                    ),
 
                     const Gap(24),
 
                     // Communities Section
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-                      child: Row(
-                        children: [
-                          Text(
-                            'COMMUNITIES',
-                            style: GoogleFonts.outfit(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: PigeonColors.textTertiary(context),
-                              letterSpacing: 1.5,
-                            ),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: Row(children: [
+                        Text('COMMUNITIES', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w700, color: PigeonColors.textTertiary(context), letterSpacing: 1.5)),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () => context.push('/communities'),
+                          child: ShaderMask(
+                            shaderCallback: (b) => PigeonColors.primaryGradient(context).createShader(b),
+                            child: Text('Explore All', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, color: Colors.white)),
                           ),
-                          const Spacer(),
-                          TextButton(
-                            onPressed: () {
-                              context.push('/communities');
-                            },
-                            child: ShaderMask(
-                              shaderCallback: (bounds) =>
-                                  PigeonColors.primaryGradient(context)
-                                      .createShader(bounds),
-                              child: Text(
-                                'See All',
-                                style: GoogleFonts.dmSans(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ]),
                     ),
-                    ...communities
-                        .map((c) => _buildCommunityItem(context, c)),
-                    const Gap(80),
+                    communitiesAsync.when(
+                      loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
+                      error: (e, _) => _buildEmptyState(context, '🏘️', 'No communities yet', 'Create a community or explore public ones.', '/communities/create'),
+                      data: (communities) => communities.isEmpty
+                          ? _buildEmptyState(context, '🏘️', 'No communities yet', 'Create a community or explore public ones.', '/communities/create')
+                          : Column(children: communities.map((c) => _buildCommunityItem(context, c).animate().fadeIn().slideY(begin: 0.04, end: 0)).toList()),
+                    ),
+                    const Gap(100),
                   ],
                 ),
               ),
@@ -139,17 +103,9 @@ class GroupsScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Row(
             children: [
-              Text(
-                'GROUPS',
-                style: GoogleFonts.outfit(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: PigeonColors.textPrimary(context),
-                  letterSpacing: 2,
-                ),
-              ).animate().fadeIn(duration: 300.ms),
+              Text('GROUPS', style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.w700, color: PigeonColors.textPrimary(context), letterSpacing: 2)).animate().fadeIn(duration: 300.ms),
               const Spacer(),
-              _buildAppBarAction(context, Icons.search_rounded),
+              _buildIconButton(context, Icons.search_rounded),
             ],
           ),
         ),
@@ -157,137 +113,163 @@ class GroupsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAppBarAction(BuildContext context, IconData icon) {
+  Widget _buildIconButton(BuildContext context, IconData icon) {
     return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: PigeonColors.glassFill(context),
-        shape: BoxShape.circle,
-        border:
-            Border.all(color: PigeonColors.glassBorder(context), width: 0.5),
-      ),
+      width: 40, height: 40,
+      decoration: BoxDecoration(color: PigeonColors.glassFill(context), shape: BoxShape.circle, border: Border.all(color: PigeonColors.glassBorder(context), width: 0.5)),
       child: Icon(icon, color: PigeonColors.textSecondary(context), size: 22),
     );
   }
 
-  Widget _buildCategoryChip(BuildContext context, String label,
-      {bool isSelected = false}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        gradient: isSelected ? PigeonColors.primaryGradient(context) : null,
-        color: isSelected ? null : PigeonColors.glassFill(context),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isSelected
-              ? Colors.transparent
-              : PigeonColors.glassBorder(context),
-        ),
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: PigeonColors.primaryBlue(context)
-                      .withValues(alpha: 0.3),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                )
-              ]
-            : null,
-      ),
-      child: Text(
-        label,
-        style: GoogleFonts.dmSans(
-          fontSize: 13,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-          color:
-              isSelected ? Colors.white : PigeonColors.textSecondary(context),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGroupItem(BuildContext context, WidgetRef ref, Chat chat) {
-    final groupData = MockData.groups.firstWhere(
-      (g) => g.id == chat.id,
-      orElse: () => MockData.groups.first,
-    );
-    final currentUser = ref.read(firebaseAuthProvider).currentUser;
-    final myUnreadCount = chat.unreadCounts[currentUser?.uid] ?? 0;
+  Widget _buildGroupItem(BuildContext context, WidgetRef ref, Group group) {
+    final chatId = group.chatId;
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => context.push('/chat/${chat.id}'),
+          onTap: chatId != null ? () => context.push('/chat/$chatId') : null,
           borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: PigeonColors.glassFill(context),
               borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
               border: Border.all(color: PigeonColors.glassBorder(context)),
             ),
-            child: Row(
-              children: [
-                // Group Avatar
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: PigeonColors.primaryBlue(context)
-                        .withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Center(
-                    child: Text(
-                      groupData.avatarValue,
-                      style: const TextStyle(fontSize: 24),
-                    ),
-                  ),
+            child: Row(children: [
+              Container(
+                width: 50, height: 50,
+                decoration: BoxDecoration(
+                  gradient: PigeonColors.primaryGradient(context),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [BoxShadow(color: PigeonColors.primaryBlue(context).withValues(alpha: 0.25), blurRadius: 8)],
                 ),
-                const Gap(16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        groupData.groupName,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: PigeonColors.textPrimary(context),
-                        ),
-                      ),
-                      const Gap(4),
-                      Text(
-                        '${groupData.members.length} members',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          color: PigeonColors.textTertiary(context),
-                        ),
+                child: Center(child: Text(group.avatarValue, style: const TextStyle(fontSize: 26))),
+              ),
+              const Gap(14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(group.groupName, style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context))),
+                  const Gap(3),
+                  Row(children: [
+                    Text('${group.members.length} member${group.members.length == 1 ? '' : 's'}',
+                      style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textTertiary(context))),
+                    if (group.communityId != null) ...[
+                      const Gap(6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(color: PigeonColors.violet(context).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
+                        child: Text('In Community', style: GoogleFonts.dmSans(fontSize: 10, color: PigeonColors.violet(context), fontWeight: FontWeight.w600)),
                       ),
                     ],
-                  ),
+                  ]),
+                ]),
+              ),
+              Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                if (group.lastMessage != null)
+                  Text(group.lastMessage!, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textTertiary(context))),
+                const Gap(4),
+                Icon(Icons.chevron_right_rounded, color: PigeonColors.textTertiary(context), size: 18),
+              ]),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCommunityItem(BuildContext context, Community community) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => context.push('/community/${community.id}'),
+          borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: PigeonColors.glassFill(context),
+              borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
+              border: Border.all(color: PigeonColors.glassBorder(context)),
+            ),
+            child: Row(children: [
+              Container(
+                width: 50, height: 50,
+                decoration: BoxDecoration(
+                  color: PigeonColors.violet(context).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: PigeonColors.violet(context).withValues(alpha: 0.2)),
                 ),
-                if (myUnreadCount > 0)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      gradient: PigeonColors.primaryGradient(context),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '$myUnreadCount',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                child: Center(child: Text(community.avatarEmoji, style: const TextStyle(fontSize: 26))),
+              ),
+              const Gap(14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(child: Text(community.communityName,
+                      style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context)))),
+                    const Gap(6),
+                    Icon(community.isPublic ? Icons.public_rounded : Icons.lock_rounded,
+                      size: 14, color: community.isPublic ? PigeonColors.green(context) : PigeonColors.amber(context)),
+                  ]),
+                  const Gap(3),
+                  Text('${community.memberCount} member${community.memberCount == 1 ? '' : 's'} · ${community.nestedGroupIds.length} group${community.nestedGroupIds.length == 1 ? '' : 's'}',
+                    style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textTertiary(context))),
+                ]),
+              ),
+              Icon(Icons.chevron_right_rounded, color: PigeonColors.textTertiary(context)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context, String emoji, String title, String subtitle, String route) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(emoji, style: const TextStyle(fontSize: 40)),
+        const Gap(12),
+        Text(title, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context))),
+        const Gap(4),
+        Text(subtitle, textAlign: TextAlign.center, style: GoogleFonts.dmSans(fontSize: 13, color: PigeonColors.textSecondary(context))),
+      ]),
+    );
+  }
+
+  void _showCreateMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: PigeonColors.bgSurface(context),
+              border: Border(top: BorderSide(color: PigeonColors.glassBorder(context))),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Create', style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.w700, color: PigeonColors.textPrimary(context))),
+                const Gap(6),
+                Text('What would you like to create?', style: GoogleFonts.dmSans(fontSize: 14, color: PigeonColors.textSecondary(context))),
+                const Gap(20),
+                _buildCreateOption(ctx, icon: '🗨️', title: 'Group Chat', subtitle: 'Chat with up to 10 of your friends (5 groups max per account)',
+                  onTap: () { Navigator.pop(ctx); ctx.push('/groups/create'); }),
+                const Gap(12),
+                _buildCreateOption(ctx, icon: '🏘️', title: 'Community', subtitle: 'Build a community with nested groups (2 communities max per account)',
+                  onTap: () { Navigator.pop(ctx); ctx.push('/communities/create'); }),
+                const Gap(20),
               ],
             ),
           ),
@@ -296,71 +278,29 @@ class GroupsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildCommunityItem(BuildContext context, dynamic community) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {},
+  Widget _buildCreateOption(BuildContext context, {required String icon, required String title, required String subtitle, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: PigeonColors.glassFill(context),
           borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: PigeonColors.glassFill(context),
-              borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
-              border: Border.all(color: PigeonColors.glassBorder(context)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: PigeonColors.violet(context)
-                        .withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Center(
-                    child: Text(
-                      community.avatarEmoji,
-                      style: const TextStyle(fontSize: 24),
-                    ),
-                  ),
-                ),
-                const Gap(16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        community.communityName,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: PigeonColors.textPrimary(context),
-                        ),
-                      ),
-                      const Gap(4),
-                      Text(
-                        '${community.memberCount} members',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          color: PigeonColors.textTertiary(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.verified_rounded,
-                  color: PigeonColors.accentPink(context),
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
+          border: Border.all(color: PigeonColors.glassBorder(context)),
         ),
+        child: Row(children: [
+          Container(
+            width: 48, height: 48,
+            decoration: BoxDecoration(gradient: PigeonColors.primaryGradient(context), borderRadius: BorderRadius.circular(16)),
+            child: Center(child: Text(icon, style: const TextStyle(fontSize: 24))),
+          ),
+          const Gap(16),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context))),
+            Text(subtitle, style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textSecondary(context))),
+          ])),
+          Icon(Icons.arrow_forward_ios_rounded, size: 14, color: PigeonColors.textTertiary(context)),
+        ]),
       ),
     );
   }
@@ -371,18 +311,14 @@ class GroupsScreen extends ConsumerWidget {
         shape: BoxShape.circle,
         gradient: PigeonColors.primaryGradient(context),
         boxShadow: [
-          BoxShadow(
-            color: PigeonColors.primaryBlue(context).withValues(alpha: 0.35),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
+          BoxShadow(color: PigeonColors.primaryBlue(context).withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 4)),
         ],
       ),
       child: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () => _showCreateMenu(context),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        child: const Icon(Icons.group_add_rounded, color: Colors.white),
+        child: const Icon(Icons.edit_rounded, color: Colors.white, size: 22),
       ),
     );
   }

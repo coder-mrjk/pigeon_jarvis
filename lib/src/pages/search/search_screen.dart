@@ -14,6 +14,7 @@ import '../../state/chat_providers.dart';
 import '../../widgets/avatar_widget.dart';
 import '../../widgets/glass/glass_card.dart';
 import '../../models/user_model.dart';
+import '../../models/community_model.dart';
 
 /// PIGEON™ — Search Screen with Username & Email Search (Theme-Aware)
 class SearchScreen extends ConsumerStatefulWidget {
@@ -28,11 +29,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
   List<PigeonUser> _searchResults = [];
+  List<Community> _communityResults = [];
   bool _isSearching = false;
   bool _hasSearched = false;
 
   late TabController _tabController;
-  final _tabs = const ['All', 'Users', 'Messages'];
+  final _tabs = const ['All', 'Users', 'Communities'];
 
   @override
   void initState() {
@@ -104,9 +106,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         results.removeWhere((u) => u.id == currentUser.uid);
       }
 
+      // Search communities (public + private visible in search)
+      final communityResults = await ref.read(firestoreServiceProvider).searchAllCommunities(query);
+
       if (mounted) {
         setState(() {
           _searchResults = results;
+          _communityResults = communityResults;
           _isSearching = false;
           _hasSearched = true;
         });
@@ -275,203 +281,204 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildSearchContent(BuildContext context) {
-    // If no search query, show suggestions
-    if (!_hasSearched) {
-      return _buildSuggestions(context);
-    }
+    if (!_hasSearched) return _buildSuggestions(context);
+    if (_isSearching) return const Center(child: CircularProgressIndicator());
 
-    // If searching
-    if (_isSearching) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    final hasUsers = _searchResults.isNotEmpty;
+    final hasCommunities = _communityResults.isNotEmpty;
 
-    // No results
-    if (_searchResults.isEmpty) {
+    if (!hasUsers && !hasCommunities) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: PigeonColors.textTertiary(context).withValues(alpha: 0.12),
-              ),
-              child: Icon(Icons.search_off_rounded,
-                  color: PigeonColors.textTertiary(context), size: 28),
-            ),
-            const Gap(12),
-            Text(
-              'No users found',
-              style: GoogleFonts.outfit(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: PigeonColors.textPrimary(context),
-              ),
-            ),
-            const Gap(4),
-            Text(
-              'Try a different username or email',
-              style: GoogleFonts.dmSans(
-                fontSize: 13,
-                color: PigeonColors.textTertiary(context),
-              ),
-            ),
-          ],
-        ),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Container(
+            width: 64, height: 64,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: PigeonColors.textTertiary(context).withValues(alpha: 0.12)),
+            child: Icon(Icons.search_off_rounded, color: PigeonColors.textTertiary(context), size: 28),
+          ),
+          const Gap(12),
+          Text('No results found', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context))),
+          const Gap(4),
+          Text('Try a different username, email or community name', style: GoogleFonts.dmSans(fontSize: 13, color: PigeonColors.textTertiary(context))),
+        ]),
       );
     }
 
-    // Show results
     final currentUser = ref.read(firebaseAuthProvider).currentUser;
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: _searchResults.length,
-      itemBuilder: (context, index) {
-        final user = _searchResults[index];
-        final isFollowing = currentUser != null && user.isFollowedBy(currentUser.uid);
-
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: GlassCard(
-            padding: EdgeInsets.zero,
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              leading: AvatarWidget(
-                displayName: user.displayName,
-                userId: user.id,
-                avatarValue: user.avatarValue,
-                size: 48,
-                showOnlineIndicator: true,
-                isOnline: user.isCurrentlyOnline,
-              ),
-              title: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      user.displayName,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: PigeonColors.textPrimary(context),
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (isFollowing) ...[
-                    const Gap(6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: PigeonColors.primaryBlue(context).withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        'Following',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                          color: PigeonColors.primaryBlue(context),
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (user.isPrivate) ...[
-                    const Gap(6),
-                    Icon(Icons.lock_rounded, size: 12, color: PigeonColors.amber(context)),
-                  ],
-                ],
-              ),
-              subtitle: Text(
-                '@${user.username}',
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  color: PigeonColors.primaryBlue(context),
-                ),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (!isFollowing && currentUser != null)
-                    GestureDetector(
-                      onTap: () async {
-                        if (user.isPrivate) {
-                          await ref.read(userServiceProvider).sendFollowRequest(
-                                currentUser.uid, user.id);
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Follow request sent to ${user.displayName}'),
-                              backgroundColor: PigeonColors.green(context),
-                            ),
-                          );
-                        } else {
-                          await ref.read(userServiceProvider).followUser(
-                                currentUser.uid, user.id);
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Now following ${user.displayName}!'),
-                              backgroundColor: PigeonColors.green(context),
-                            ),
-                          );
-                          _performSearch(_searchController.text.trim());
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: PigeonColors.green(context).withValues(alpha: 0.12),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(Icons.person_add_rounded,
-                            size: 18, color: PigeonColors.green(context)),
-                      ),
-                    ),
-                  const Gap(6),
-                  GestureDetector(
-                    onTap: () async {
-                      // If private and not following, show message
-                      if (user.isPrivate && !isFollowing) {
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text(
-                                'Private account. Follow them first to message.'),
-                            backgroundColor: PigeonColors.amber(context),
-                          ),
-                        );
-                        return;
-                      }
-                      if (currentUser != null) {
-                        final chat = await ref
-                            .read(firestoreServiceProvider)
-                            .createOrGetDirectChat(currentUser.uid, user.id);
-                        if (!context.mounted) return;
-                        context.push('/chat/${chat.id}');
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: PigeonColors.primaryBlue(context)
-                            .withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.chat_bubble_outline_rounded,
-                          size: 18, color: PigeonColors.primaryBlue(context)),
-                    ),
-                  ),
-                ],
-              ),
-              onTap: () => context.push('/user/${user.id}'),
-            ),
-          ),
-        ).animate(delay: Duration(milliseconds: 50 * index)).fadeIn().slideX(begin: 0.05);
-      },
+    return TabBarView(
+      controller: _tabController,
+      children: [
+        // Tab 0: All
+        _buildCombinedResults(context, currentUser),
+        // Tab 1: Users only
+        _buildUserResults(context, currentUser),
+        // Tab 2: Communities only
+        _buildCommunityResults(context, currentUser),
+      ],
     );
+  }
+
+  Widget _buildCombinedResults(BuildContext context, currentUser) {
+    return ListView(padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+      if (_searchResults.isNotEmpty) ..._buildUserItems(context, currentUser),
+      if (_communityResults.isNotEmpty) ..._buildCommunityItems(context, currentUser),
+    ]);
+  }
+
+  Widget _buildUserResults(BuildContext context, currentUser) {
+    if (_searchResults.isEmpty) {
+      return Center(child: Text('No users found', style: GoogleFonts.dmSans(color: PigeonColors.textTertiary(context))));
+    }
+    return ListView(padding: const EdgeInsets.symmetric(horizontal: 16), children: _buildUserItems(context, currentUser));
+  }
+
+  Widget _buildCommunityResults(BuildContext context, currentUser) {
+    if (_communityResults.isEmpty) {
+      return Center(child: Text('No communities found', style: GoogleFonts.dmSans(color: PigeonColors.textTertiary(context))));
+    }
+    return ListView(padding: const EdgeInsets.symmetric(horizontal: 16), children: _buildCommunityItems(context, currentUser));
+  }
+
+  List<Widget> _buildUserItems(BuildContext context, currentUser) {
+    return _searchResults.asMap().entries.map((entry) {
+      final index = entry.key;
+      final user = entry.value;
+      final isFollowing = currentUser != null && user.isFollowedBy(currentUser.uid);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: GlassCard(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            leading: AvatarWidget(
+              displayName: user.displayName,
+              userId: user.id,
+              avatarValue: user.avatarValue,
+              size: 48,
+              showOnlineIndicator: true,
+              isOnline: user.isCurrentlyOnline,
+            ),
+            title: Row(children: [
+              Flexible(child: Text(user.displayName, style: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+              if (isFollowing) ...[const Gap(6), Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: PigeonColors.primaryBlue(context).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)), child: Text('Following', style: GoogleFonts.dmSans(fontSize: 9, fontWeight: FontWeight.w600, color: PigeonColors.primaryBlue(context))))],
+              if (user.isPrivate) ...[const Gap(6), Icon(Icons.lock_rounded, size: 12, color: PigeonColors.amber(context))],
+            ]),
+            subtitle: Text('@${user.username}', style: GoogleFonts.dmSans(fontSize: 13, color: PigeonColors.primaryBlue(context))),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (!isFollowing && currentUser != null)
+                GestureDetector(
+                  onTap: () async {
+                    if (user.isPrivate) {
+                      await ref.read(userServiceProvider).sendFollowRequest(currentUser.uid, user.id);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Follow request sent to ${user.displayName}'), backgroundColor: PigeonColors.green(context)));
+                    } else {
+                      await ref.read(userServiceProvider).followUser(currentUser.uid, user.id);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Now following ${user.displayName}!'), backgroundColor: PigeonColors.green(context)));
+                      _performSearch(_searchController.text.trim());
+                    }
+                  },
+                  child: Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: PigeonColors.green(context).withValues(alpha: 0.12), shape: BoxShape.circle), child: Icon(Icons.person_add_rounded, size: 18, color: PigeonColors.green(context))),
+                ),
+              const Gap(6),
+              GestureDetector(
+                onTap: () async {
+                  if (user.isPrivate && !isFollowing) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('Private account. Follow them first to message.'), backgroundColor: PigeonColors.amber(context)));
+                    return;
+                  }
+                  if (currentUser != null) {
+                    final chat = await ref.read(firestoreServiceProvider).createOrGetDirectChat(currentUser.uid, user.id);
+                    if (!context.mounted) return;
+                    context.push('/chat/${chat.id}');
+                  }
+                },
+                child: Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: PigeonColors.primaryBlue(context).withValues(alpha: 0.12), shape: BoxShape.circle), child: Icon(Icons.chat_bubble_outline_rounded, size: 18, color: PigeonColors.primaryBlue(context))),
+              ),
+            ]),
+            onTap: () => context.push('/user/${user.id}'),
+          ),
+        ),
+      ).animate(delay: Duration(milliseconds: 50 * index)).fadeIn().slideX(begin: 0.05);
+    }).toList();
+  }
+
+  List<Widget> _buildCommunityItems(BuildContext context, currentUser) {
+    return _communityResults.asMap().entries.map((entry) {
+      final index = entry.key;
+      final community = entry.value;
+      final uid = currentUser?.uid ?? '';
+      final isMember = community.members.contains(uid);
+      final hasPending = community.joinRequests.contains(uid);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: GlassCard(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            leading: Container(
+              width: 48, height: 48,
+              decoration: BoxDecoration(
+                gradient: PigeonColors.primaryGradient(context),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Center(child: Text(community.avatarEmoji, style: const TextStyle(fontSize: 24))),
+            ),
+            title: Row(children: [
+              Flexible(child: Text(community.communityName, style: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+              const Gap(6),
+              Icon(community.isPublic ? Icons.public_rounded : Icons.lock_rounded, size: 13, color: community.isPublic ? PigeonColors.green(context) : PigeonColors.amber(context)),
+            ]),
+            subtitle: Text('${community.memberCount} member${community.memberCount == 1 ? '' : 's'} • ${community.isPublic ? 'Public' : 'Private'}',
+              style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textTertiary(context))),
+            trailing: isMember
+                ? GestureDetector(
+                    onTap: () => context.push('/community/${community.id}'),
+                    child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(gradient: PigeonColors.primaryGradient(context), borderRadius: BorderRadius.circular(8)),
+                      child: Text('Open', style: GoogleFonts.dmSans(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white))),
+                  )
+                : hasPending
+                    ? Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(color: PigeonColors.amber(context).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8), border: Border.all(color: PigeonColors.amber(context).withValues(alpha: 0.3))),
+                        child: Text('Pending', style: GoogleFonts.dmSans(fontSize: 12, fontWeight: FontWeight.w600, color: PigeonColors.amber(context))))
+                    : GestureDetector(
+                        onTap: currentUser == null ? null : () async {
+                          if (community.isPublic) {
+                            // Public: send invitation (or direct join if creator)
+                            await ref.read(firestoreServiceProvider).requestJoinCommunity(community.id, uid);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Joined ${community.communityName}! 🎉'), backgroundColor: PigeonColors.green(context)));
+                          } else {
+                            // Private: send join request
+                            await ref.read(firestoreServiceProvider).requestJoinCommunity(community.id, uid);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Join request sent to ${community.communityName} admins.'), backgroundColor: PigeonColors.amber(context)));
+                          }
+                          _performSearch(_searchController.text.trim());
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            gradient: community.isPublic ? PigeonColors.primaryGradient(context) : null,
+                            color: community.isPublic ? null : PigeonColors.amber(context).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                            border: community.isPublic ? null : Border.all(color: PigeonColors.amber(context).withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            community.isPublic ? 'Join' : 'Request',
+                            style: GoogleFonts.dmSans(fontSize: 12, fontWeight: FontWeight.w600,
+                              color: community.isPublic ? Colors.white : PigeonColors.amber(context)),
+                          ),
+                        ),
+                      ),
+            onTap: isMember ? () => context.push('/community/${community.id}') : null,
+          ),
+        ),
+      ).animate(delay: Duration(milliseconds: 50 * index)).fadeIn();
+    }).toList();
   }
 
   Widget _buildSuggestions(BuildContext context) {

@@ -174,6 +174,31 @@ class MockData {
       lastMessageAt: DateTime.now().subtract(const Duration(days: 2)),
       lastMessageSenderId: 'user_6',
     ),
+    // WhatsApp Community Channels
+    Chat(
+      id: 'ch_1',
+      type: 'community_group',
+      parentCommunityId: 'comm_1',
+      isAnnouncement: true,
+      memberRoles: {currentUserId: 'creator', 'user_1': 'admin'},
+      members: [currentUserId, 'user_1', 'user_2', 'user_3', 'user_4', 'user_5', 'user_6'],
+      createdAt: DateTime(2025, 1, 1),
+      lastMessage: 'PIGEON v1 launch date confirmed!',
+      lastMessageAt: DateTime.now().subtract(const Duration(hours: 6)),
+      lastMessageSenderId: currentUserId,
+    ),
+    Chat(
+      id: 'ch_2',
+      type: 'community_group',
+      parentCommunityId: 'comm_1',
+      memberRoles: {currentUserId: 'creator', 'user_4': 'member'},
+      members: [currentUserId, 'user_1', 'user_2', 'user_3', 'user_4', 'user_5', 'user_6'],
+      createdAt: DateTime(2025, 1, 1),
+      lastMessage: 'The new glass theme is beautiful',
+      lastMessageAt: DateTime.now().subtract(const Duration(minutes: 30)),
+      lastMessageSenderId: 'user_4',
+      unreadCounts: {currentUserId: 5},
+    ),
   ];
 
   static String getChatPartnerName(Chat chat) {

@@ -4,12 +4,19 @@ import 'dart:html' as html;
 Future<void> showWebNotification(String title, String body) async {
   if (html.Notification.permission == 'granted') {
     try {
+      final registration = await html.window.navigator.serviceWorker?.ready;
+      if (registration != null) {
+        registration.showNotification(title, {'body': body, 'icon': 'assets/images/pigeon_icon_hq.png'});
+        return;
+      }
+    } catch (e) {
+      // Ignore service worker errors and fallback
+    }
+
+    try {
       html.Notification(title, body: body, icon: 'assets/images/pigeon_icon_hq.png');
     } catch (e) {
-      // Chrome on mobile requires Service Worker
-      html.window.navigator.serviceWorker?.ready.then((registration) {
-        registration.showNotification(title, {'body': body, 'icon': 'assets/images/pigeon_icon_hq.png'});
-      });
+      // Failed to show notification
     }
   }
 }

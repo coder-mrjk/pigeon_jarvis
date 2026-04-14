@@ -22,6 +22,7 @@ class GlassInputField extends StatelessWidget {
   final void Function(String)? onSubmitted;
   final List<TextInputFormatter>? inputFormatters;
   final bool readOnly;
+  final VoidCallback? onTap;
 
   const GlassInputField({
     super.key,
@@ -41,6 +42,7 @@ class GlassInputField extends StatelessWidget {
     this.onSubmitted,
     this.inputFormatters,
     this.readOnly = false,
+    this.onTap,
   });
 
   @override
@@ -53,6 +55,7 @@ class GlassInputField extends StatelessWidget {
           controller: controller,
           focusNode: focusNode,
           readOnly: readOnly,
+          onTap: onTap,
           obscureText: obscureText,
           keyboardType: keyboardType,
           validator: validator,

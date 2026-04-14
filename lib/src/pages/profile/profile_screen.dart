@@ -240,7 +240,7 @@ class ProfileScreen extends ConsumerWidget {
                         'Posts',
                         PigeonColors.violet(context),
                         subtitle: 'Coming Soon',
-                        onTap: () {},
+                        onTap: () => _showUnderDevelopmentDialog(context, 'Posts', Icons.grid_on_rounded, PigeonColors.violet(context)),
                       ),
                       Container(width: 1, height: 30, color: PigeonColors.glassBorder(context)),
                       _buildStatTappable(
@@ -249,7 +249,7 @@ class ProfileScreen extends ConsumerWidget {
                         'Stories',
                         PigeonColors.amber(context),
                         subtitle: 'Coming Soon',
-                        onTap: () {},
+                        onTap: () => _showUnderDevelopmentDialog(context, 'Stories', Icons.amp_stories_rounded, PigeonColors.amber(context)),
                       ),
                     ],
                   ),
@@ -294,10 +294,9 @@ class ProfileScreen extends ConsumerWidget {
                                   border: Border.all(color: PigeonColors.glassBorder(context), width: 0.5),
                                 ),
                                 child: Center(
-                                  child: Icon(
-                                    Icons.auto_awesome_rounded, // placeholder icon for highlights
-                                    color: PigeonColors.textSecondary(context),
-                                    size: 24,
+                                  child: Text(
+                                    highlight['icon'] ?? '✨',
+                                    style: const TextStyle(fontSize: 24),
                                   ),
                                 ),
                               ),

@@ -199,9 +199,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ).animate().fadeIn(duration: 300.ms),
               const Spacer(),
-              GestureDetector(
-                onTap: () => context.push('/profile/inbox'),
-                child: _buildAppBarAction(context, Icons.notifications_none_rounded),
+              StreamBuilder<int>(
+                stream: ref.watch(userServiceProvider).streamFollowRequestCount(user?.id ?? ''),
+                builder: (context, reqSnap) {
+                  return StreamBuilder<List<Map<String, dynamic>>>(
+                    stream: ref.watch(userServiceProvider).streamNotifications(user?.id ?? ''),
+                    builder: (context, notifSnap) {
+                      final reqCount = reqSnap.data ?? 0;
+                      final notifs = notifSnap.data ?? [];
+                      final unreadCount = notifs.where((n) => n['isRead'] == false).length;
+                      final totalBadge = reqCount + unreadCount;
+                      return GestureDetector(
+                        onTap: () => context.push('/profile/inbox'),
+                        child: _buildAppBarAction(context, Icons.notifications_none_rounded, badgeCount: totalBadge),
+                      );
+                    },
+                  );
+                },
               ),
               const Gap(12),
               GestureDetector(
@@ -223,16 +237,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildAppBarAction(BuildContext context, IconData icon) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: PigeonColors.glassFill(context),
-        shape: BoxShape.circle,
-        border: Border.all(color: PigeonColors.glassBorder(context), width: 0.5),
-      ),
-      child: Icon(icon, color: PigeonColors.textSecondary(context), size: 22),
+  Widget _buildAppBarAction(BuildContext context, IconData icon, {int badgeCount = 0}) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: PigeonColors.glassFill(context),
+            shape: BoxShape.circle,
+            border: Border.all(color: PigeonColors.glassBorder(context), width: 0.5),
+          ),
+          child: Icon(icon, color: PigeonColors.textSecondary(context), size: 22),
+        ),
+        if (badgeCount > 0)
+          Positioned(
+            top: -2,
+            right: -2,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: PigeonColors.red(context),
+                shape: BoxShape.circle,
+                border: Border.all(color: PigeonColors.bgBase(context), width: 1.5),
+              ),
+              child: Text(
+                badgeCount > 9 ? '9+' : badgeCount.toString(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -490,14 +530,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           itemCount: filteredChats.length,
           itemBuilder: (context, index) {
             final chat = filteredChats[index];
-            return _buildChatItem(context, chat, index).animate(delay: (100 + index * 60).ms).fadeIn(
-                  duration: 300.ms,
-                ).slideX(
-                  begin: 0.04,
-                  end: 0,
-                  duration: 300.ms,
-                  curve: Curves.easeOutCubic,
-                );
+            return _buildChatItem(context, chat, index);
           },
         );
       },
@@ -819,6 +852,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   );
                                   setState(() => isSearching = false);
                                   return;
+                                }
+
+                                if (targetUser.isPrivate) {
+                                  bool isMutualFollow = targetUser.isFollowedBy(currentUserId) && targetUser.isFollowing(currentUserId);
+                                  if (!isMutualFollow) {
+                                    ScaffoldMessenger.of(ctx).showSnackBar(
+                                      SnackBar(
+                                        content: const Text('This user has a private account. Mutual follow is required to message.'),
+                                        backgroundColor: PigeonColors.amber(ctx),
+                                      ),
+                                    );
+                                    setState(() => isSearching = false);
+                                    return;
+                                  }
                                 }
                                 
                                 final chat = await firestoreService.createOrGetDirectChat(

@@ -31,6 +31,8 @@ class PigeonUser {
   final String? currentNote;                       // Instagram-style note text
   final DateTime? noteCreatedAt;                   // When the note was created
   final List<String> noteLikes;                    // User IDs who liked the current active note
+  final List<String> groupIds;                     // Group IDs user belongs to (max 5)
+  final List<String> communityIds;                 // Community IDs user belongs to (max 2)
 
   const PigeonUser({
     required this.id,
@@ -62,6 +64,8 @@ class PigeonUser {
     this.currentNote,
     this.noteCreatedAt,
     this.noteLikes = const [],
+    this.groupIds = const [],
+    this.communityIds = const [],
   });
 
   int get followerCount => followers.length;
@@ -74,13 +78,9 @@ class PigeonUser {
     return DateTime.now().difference(noteCreatedAt!).inHours < 24;
   }
 
-  /// True only if the user is marked online AND their lastSeen is within 6 minutes.
-  /// The 6-minute window accommodates a 3-minute heartbeat interval + buffer.
-  /// This prevents stale "online" indicators when tabs are closed on web.
+  /// Returns true if the user is currently online.
   bool get isCurrentlyOnline {
-    if (!isOnline) return false;
-    final diff = DateTime.now().difference(lastSeen);
-    return diff.inMinutes <= 6;
+    return isOnline;
   }
 
   String get initials {
@@ -140,6 +140,12 @@ class PigeonUser {
       noteLikes: (json['noteLikes'] as List<dynamic>?)
           ?.map((e) => e.toString())
           .toList() ?? const [],
+      groupIds: (json['groupIds'] as List<dynamic>?)
+          ?.map((e) => e.toString())
+          .toList() ?? const [],
+      communityIds: (json['communityIds'] as List<dynamic>?)
+          ?.map((e) => e.toString())
+          .toList() ?? const [],
     );
   }
 
@@ -173,6 +179,8 @@ class PigeonUser {
       'currentNote': currentNote,
       if (noteCreatedAt != null) 'noteCreatedAt': noteCreatedAt!.toIso8601String(),
       'noteLikes': noteLikes,
+      'groupIds': groupIds,
+      'communityIds': communityIds,
     };
   }
 }

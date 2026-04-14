@@ -98,7 +98,7 @@ class UserService {
   Future<void> updateNote(String uid, String note) async {
     await _users.doc(uid).update({
       'currentNote': note,
-      'noteCreatedAt': DateTime.now().toIso8601String(),
+      'noteCreatedAt': DateTime.now().toUtc().toIso8601String(),
       'noteLikes': [], // reset likes on new note
     });
   }
@@ -118,7 +118,7 @@ class UserService {
       'type': type,
       'content': content,
       'isRead': false,
-      'createdAt': DateTime.now().toIso8601String(),
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
     });
   }
 
@@ -141,6 +141,10 @@ class UserService {
           
           return docs;
         });
+  }
+
+  Future<void> markNotificationRead(String notificationId) async {
+    await _notifications.doc(notificationId).update({'isRead': true});
   }
 
   Future<void> likeNote(String targetUserId, String likerUserId, String likerName) async {
@@ -204,7 +208,19 @@ class UserService {
       'followers': FieldValue.arrayUnion([currentUserId]),
     });
     await batch.commit();
+
+    // Send a notification to the followed user (works for ALL account types)
+    final senderDoc = await _users.doc(currentUserId).get();
+    final senderData = senderDoc.data() as Map<String, dynamic>?;
+    final senderName = senderData?['displayName'] as String? ?? 'Someone';
+    await sendNotification(
+      toUserId: targetUserId,
+      fromUserId: currentUserId,
+      type: 'follow',
+      content: '$senderName started following you',
+    );
   }
+
 
   /// Unfollow a user
   Future<void> unfollowUser(String currentUserId, String targetUserId) async {
@@ -247,7 +263,7 @@ class UserService {
       'fromUserId': fromUserId,
       'toUserId': toUserId,
       'status': 'pending',
-      'createdAt': DateTime.now().toIso8601String(),
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
     });
   }
 
@@ -328,7 +344,7 @@ class UserService {
     try {
       await _users.doc(uid).set({
         'isOnline': true,
-        'lastSeen': DateTime.now().toIso8601String(),
+        'lastSeen': DateTime.now().toUtc().toIso8601String(),
       }, SetOptions(merge: true));
     } catch (e) {
       // Silently handle — user doc might not exist yet
@@ -340,7 +356,7 @@ class UserService {
     try {
       await _users.doc(uid).set({
         'isOnline': true,
-        'lastSeen': DateTime.now().toIso8601String(),
+        'lastSeen': DateTime.now().toUtc().toIso8601String(),
       }, SetOptions(merge: true));
     } catch (_) {
       // Silently handle
@@ -352,7 +368,7 @@ class UserService {
     try {
       await _users.doc(uid).set({
         'isOnline': false,
-        'lastSeen': DateTime.now().toIso8601String(),
+        'lastSeen': DateTime.now().toUtc().toIso8601String(),
       }, SetOptions(merge: true));
     } catch (e) {
       // Silently handle

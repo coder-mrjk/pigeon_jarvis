@@ -33,6 +33,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Timer? _typingTimer;
   bool _isTyping = false;
   String? _currentUserId;
+  List<Map<String, dynamic>> _groupMembers = []; // For @mention support
 
   @override
   void initState() {
@@ -42,12 +43,37 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _currentUserId = ref.read(firebaseAuthProvider).currentUser?.uid;
 
     // Mark chat as read when entering
-    Future.microtask(() {
+    Future.microtask(() async {
       if (!mounted) return;
       if (_currentUserId != null) {
         ref.read(firestoreServiceProvider).markChatAsRead(widget.chatId, _currentUserId!);
       }
+      // Load group members for @mention support
+      await _loadGroupMembers();
     });
+  }
+
+  Future<void> _loadGroupMembers() async {
+    final chatAsync = ref.read(chatStreamProvider(widget.chatId));
+    final chat = chatAsync.valueOrNull;
+    if (chat == null || (chat.type != 'group' && chat.type != 'community_group')) return;
+    
+    final db = FirebaseFirestore.instance;
+    final List<Map<String, dynamic>> profiles = [];
+    for (String id in chat.members) {
+      try {
+        final doc = await db.collection('users').doc(id).get();
+        if (doc.exists) {
+          final data = doc.data()!;
+          data['id'] = doc.id;
+          profiles.add(data);
+        }
+      } catch (e) {
+        debugPrint('Error loading member $id: $e');
+      }
+    }
+    
+    if (mounted) setState(() => _groupMembers = profiles);
   }
 
   @override
@@ -260,6 +286,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _showChatOptions() {
+    final chat = ref.read(chatStreamProvider(widget.chatId)).valueOrNull;
+    final isGroupChat = chat?.type == 'group' || chat?.type == 'community_group';
+
     GlassSheet.show(
       context: context,
       builder: (ctx) => Column(
@@ -281,28 +310,31 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               }
             },
           ),
-          GlassSheetAction(
-            icon: Icons.delete_forever_rounded,
-            label: 'Delete This Chat',
-            isDanger: true,
-            onTap: () async {
-              Navigator.pop(ctx);
-              final confirmed = await _showConfirmDialog(
-                'Delete Chat',
-                'This will permanently delete this entire conversation.',
-              );
-              if (confirmed) {
-                await ref.read(firestoreServiceProvider)
-                    .deleteChat(widget.chatId);
-                if (mounted) Navigator.of(context).pop();
-              }
-            },
-          ),
+          // Only show Delete This Chat for 1:1 direct chats
+          if (!isGroupChat)
+            GlassSheetAction(
+              icon: Icons.delete_forever_rounded,
+              label: 'Delete This Chat',
+              isDanger: true,
+              onTap: () async {
+                Navigator.pop(ctx);
+                final confirmed = await _showConfirmDialog(
+                  'Delete Chat',
+                  'This will permanently delete this entire conversation.',
+                );
+                if (confirmed) {
+                  await ref.read(firestoreServiceProvider)
+                      .deleteChat(widget.chatId);
+                  if (mounted) Navigator.of(context).pop();
+                }
+              },
+            ),
           const Gap(8),
         ],
       ),
     );
   }
+
 
   Future<bool> _showConfirmDialog(String title, String message) async {
     final dark = PigeonColors.isDark(context);
@@ -455,16 +487,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     }
                   }
 
-                  // Check if partner is typing
+                  // Check if any partner is typing
                   final chatData = chatAsync.valueOrNull;
                   bool partnerIsTyping = false;
                   if (chatData != null && currentUser != null) {
                     final typingMap = chatData.typing;
-                    final partnerId = chatData.members.firstWhere(
-                        (id) => id != currentUser.uid,
-                        orElse: () => '');
-                    if (partnerId.isNotEmpty) {
-                      partnerIsTyping = typingMap[partnerId] == true;
+                    for (final entry in typingMap.entries) {
+                      if (entry.key != currentUser.uid && entry.value == true) {
+                        partnerIsTyping = true;
+                        break;
+                      }
                     }
                   }
 
@@ -477,15 +509,53 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         return _buildTypingIndicator(context);
                       }
                       final message = messages[index];
+
+                      // System messages (join/leave) — centered muted text like WhatsApp
+                      if (message.senderId == 'system' || message.messageType == MessageType.system) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: PigeonColors.glassFill(context),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                message.content,
+                                style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textTertiary(context)),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
                       final isOutgoing = currentUser != null && message.senderId == currentUser.uid;
                       final isLastInGroup = index == messages.length - 1 ||
                           messages[index + 1].senderId != message.senderId;
+
+                      String? senderName;
+                      String? senderAvatarValue;
+                      if (!isOutgoing && (chatData?.type == 'group' || chatData?.type == 'community_group')) {
+                        final senderProfile = _groupMembers.where((m) => m['id'] == message.senderId).firstOrNull;
+                        senderName = senderProfile?['displayName'] as String?;
+                        senderAvatarValue = senderProfile?['avatarValue'] as String?;
+                      }
 
                       return GlassMessageBubble(
                         message: message.content,
                         time: MockData.formatMessageTime(message.timestamp),
                         isOutgoing: isOutgoing,
                         isAI: message.isAIMessage,
+                        senderId: message.senderId,
+                        senderName: senderName,
+                        senderAvatarValue: senderAvatarValue,
+                        onAvatarTap: () {
+                           if (message.senderId != 'system') {
+                             context.push('/user/${message.senderId}');
+                           }
+                        },
                         showTail: isLastInGroup,
                         deliveryStatus: isOutgoing ? message.deliveryStatus : null,
                         reactions: message.reactions.map(
@@ -516,9 +586,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 },
               ),
             ),
+
             MessageComposeBar(
               onSend: _onSendMessage,
               onChanged: _onTypingChanged,
+              groupMembers: chatAsync.valueOrNull?.type == 'group' || chatAsync.valueOrNull?.type == 'community_group'
+                  ? _groupMembers
+                  : const [],
+              isReadOnly: (chatAsync.valueOrNull?.isAnnouncement ?? false) && !_isAdminOrCreator(chatAsync.valueOrNull),
             ),
           ],
         ),
@@ -526,123 +601,165 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  Widget _buildAppBar(BuildContext context, bool dark,
-      AsyncValue<Chat?> chatAsync, dynamic currentUser) {
+  bool _isAdminOrCreator(Chat? chat) {
+    if (chat == null || _currentUserId == null) return false;
+    final role = chat.memberRoles[_currentUserId];
+    return role == 'creator' || role == 'admin';
+  }
+
+  Widget _buildAppBar(BuildContext context, bool dark, AsyncValue<Chat?> chatAsync, dynamic currentUser) {
     return chatAsync.when(
       loading: () => const SizedBox(height: 56),
       error: (_, _) => const SizedBox(height: 56),
       data: (chat) {
         if (chat == null || currentUser == null) return const SizedBox(height: 56);
-        
+
+        // ─── Group / Community Chat App Bar ───────────────
+        if (chat.type == 'group' || chat.type == 'community_group') {
+          return _buildGroupAppBar(context, dark, chat, currentUser);
+        }
+
+        // ─── Direct Chat App Bar ──────────────────────────
         final partnerId = chat.members.firstWhere((id) => id != currentUser.uid, orElse: () => '');
         if (partnerId.isEmpty) return const SizedBox(height: 56);
-
         final partnerAsync = ref.watch(userServiceProvider).streamUser(partnerId);
-
         return StreamBuilder(
           stream: partnerAsync,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const SizedBox(height: 56);
-            }
-            if (snapshot.hasError) {
-              return const SizedBox(height: 56);
-            }
-            
             final partner = snapshot.data;
             final displayName = partner?.displayName ?? 'User';
             final avatarValue = partner?.avatarValue;
             final isOnline = partner?.isCurrentlyOnline ?? false;
+            return _buildDirectChatAppBar(context, dark, partnerId, displayName, avatarValue, isOnline);
+          },
+        );
+      },
+    );
+  }
 
-            return ClipRect(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: dark
-                        ? PigeonColors.darkBgPage.withValues(alpha: 0.75)
-                        : PigeonColors.lightBgBase.withValues(alpha: 0.70),
-                    border: Border(
-                      bottom: BorderSide(
-                        color: PigeonColors.glassBorder(context),
+  Widget _buildGroupAppBar(BuildContext context, bool dark, Chat chat, dynamic currentUser) {
+    final groupName = chat.groupName ?? 'Group';
+    final groupAvatar = chat.groupAvatarValue ?? '👥';
+    final memberCount = chat.members.length;
+
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: Container(
+          decoration: BoxDecoration(
+            color: dark ? PigeonColors.darkBgPage.withValues(alpha: 0.75) : PigeonColors.lightBgBase.withValues(alpha: 0.70),
+            border: Border(bottom: BorderSide(color: PigeonColors.glassBorder(context))),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: SizedBox(
+              height: 56,
+              child: Row(children: [
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: PigeonColors.textPrimary(context)),
+                ),
+                // Tappable group name area → Group Info Screen
+                Expanded(
+                  child: GestureDetector(
+                    onTap: chat.groupId != null ? () => context.push('/groups/${chat.groupId}/info') : null,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Container(
+                        width: 36, height: 36,
+                        decoration: BoxDecoration(
+                          gradient: PigeonColors.primaryGradient(context),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(child: Text(groupAvatar, style: const TextStyle(fontSize: 18))),
                       ),
-                    ),
+                      const Gap(12),
+                      Flexible(
+                        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(groupName, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context))),
+                          Text('$memberCount member${memberCount == 1 ? '' : 's'}',
+                            style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textSecondary(context))),
+                        ]),
+                      ),
+                    ]),
                   ),
-                  child: SafeArea(
-                    bottom: false,
-                    child: SizedBox(
-                      height: 56,
+                ),
+                IconButton(
+                  onPressed: _showChatOptions,
+                  icon: Icon(Icons.more_vert_rounded, size: 22, color: PigeonColors.textSecondary(context)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDirectChatAppBar(BuildContext context, bool dark, String partnerId, String displayName, String? avatarValue, bool isOnline) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: Container(
+          decoration: BoxDecoration(
+            color: dark
+                ? PigeonColors.darkBgPage.withValues(alpha: 0.75)
+                : PigeonColors.lightBgBase.withValues(alpha: 0.70),
+            border: Border(
+              bottom: BorderSide(color: PigeonColors.glassBorder(context)),
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: SizedBox(
+              height: 56,
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: PigeonColors.textPrimary(context)),
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => context.push('/user/$partnerId'),
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 20,
-                              color: PigeonColors.textPrimary(context),
-                            ),
+                          AvatarWidget(
+                            displayName: displayName,
+                            userId: partnerId,
+                            avatarValue: avatarValue,
+                            size: 36,
+                            showOnlineIndicator: true,
+                            isOnline: isOnline,
                           ),
-                          GestureDetector(
-                            onTap: () => context.push('/user/$partnerId'),
-                            child: Row(
+                          const Gap(12),
+                          Flexible(
+                            child: Column(
                               mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                AvatarWidget(
-                                  displayName: displayName,
-                                  userId: partnerId,
-                                  avatarValue: avatarValue,
-                                  size: 36,
-                                  showOnlineIndicator: true,
-                                  isOnline: isOnline,
+                                Text(
+                                  displayName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context)),
                                 ),
-                                const Gap(12),
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      displayName,
-                                      style: GoogleFonts.outfit(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: PigeonColors.textPrimary(context),
-                                      ),
-                                    ),
-                                    Text(
-                                      isOnline ? 'Online' : 'Offline',
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 12,
-                                        color: isOnline
-                                            ? PigeonColors.green(context)
-                                            : PigeonColors.textTertiary(context),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                Text(isOnline ? 'Online' : 'Offline',
+                                  style: GoogleFonts.dmSans(fontSize: 12, color: isOnline ? PigeonColors.green(context) : PigeonColors.textTertiary(context))),
                               ],
                             ),
-                          ),
-                          const Spacer(),
-                          IconButton(
-                            onPressed: () {},
-                            icon: Icon(Icons.videocam_rounded,
-                                size: 22, color: PigeonColors.textSecondary(context)),
-                          ),
-                          IconButton(
-                            onPressed: _showChatOptions,
-                            icon: Icon(Icons.more_vert_rounded,
-                                size: 22, color: PigeonColors.textSecondary(context)),
                           ),
                         ],
                       ),
                     ),
                   ),
-                ),
+                  IconButton(onPressed: _showChatOptions, icon: Icon(Icons.more_vert_rounded, size: 22, color: PigeonColors.textSecondary(context))),
+                ],
               ),
-            );
-          },
-        );
-      },
+            ),
+          ),
+        ),
+      ),
     );
   }
 

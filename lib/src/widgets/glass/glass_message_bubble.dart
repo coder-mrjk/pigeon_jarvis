@@ -15,6 +15,8 @@ class GlassMessageBubble extends StatelessWidget {
   final String time;
   final bool isOutgoing;
   final bool isAI;
+  final String? senderId;
+  final String? senderAvatarValue;
   final String? senderName;
   final String? replyToName;
   final String? replyToContent;
@@ -23,6 +25,7 @@ class GlassMessageBubble extends StatelessWidget {
   final bool showTail;
   final VoidCallback? onLongPress;
   final void Function(String emoji)? onReactionTap;
+  final VoidCallback? onAvatarTap;
 
   const GlassMessageBubble({
     super.key,
@@ -30,6 +33,8 @@ class GlassMessageBubble extends StatelessWidget {
     required this.time,
     this.isOutgoing = false,
     this.isAI = false,
+    this.senderId,
+    this.senderAvatarValue,
     this.senderName,
     this.replyToName,
     this.replyToContent,
@@ -38,6 +43,7 @@ class GlassMessageBubble extends StatelessWidget {
     this.showTail = true,
     this.onLongPress,
     this.onReactionTap,
+    this.onAvatarTap,
   });
 
   @override
@@ -51,16 +57,48 @@ class GlassMessageBubble extends StatelessWidget {
             maxWidth: MediaQuery.of(context).size.width * 0.75,
           ),
           margin: EdgeInsets.only(
-            left: isOutgoing ? 48 : 12,
+            left: isOutgoing ? 48 : 0,
             right: isOutgoing ? 12 : 48,
             bottom: 4,
           ),
-          child: ClipRRect(
-            borderRadius: _borderRadius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: Container(
-                decoration: _getDecoration(context),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: isOutgoing ? MainAxisAlignment.end : MainAxisAlignment.start,
+            children: [
+              // Avatar for incoming messages if provided
+              if (!isOutgoing && senderName != null && senderId != null) ...[
+                const SizedBox(width: 12),
+                GestureDetector(
+                  onTap: onAvatarTap,
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 2),
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: PigeonColors.primaryGradient(context),
+                    ),
+                    child: Center(
+                      child: Text(
+                        senderAvatarValue?.isNotEmpty == true ? senderAvatarValue! : '👤',
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ] else if (!isOutgoing) ...[
+                const SizedBox(width: 16),
+              ],
+              
+              Flexible(
+                child: ClipRRect(
+                  borderRadius: _borderRadius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                    child: Container(
+                      decoration: _getDecoration(context),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 child: Column(
@@ -213,6 +251,9 @@ class GlassMessageBubble extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          ),
+            ],
           ),
         ),
       ),

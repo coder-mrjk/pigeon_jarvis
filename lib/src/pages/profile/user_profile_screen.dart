@@ -709,15 +709,18 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   }
 
   Future<void> _startChat(BuildContext context, String currentUserId, PigeonUser targetUser) async {
-    // If private account and not following, block chat
-    if (targetUser.isPrivate && !targetUser.isFollowedBy(currentUserId)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('This user has a private account. Follow them first.'),
-          backgroundColor: PigeonColors.amber(context),
-        ),
-      );
-      return;
+    // If private account and not mutual following, block chat
+    if (targetUser.isPrivate) {
+      bool isMutualFollow = targetUser.isFollowedBy(currentUserId) && targetUser.isFollowing(currentUserId);
+      if (!isMutualFollow) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('This user has a private account. Mutual follow is required to message.'),
+            backgroundColor: PigeonColors.amber(context),
+          ),
+        );
+        return;
+      }
     }
 
     try {

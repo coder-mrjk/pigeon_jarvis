@@ -9,6 +9,10 @@ import '../pages/home/home_screen.dart';
 import '../pages/chat/chat_screen.dart';
 import '../pages/groups/groups_screen.dart';
 import '../pages/groups/communities_screen.dart';
+import '../pages/groups/community_detail_screen.dart';
+import '../pages/groups/create_group_wizard.dart';
+import '../pages/groups/create_community_wizard.dart';
+import '../pages/groups/group_info_screen.dart';
 import '../pages/ai/ai_home_screen.dart';
 import '../pages/search/search_screen.dart';
 import '../pages/profile/profile_screen.dart';
@@ -147,6 +151,36 @@ final pigeonRouter = GoRouter(
       builder: (context, state) {
         final userId = state.pathParameters['userId'] ?? '';
         return UserProfileScreen(userId: userId);
+      },
+    ),
+    GoRoute(
+      path: '/community/:communityId',
+      builder: (context, state) {
+        final communityId = state.pathParameters['communityId'] ?? '';
+        return CommunityDetailScreen(communityId: communityId);
+      },
+    ),
+    // ─── Group / Community Creation Routes ──────────
+    GoRoute(
+      path: '/groups/create',
+      builder: (context, state) => const CreateGroupWizard(),
+    ),
+    GoRoute(
+      path: '/communities/create',
+      builder: (context, state) => const CreateCommunityWizard(),
+    ),
+    GoRoute(
+      path: '/groups/:groupId/info',
+      builder: (context, state) {
+        final groupId = state.pathParameters['groupId'] ?? '';
+        return GroupInfoScreen(groupId: groupId);
+      },
+    ),
+    GoRoute(
+      path: '/community/:communityId/create-group',
+      builder: (context, state) {
+        final communityId = state.pathParameters['communityId'] ?? '';
+        return CreateGroupWizard(communityId: communityId);
       },
     ),
   ],

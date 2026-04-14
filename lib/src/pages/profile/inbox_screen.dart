@@ -10,6 +10,8 @@ import '../../services/user_service.dart';
 import '../../widgets/avatar_widget.dart';
 import '../../widgets/glass/glass_card.dart';
 import '../../models/user_model.dart';
+import '../../models/group_invitation_model.dart';
+import '../../state/chat_providers.dart';
 
 /// PIGEON™ — Inbox Screen (Follow Requests for private accounts)
 class InboxScreen extends ConsumerWidget {
@@ -23,6 +25,7 @@ class InboxScreen extends ConsumerWidget {
 
     final requestsStream = ref.watch(userServiceProvider).streamFollowRequests(currentUser.uid);
     final notificationsStream = ref.watch(userServiceProvider).streamNotifications(currentUser.uid);
+    final invitationsAsync = ref.watch(groupInvitationsStreamProvider);
 
     return Scaffold(
       backgroundColor: PigeonColors.bgBase(context),
@@ -58,6 +61,51 @@ class InboxScreen extends ConsumerWidget {
                 ),
               ),
               centerTitle: true,
+            ),
+
+            // ─── Group / Community Invitations Section ──────────
+            invitationsAsync.when(
+              loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
+              error: (_, _) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+              data: (invitations) {
+                if (invitations.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                return SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 36, height: 36,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                color: PigeonColors.violet(context).withValues(alpha: 0.12),
+                              ),
+                              child: Icon(Icons.group_add_rounded, size: 18, color: PigeonColors.violet(context)),
+                            ),
+                            const Gap(12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Group & Community Invitations',
+                                    style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context))),
+                                  Text('${invitations.length} pending invitation${invitations.length == 1 ? '' : 's'}',
+                                    style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textSecondary(context))),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ).animate().fadeIn(duration: 200.ms),
+                      ),
+                      ...invitations.map((inv) => _buildInvitationTile(context, ref, inv, currentUser.uid)),
+                      const Gap(16),
+                    ],
+                  ),
+                );
+              },
             ),
 
             // Follow Requests header
@@ -175,10 +223,7 @@ class InboxScreen extends ConsumerWidget {
                           if (fromUser == null) {
                             return const SizedBox.shrink();
                           }
-                          return _buildRequestTile(context, ref, fromUser, requestId, currentUser.uid)
-                              .animate(delay: Duration(milliseconds: index * 60))
-                              .fadeIn(duration: 200.ms)
-                              .slideX(begin: 0.03);
+                          return _buildRequestTile(context, ref, fromUser, requestId, currentUser.uid);
                         },
                       );
                     },
@@ -293,10 +338,7 @@ class InboxScreen extends ConsumerWidget {
                           if (fromUser == null) {
                             return const SizedBox.shrink();
                           }
-                          return _buildNotificationTile(context, ref, fromUser, notification)
-                              .animate(delay: Duration(milliseconds: index * 60))
-                              .fadeIn(duration: 200.ms)
-                              .slideX(begin: 0.03);
+                          return _buildNotificationTile(context, ref, fromUser, notification);
                         },
                       );
                     },
@@ -448,7 +490,10 @@ class InboxScreen extends ConsumerWidget {
         child: Row(
           children: [
             GestureDetector(
-              onTap: () => context.push('/user/${fromUser.id}'),
+              onTap: () {
+                ref.read(userServiceProvider).markNotificationRead(notification['id']);
+                context.push('/user/${fromUser.id}');
+              },
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -514,4 +559,55 @@ class InboxScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _buildInvitationTile(BuildContext context, WidgetRef ref, GroupInvitation invitation, String currentUserId) {
+    final isGroup = invitation.type == InvitationType.group;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: GlassCard(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              width: 44, height: 44,
+              decoration: BoxDecoration(color: PigeonColors.violet(context).withValues(alpha: 0.12), shape: BoxShape.circle),
+              child: Center(child: Text(invitation.groupAvatarValue, style: const TextStyle(fontSize: 22))),
+            ),
+            const Gap(12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(invitation.groupName, style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w700, color: PigeonColors.textPrimary(context))),
+              Text(isGroup ? 'Group invitation' : 'Community invitation',
+                style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textTertiary(context))),
+            ])),
+          ]),
+          const Gap(12),
+          Row(children: [
+            Expanded(child: GestureDetector(
+              onTap: () async {
+                final err = await ref.read(firestoreServiceProvider).acceptGroupInvitation(invitation.id, currentUserId);
+                if (context.mounted && err != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err), backgroundColor: PigeonColors.red(context)));
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(gradient: PigeonColors.primaryGradient(context), borderRadius: BorderRadius.circular(10)),
+                child: Center(child: Text('Accept', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
+              ),
+            )),
+            const Gap(10),
+            Expanded(child: GestureDetector(
+              onTap: () => ref.read(firestoreServiceProvider).declineGroupInvitation(invitation.id),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(color: PigeonColors.glassFill(context), borderRadius: BorderRadius.circular(10), border: Border.all(color: PigeonColors.glassBorder(context))),
+                child: Center(child: Text('Decline', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600, color: PigeonColors.textSecondary(context)))),
+              ),
+            )),
+          ]),
+        ]),
+      ),
+    );
+  }
 }
+

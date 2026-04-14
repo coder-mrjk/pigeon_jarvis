@@ -6,7 +6,7 @@ enum MessagePriority { normal, urgent }
 
 class Chat {
   final String id;
-  final String type; // "direct" | "group"
+  final String type; // "direct" | "group" | "community_group"
   final List<String> members;
   final DateTime createdAt;
   final String? lastMessage;
@@ -17,6 +17,17 @@ class Chat {
   final Map<String, bool> typing; // map of userId -> typing status
   final bool isMuted;
   final bool isArchived;
+  
+  // WhatsApp-style Community / Role logic
+  final String? parentCommunityId;
+  final bool isAnnouncement;
+  final Map<String, String> memberRoles; // userId -> 'creator' | 'admin' | 'member'
+
+  // Group display metadata (for group/community chats)
+  final String? groupName;
+  final String? groupAvatarValue;
+  final String? groupDescription;
+  final String? groupId; // References groups collection
 
   const Chat({
     required this.id,
@@ -31,6 +42,13 @@ class Chat {
     this.typing = const {},
     this.isMuted = false,
     this.isArchived = false,
+    this.parentCommunityId,
+    this.isAnnouncement = false,
+    this.memberRoles = const {},
+    this.groupName,
+    this.groupAvatarValue,
+    this.groupDescription,
+    this.groupId,
   });
 
   factory Chat.fromJson(Map<String, dynamic> json) {
@@ -51,6 +69,13 @@ class Chat {
       typing: (json['typing'] as Map<dynamic, dynamic>?)?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {},
       isMuted: json['isMuted'] as bool? ?? false,
       isArchived: json['isArchived'] as bool? ?? false,
+      parentCommunityId: json['parentCommunityId'] as String?,
+      isAnnouncement: json['isAnnouncement'] as bool? ?? false,
+      memberRoles: (json['memberRoles'] as Map<dynamic, dynamic>?)?.map((k, v) => MapEntry(k.toString(), v.toString())) ?? {},
+      groupName: json['groupName'] as String?,
+      groupAvatarValue: json['groupAvatarValue'] as String?,
+      groupDescription: json['groupDescription'] as String?,
+      groupId: json['groupId'] as String?,
     );
   }
 
@@ -68,6 +93,13 @@ class Chat {
       'typing': typing,
       'isMuted': isMuted,
       'isArchived': isArchived,
+      'parentCommunityId': parentCommunityId,
+      'isAnnouncement': isAnnouncement,
+      'memberRoles': memberRoles,
+      'groupName': groupName,
+      'groupAvatarValue': groupAvatarValue,
+      'groupDescription': groupDescription,
+      'groupId': groupId,
     };
   }
 }

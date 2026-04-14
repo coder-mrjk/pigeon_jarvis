@@ -12,6 +12,7 @@ import '../services/firebase_auth_service.dart';
 import '../state/chat_providers.dart';
 import 'avatar_widget.dart';
 import 'glass/glass_input_field.dart';
+import 'pigeon_emoji_picker.dart';
 
 class NoteViewerModal extends ConsumerStatefulWidget {
   final PigeonUser noteOwner;
@@ -41,12 +42,25 @@ class NoteViewerModal extends ConsumerStatefulWidget {
 
 class _NoteViewerModalState extends ConsumerState<NoteViewerModal> {
   final _replyController = TextEditingController();
+  final _replyFocusNode = FocusNode();
   bool _isLiking = false;
   bool _isSending = false;
+  bool _showEmojiPicker = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _replyFocusNode.addListener(() {
+      if (_replyFocusNode.hasFocus && _showEmojiPicker) {
+        setState(() => _showEmojiPicker = false);
+      }
+    });
+  }
 
   @override
   void dispose() {
     _replyController.dispose();
+    _replyFocusNode.dispose();
     super.dispose();
   }
 
@@ -140,9 +154,10 @@ class _NoteViewerModalState extends ConsumerState<NoteViewerModal> {
               top: BorderSide(color: PigeonColors.glassBorder(context)),
             ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
               // Drag Indicator
               Container(
                 width: 40,
@@ -287,8 +302,26 @@ class _NoteViewerModalState extends ConsumerState<NoteViewerModal> {
                     Expanded(
                       child: GlassInputField(
                         controller: _replyController,
+                        focusNode: _replyFocusNode,
                         hintText: 'Reply to note...',
                         prefixIcon: null,
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              _showEmojiPicker = !_showEmojiPicker;
+                              if (_showEmojiPicker) {
+                                _replyFocusNode.unfocus();
+                              } else {
+                                _replyFocusNode.requestFocus();
+                              }
+                            });
+                          },
+                          icon: Icon(
+                            _showEmojiPicker ? Icons.keyboard_rounded : Icons.emoji_emotions_outlined,
+                            color: PigeonColors.textTertiary(context),
+                            size: 20,
+                          ),
+                        ),
                       ),
                     ),
                     const Gap(12),
@@ -357,13 +390,18 @@ class _NoteViewerModalState extends ConsumerState<NoteViewerModal> {
                   ),
                 ),
               ],
+              if (!widget.isCurrentUser && _showEmojiPicker) ...[
+                const Gap(8),
+                PigeonEmojiPicker(textEditingController: _replyController),
+              ],
               const Gap(16),
             ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   // Small helper to format time
   String _mockedTimeAgo(DateTime? time) {

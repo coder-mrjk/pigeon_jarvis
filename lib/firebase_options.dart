@@ -41,48 +41,49 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBsPCKuH6Bop7JmEAkkjgX0rzTh_74MXzs',
-    appId: '1:45803535223:web:3c448fa4cf8a9f18bcff72',
-    messagingSenderId: '45803535223',
-    projectId: 'pigeon-6',
-    authDomain: 'pigeon-6.firebaseapp.com',
-    storageBucket: 'pigeon-6.firebasestorage.app',
-    measurementId: 'G-JVYXNYPHGW',
+    apiKey: 'AIzaSyCyJ7L03_8kgt6Ifk5Phng5W7cVcVfOi0g',
+    appId: '1:272241434563:web:810b7608724eef9c7e6776',
+    messagingSenderId: '272241434563',
+    projectId: 'ai-pigeon',
+    authDomain: 'ai-pigeon.firebaseapp.com',
+    storageBucket: 'ai-pigeon.firebasestorage.app',
+    measurementId: 'G-FVXKK6EWFX',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBn1aXTD4YxNHuWVF63MfAJRY4f6P_fbrc',
-    appId: '1:45803535223:android:00e080c1cd557830bcff72',
-    messagingSenderId: '45803535223',
-    projectId: 'pigeon-6',
-    storageBucket: 'pigeon-6.firebasestorage.app',
+    apiKey: 'AIzaSyD7EuBrBxB85G78-LXuZ6egOPezflrbEbE',
+    appId: '1:272241434563:android:daca34aa10f044ff7e6776',
+    messagingSenderId: '272241434563',
+    projectId: 'ai-pigeon',
+    storageBucket: 'ai-pigeon.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAqJACHqBSJ3CwIw6hkj3j3KdfCHyJF8nM',
-    appId: '1:45803535223:ios:9f8b35ed7d96333abcff72',
-    messagingSenderId: '45803535223',
-    projectId: 'pigeon-6',
-    storageBucket: 'pigeon-6.firebasestorage.app',
+    apiKey: 'AIzaSyDQx7GrpT8vZtuI8QR4sm4Ux6290UiVbZ4',
+    appId: '1:272241434563:ios:2d0ff90506418a257e6776',
+    messagingSenderId: '272241434563',
+    projectId: 'ai-pigeon',
+    storageBucket: 'ai-pigeon.firebasestorage.app',
     iosBundleId: 'com.karthi.pigeon',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAqJACHqBSJ3CwIw6hkj3j3KdfCHyJF8nM',
-    appId: '1:45803535223:ios:9f8b35ed7d96333abcff72',
-    messagingSenderId: '45803535223',
-    projectId: 'pigeon-6',
-    storageBucket: 'pigeon-6.firebasestorage.app',
+    apiKey: 'AIzaSyDQx7GrpT8vZtuI8QR4sm4Ux6290UiVbZ4',
+    appId: '1:272241434563:ios:2d0ff90506418a257e6776',
+    messagingSenderId: '272241434563',
+    projectId: 'ai-pigeon',
+    storageBucket: 'ai-pigeon.firebasestorage.app',
     iosBundleId: 'com.karthi.pigeon',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBsPCKuH6Bop7JmEAkkjgX0rzTh_74MXzs',
-    appId: '1:45803535223:web:6d5fc9f0eb7ec1d0bcff72',
-    messagingSenderId: '45803535223',
-    projectId: 'pigeon-6',
-    authDomain: 'pigeon-6.firebaseapp.com',
-    storageBucket: 'pigeon-6.firebasestorage.app',
-    measurementId: 'G-6Z5S415EEZ',
+    apiKey: 'AIzaSyCyJ7L03_8kgt6Ifk5Phng5W7cVcVfOi0g',
+    appId: '1:272241434563:web:60b97074f360490a7e6776',
+    messagingSenderId: '272241434563',
+    projectId: 'ai-pigeon',
+    authDomain: 'ai-pigeon.firebaseapp.com',
+    storageBucket: 'ai-pigeon.firebasestorage.app',
+    measurementId: 'G-3S3G7PJY0W',
   );
+
 }

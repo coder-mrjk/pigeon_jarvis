@@ -86,3 +86,14 @@ test_output/
 # Common test report files
 junit*.xml
 *.trx
+
+# ================================
+# Firebase / Environment files
+# ================================
+.firebase/
+firebase-debug.log
+.env
+.env.*
+
+# Generated macOS Registrant
+macos/Flutter/GeneratedPluginRegistrant.swift

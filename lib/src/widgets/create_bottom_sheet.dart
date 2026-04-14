@@ -10,6 +10,7 @@ import '../widgets/glass/glass_input_field.dart';
 import '../widgets/development_dialog.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/user_service.dart';
+import 'pigeon_emoji_picker.dart';
 
 class CreateBottomSheet {
   static void show(BuildContext context, WidgetRef ref) {
@@ -239,14 +240,24 @@ class CreateBottomSheet {
   static void _showAddNoteDialog(BuildContext context, WidgetRef ref) {
     final dark = PigeonColors.isDark(context);
     final noteController = TextEditingController();
+    final noteFocusNode = FocusNode();
+    bool showEmojiPicker = false;
 
     showDialog(
       context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
-          child: BackdropFilter(
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          noteFocusNode.addListener(() {
+            if (noteFocusNode.hasFocus && showEmojiPicker) {
+              setDialogState(() => showEmojiPicker = false);
+            }
+          });
+          
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
+              child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Container(
               padding: const EdgeInsets.all(24),
@@ -279,11 +290,33 @@ class CreateBottomSheet {
                   const Gap(16),
                   GlassInputField(
                     controller: noteController,
+                    focusNode: noteFocusNode,
                     hintText: 'Share a thought...',
                     maxLines: 2,
                     maxLength: 60,
                     prefixIcon: null,
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        setDialogState(() {
+                          showEmojiPicker = !showEmojiPicker;
+                          if (showEmojiPicker) {
+                            noteFocusNode.unfocus();
+                          } else {
+                            noteFocusNode.requestFocus();
+                          }
+                        });
+                      },
+                      icon: Icon(
+                        showEmojiPicker ? Icons.keyboard_rounded : Icons.emoji_emotions_outlined,
+                        color: PigeonColors.textTertiary(context),
+                        size: 20,
+                      ),
+                    ),
                   ),
+                  if (showEmojiPicker) ...[
+                    const Gap(8),
+                    PigeonEmojiPicker(textEditingController: noteController),
+                  ],
                   const Gap(20),
                   Row(
                     children: [
@@ -356,6 +389,8 @@ class CreateBottomSheet {
             ),
           ),
         ),
+      );
+        },
       ),
     );
   }
