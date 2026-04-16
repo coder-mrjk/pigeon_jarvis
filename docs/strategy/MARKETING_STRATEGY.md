@@ -23,6 +23,7 @@
 3. **Design Excellence** — Premium glassmorphism aesthetic
 4. **Made in India, For the World** — Born in India, built for everyone
 5. **User Empowerment** — You power the AI with your own keys
+6. **Ecosystem Independence** — Cross-device sync without mobile tethering
 
 ---
 

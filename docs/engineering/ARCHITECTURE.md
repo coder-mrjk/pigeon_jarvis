@@ -46,6 +46,7 @@ graph TB
 - **Framework**: Flutter 3.x with Material Design 3
 - **Design System**: PIGEON Glass (glassmorphism components)
 - **Components**: Glass widgets (GlassCard, GlassAppBar, GlassNavigationBar, etc.)
+- **Advanced UX**: Markdown Rich Text Parser, Desktop Keyboard Event Listeners, Tips Engine
 - **Animations**: flutter_animate with spring-physics curves
 - **Typography**: Google Fonts (Outfit, DM Sans, JetBrains Mono)
 

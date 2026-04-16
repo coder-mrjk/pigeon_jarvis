@@ -174,6 +174,9 @@ PIGEON is a standalone application that integrates with:
 | NFR-USE-02 | Theme options | Light / Dark / AMOLED |
 | NFR-USE-03 | In-app help | User Guide + Help Center |
 | NFR-USE-04 | Accessibility | Material 3 compliance |
+| NFR-USE-05 | Desktop Keyboard Shortcuts | Enter/Shift+Enter/Esc |
+| NFR-USE-06 | Dynamic Engagements | Tips engine (~33% appearance chance) |
+| NFR-USE-07 | Advanced Gestures | Swipe-to-reply / Quick-reply icons |
 
 ### 4.4 Reliability (NFR-REL)
 | ID | Requirement | Target |

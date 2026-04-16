@@ -85,6 +85,13 @@
 | Form validation (empty/short fields) | Unit | 🟢 Medium |
 | Auto-collected device info accuracy | Manual | 🟢 Medium |
 
+### 2.7 Cross-Platform UX Module
+| Test Case | Type | Priority |
+|---|---|---|
+| Desktop Keyboard Shortcuts (Enter, Shift+Enter, Esc) | Manual | 🔴 Critical |
+| Loading Screen / Tips Engine rendering | UI | 🟢 Medium |
+| TipOverlayWidget random trigger probability | Unit | 🟢 Medium |
+
 ---
 
 ## 3. Testing Environments

@@ -30,10 +30,25 @@ class AIHomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        child: CustomScrollView(
-          slivers: [
-            // ─── App Bar ──────────────────────
-            SliverAppBar(
+        child: Stack(
+          children: [
+            // JARVIS Background Logo Subtle Watermark
+            Positioned.fill(
+              child: Center(
+                child: Opacity(
+                  opacity: 0.08,
+                  child: Image.asset(
+                    'assets/images/jarvis_icon_transparent.png',
+                    width: 320,
+                    height: 320,
+                  ),
+                ),
+              ),
+            ),
+            CustomScrollView(
+              slivers: [
+                // ─── App Bar ──────────────────────
+                SliverAppBar(
               floating: true,
               backgroundColor: Colors.transparent,
               surfaceTintColor: Colors.transparent,
@@ -206,6 +221,8 @@ class AIHomeScreen extends StatelessWidget {
 
             const SliverToBoxAdapter(child: Gap(100)),
           ],
+        ),
+        ],
         ),
       ),
       floatingActionButton: _buildFAB(context),

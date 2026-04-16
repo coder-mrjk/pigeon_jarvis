@@ -79,6 +79,7 @@ Goal: Users experience core value (send first message) within **5 minutes** of d
 |---|---|---|
 | **Social Density** | More friends on PIGEON = more reason to return | High |
 | **JARVIS AI** | Unique AI assistant not available elsewhere | High |
+| **Cross-Device Sync** | Available on all platforms instantly (Desktop/Web/Mobile) | High |
 | **Notifications** | Push notifications for new messages | High |
 | **Groups** | Regular group activity drives daily opens | Medium |
 | **Profile Views** | "Someone viewed your profile" notifications | Medium |

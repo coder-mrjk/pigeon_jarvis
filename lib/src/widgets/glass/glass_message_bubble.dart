@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/chat_model.dart';
 import '../../theme/pigeon_colors.dart';
+import '../message_formatter.dart';
 
 /// PIGEON™ — Glass Message Bubbles (Theme-Aware)
 ///
@@ -187,14 +188,11 @@ class GlassMessageBubble extends StatelessWidget {
                       const SizedBox(height: 4),
                     ],
 
-                    // Message content
-                    Text(
-                      message,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        color: PigeonColors.textPrimary(context),
-                        height: 1.4,
-                      ),
+                    // Message content (with formatting support)
+                    FormattedMessageText(
+                      text: message,
+                      textColor: PigeonColors.textPrimary(context),
+                      fontSize: 15,
                     ),
 
                     const SizedBox(height: 4),

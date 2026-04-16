@@ -39,6 +39,10 @@
 | **JARVIS Full** | `branding/logos/jarvis_logo_full.png` | AI feature sections |
 | **JARVIS Icon** | `branding/logos/jarvis_icon_transparent.png` | AI indicator, small spaces |
 
+> **Architectural Note: `assets/images/` vs `branding/logos/`**
+> - `assets/images/` is STRICTLY for images used directly within the Flutter app lifecycle. Every KB here increases the final `.apk` or `.exe` size, so it only contains absolute essentials (like `pigeon_icon_hq.png`).
+> - `branding/logos/` is an external directory used for marketing, READMEs, product hunts, and social media. These large, high-resolution assets are NOT compiled into the app, keeping PIGEON lightning fast and unbloated.
+
 ### 2.2 Logo Clear Space
 - Maintain a minimum clear space equal to the height of the "P" in PIGEON around all sides
 - Never place the logo on a cluttered background

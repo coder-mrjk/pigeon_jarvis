@@ -6,6 +6,7 @@ import '../pages/auth/register_screen.dart';
 import '../pages/auth/forgot_password_screen.dart';
 import '../pages/auth/onboarding_screen.dart';
 import '../pages/auth/welcome_booklet_screen.dart';
+import '../pages/auth/loading_screen.dart';
 import '../pages/home/home_screen.dart';
 import '../pages/chat/chat_screen.dart';
 import '../pages/groups/groups_screen.dart';
@@ -60,6 +61,10 @@ final pigeonRouter = GoRouter(
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
+    ),
+    GoRoute(
+      path: '/loading',
+      builder: (context, state) => const LoadingScreen(),
     ),
 
     // ─── Legal Routes ──────────────────────────────

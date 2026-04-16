@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/pigeon_colors.dart';
 
-/// PIGEON™ — Empty State Widget per SKILL.md (Theme-Aware)
+
 class EmptyStateWidget extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -26,9 +26,21 @@ class EmptyStateWidget extends StatelessWidget {
     final accent = accentColor ?? PigeonColors.primaryBlue(context);
 
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 48),
-        child: Column(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Subtle watermark logo behind empty states for premium feel
+          Opacity(
+            opacity: 0.08,
+            child: Image.asset(
+              'assets/images/pigeon_icon_hq.png',
+              width: 250,
+              height: 250,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 48),
+            child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Icon with glow
@@ -99,6 +111,8 @@ class EmptyStateWidget extends StatelessWidget {
             ],
           ],
         ),
+      ),
+      ],
       ),
     );
   }

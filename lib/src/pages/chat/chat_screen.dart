@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ui';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +34,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Timer? _typingTimer;
   bool _isTyping = false;
   String? _currentUserId;
+  Message? _replyingToMessage;
+  String? _replyingToName;
   List<Map<String, dynamic>> _groupMembers = []; // For @mention support
 
   @override
@@ -140,7 +143,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       content: text.trim(),
       timestamp: DateTime.now(),
       deliveryStatus: DeliveryStatus.sent,
+      replyToMessageId: _replyingToMessage?.id,
+      replyToContent: _replyingToMessage?.content,
+      replyToSenderName: _replyingToName,
     );
+
+    // clear the reply state immediately
+    if (_replyingToMessage != null) {
+      if (mounted) setState(() { _replyingToMessage = null; _replyingToName = null; });
+    }
 
     ref.read(firestoreServiceProvider).sendMessage(newMessage);
 
@@ -543,7 +554,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         senderAvatarValue = senderProfile?['avatarValue'] as String?;
                       }
 
-                      return GlassMessageBubble(
+                      Widget bubble = GlassMessageBubble(
                         message: message.content,
                         time: MockData.formatMessageTime(message.timestamp),
                         isOutgoing: isOutgoing,
@@ -551,6 +562,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         senderId: message.senderId,
                         senderName: senderName,
                         senderAvatarValue: senderAvatarValue,
+                        replyToContent: message.replyToContent,
+                        replyToName: message.replyToSenderName,
                         onAvatarTap: () {
                            if (message.senderId != 'system') {
                              context.push('/user/${message.senderId}');
@@ -572,7 +585,51 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 );
                               }
                             : null,
-                      ).animate().fadeIn(
+                      );
+
+                      bubble = Dismissible(
+                        key: ValueKey('swipe_${message.id}'),
+                        direction: DismissDirection.startToEnd,
+                        dismissThresholds: const {DismissDirection.startToEnd: 0.15},
+                        confirmDismiss: (direction) async {
+                          HapticFeedback.lightImpact();
+                          setState(() {
+                            _replyingToMessage = message;
+                            _replyingToName = senderName ?? (isOutgoing ? 'Yourself' : message.senderId);
+                          });
+                          return false; // Trigger bounce back
+                        },
+                        background: Container(
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.only(left: 24),
+                          color: Colors.transparent,
+                          child: Icon(Icons.reply_rounded, color: PigeonColors.primaryBlue(context)),
+                        ),
+                        child: bubble,
+                      );
+
+                      final replyButton = IconButton(
+                        icon: Icon(Icons.reply_rounded, size: 20, color: PigeonColors.textTertiary(context).withValues(alpha: 0.5)),
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          setState(() {
+                            _replyingToMessage = message;
+                            _replyingToName = senderName ?? (isOutgoing ? 'Yourself' : message.senderId);
+                          });
+                        },
+                      );
+
+                      bubble = Row(
+                        mainAxisSize: MainAxisSize.max,
+                        mainAxisAlignment: isOutgoing ? MainAxisAlignment.end : MainAxisAlignment.start,
+                        children: [
+                          if (isOutgoing) replyButton,
+                          Flexible(child: bubble),
+                          if (!isOutgoing) replyButton,
+                        ],
+                      );
+
+                      return bubble.animate().fadeIn(
                         duration: 200.ms,
                         delay: Duration(milliseconds: index * 30),
                       ).slideY(
@@ -594,6 +651,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ? _groupMembers
                   : const [],
               isReadOnly: (chatAsync.valueOrNull?.isAnnouncement ?? false) && !_isAdminOrCreator(chatAsync.valueOrNull),
+              replyingTo: _replyingToMessage,
+              replyingToName: _replyingToName,
+              onCancelReply: () {
+                if (mounted) setState(() { _replyingToMessage = null; _replyingToName = null; });
+              },
             ),
           ],
         ),

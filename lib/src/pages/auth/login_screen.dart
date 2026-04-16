@@ -49,7 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _emailController.text.trim(),
         _passwordController.text,
       );
-      if (mounted) context.go('/home');
+      if (mounted) context.go('/loading');
     } on FirebaseAuthException catch (e) {
       if (mounted) {
         String msg = 'An error occurred during sign in.';
@@ -92,7 +92,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         if (pigeonUser == null) {
           context.go('/onboarding');
         } else {
-          context.go('/home');
+          context.go('/loading');
         }
       }
     } on FirebaseAuthException catch (e) {
@@ -120,10 +120,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // If the auth state changes to authenticated while on login screen, route to home
+    // If the auth state changes to authenticated while on login screen, route to loading
     ref.listen<AuthStatus>(authProvider, (previous, next) {
       if (next == AuthStatus.authenticated && mounted) {
-        context.go('/home');
+        context.go('/loading');
       } else if (next == AuthStatus.needsOnboarding && mounted) {
         context.go('/onboarding');
       }

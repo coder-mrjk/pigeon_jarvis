@@ -1,8 +1,11 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/pigeon_colors.dart';
 import '../../widgets/pigeon_emoji_picker.dart';
+import '../../models/chat_model.dart';
 
 /// PIGEON™ — Message Compose Bar (Theme-Aware)
 /// Supports: emoji picker, @mention overlay, file attachment placeholder.
@@ -11,6 +14,9 @@ class MessageComposeBar extends StatefulWidget {
   final Function(String)? onChanged;
   final List<Map<String, dynamic>> groupMembers; // Optional — for @mention
   final bool isReadOnly; // For announcement channels
+  final Message? replyingTo;
+  final String? replyingToName;
+  final VoidCallback? onCancelReply;
 
   const MessageComposeBar({
     super.key,
@@ -18,6 +24,9 @@ class MessageComposeBar extends StatefulWidget {
     this.onChanged,
     this.groupMembers = const [],
     this.isReadOnly = false,
+    this.replyingTo,
+    this.replyingToName,
+    this.onCancelReply,
   });
 
   @override
@@ -170,6 +179,46 @@ class _MessageComposeBarState extends State<MessageComposeBar> {
                   ),
                 ),
 
+              // Reply preview
+              if (widget.replyingTo != null)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: dark ? Colors.white.withValues(alpha: 0.05) : PigeonColors.lightPrimaryBlue.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border(left: BorderSide(color: PigeonColors.primaryBlue(context), width: 3)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.replyingToName ?? 'User',
+                              style: GoogleFonts.dmSans(fontSize: 12, fontWeight: FontWeight.w600, color: PigeonColors.primaryBlue(context)),
+                            ),
+                            Text(
+                              widget.replyingTo!.content,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.dmSans(fontSize: 13, color: PigeonColors.textSecondary(context)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: widget.onCancelReply,
+                        icon: Icon(Icons.close_rounded, size: 18, color: PigeonColors.textTertiary(context)),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                ),
+
               Padding(
                 padding: EdgeInsets.only(
                   left: 12, right: 8, top: 8,
@@ -191,20 +240,56 @@ class _MessageComposeBarState extends State<MessageComposeBar> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: TextField(
-                                controller: _controller,
-                                focusNode: _focusNode,
-                                style: TextStyle(fontSize: 15, color: PigeonColors.textPrimary(context)),
-                                maxLines: 4,
-                                minLines: 1,
-                                textCapitalization: TextCapitalization.sentences,
-                                decoration: InputDecoration(
-                                  hintText: widget.groupMembers.isNotEmpty ? 'Message... (@ to mention)' : 'Type a message...',
-                                  hintStyle: TextStyle(color: PigeonColors.textTertiary(context), fontSize: 15),
-                                  border: InputBorder.none,
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              child: KeyboardListener(
+                                focusNode: FocusNode(skipTraversal: true),
+                                onKeyEvent: (event) {
+                                  if (event is! KeyDownEvent) return;
+                                  final isDesktopOrWeb = kIsWeb ||
+                                    defaultTargetPlatform == TargetPlatform.windows ||
+                                    defaultTargetPlatform == TargetPlatform.macOS ||
+                                    defaultTargetPlatform == TargetPlatform.linux;
+                                  if (!isDesktopOrWeb) return;
+
+                                  // Esc → close emoji picker or unfocus
+                                  if (event.logicalKey == LogicalKeyboardKey.escape) {
+                                    if (_showEmojiPicker) {
+                                      setState(() => _showEmojiPicker = false);
+                                      _focusNode.requestFocus();
+                                    } else {
+                                      _focusNode.unfocus();
+                                    }
+                                    return;
+                                  }
+
+                                  // Enter without Shift → send message
+                                  if (event.logicalKey == LogicalKeyboardKey.enter &&
+                                    !HardwareKeyboard.instance.isShiftPressed) {
+                                    // Prevent the newline from being inserted
+                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                      final text = _controller.text;
+                                      if (text.endsWith('\n')) {
+                                        _controller.text = text.substring(0, text.length - 1);
+                                      }
+                                      _send();
+                                    });
+                                  }
+                                  // Shift+Enter → newline (default behavior, no action needed)
+                                },
+                                child: TextField(
+                                  controller: _controller,
+                                  focusNode: _focusNode,
+                                  style: TextStyle(fontSize: 15, color: PigeonColors.textPrimary(context)),
+                                  maxLines: 4,
+                                  minLines: 1,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  textInputAction: TextInputAction.newline,
+                                  decoration: InputDecoration(
+                                    hintText: widget.groupMembers.isNotEmpty ? 'Message... (@ to mention)' : 'Type a message...',
+                                    hintStyle: TextStyle(color: PigeonColors.textTertiary(context), fontSize: 15),
+                                    border: InputBorder.none,
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                  ),
                                 ),
-                                onSubmitted: (_) => _send(),
                               ),
                             ),
                             IconButton(

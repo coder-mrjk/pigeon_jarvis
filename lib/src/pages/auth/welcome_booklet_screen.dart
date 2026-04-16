@@ -21,7 +21,7 @@ class _WelcomeBookletScreenState extends State<WelcomeBookletScreen>
     with TickerProviderStateMixin {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  static const _totalPages = 6;
+  static const _totalPages = 7;
 
   late AnimationController _pulseController;
   late AnimationController _floatController;
@@ -72,6 +72,7 @@ class _WelcomeBookletScreenState extends State<WelcomeBookletScreen>
       [PigeonColors.primaryBlue(context), PigeonColors.violet(context)],
       [PigeonColors.aiCyan(context), PigeonColors.primaryBlue(context)],
       [PigeonColors.green(context), PigeonColors.aiCyan(context)],
+      [PigeonColors.amber(context), PigeonColors.primaryBlue(context)],
       [PigeonColors.accentPink(context), PigeonColors.violet(context)],
       [PigeonColors.primaryBlue(context), PigeonColors.accentPink(context)],
     ];
@@ -110,8 +111,9 @@ class _WelcomeBookletScreenState extends State<WelcomeBookletScreen>
                     _buildPage2Messaging(context, size, dark),
                     _buildPage3AI(context, size, dark),
                     _buildPage4Privacy(context, size, dark),
-                    _buildPage5Design(context, size, dark),
-                    _buildPage6GetStarted(context, size, dark),
+                    _buildPage5Ecosystem(context, size, dark),
+                    _buildPage6Design(context, size, dark),
+                    _buildPage7GetStarted(context, size, dark),
                   ],
                 ),
               ),
@@ -591,9 +593,87 @@ class _WelcomeBookletScreenState extends State<WelcomeBookletScreen>
   }
 
   // ═══════════════════════════════════════════════════════════
-  // PAGE 5: DESIGN & THEMES
+  // PAGE 5: ECOSYSTEM
   // ═══════════════════════════════════════════════════════════
-  Widget _buildPage5Design(BuildContext context, Size size, bool dark) {
+  Widget _buildPage5Ecosystem(BuildContext context, Size size, bool dark) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      physics: const BouncingScrollPhysics(),
+      child: Column(
+        children: [
+          Gap(size.height * 0.03),
+
+          _buildPageHeader(context, '🔗', 'Instant Sync',
+            'Cross-device ecosystem without QR scanning',
+            PigeonColors.amber(context)),
+
+          const Gap(24),
+          
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: PigeonColors.amber(context).withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: PigeonColors.amber(context).withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.qr_code_scanner_rounded, color: PigeonColors.amber(context), size: 30),
+                const Gap(16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('No QR Code Required', style: GoogleFonts.outfit(
+                        fontSize: 16, fontWeight: FontWeight.w700, color: PigeonColors.textPrimary(context)
+                      )),
+                      const Gap(4),
+                      Text('Unlike WhatsApp, PIGEON doesn\'t rely on your phone. Just login with your account on any device!',
+                        style: GoogleFonts.dmSans(fontSize: 13, color: PigeonColors.textSecondary(context), height: 1.4)
+                      )
+                    ],
+                  )
+                )
+              ],
+            ),
+          ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.05),
+
+          const Gap(20),
+
+          Text('AVAILABLE ON', style: GoogleFonts.dmSans(
+            fontSize: 11, fontWeight: FontWeight.w700,
+            color: PigeonColors.textTertiary(context), letterSpacing: 1.5,
+          )),
+          const Gap(14),
+
+          // Platform grid
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.0,
+            children: [
+              _buildMiniCard(context, '📱', 'Android', PigeonColors.green(context)),
+              _buildMiniCard(context, '🍏', 'iOS', PigeonColors.textPrimary(context)),
+              _buildMiniCard(context, '🌐', 'Web', PigeonColors.aiCyan(context)),
+              _buildMiniCard(context, '🪟', 'Windows', PigeonColors.primaryBlue(context)),
+              _buildMiniCard(context, '💻', 'macOS', PigeonColors.violet(context)),
+              _buildMiniCard(context, '🐧', 'Linux', PigeonColors.amber(context)),
+            ],
+          ).animate(delay: 200.ms).fadeIn(),
+
+          const Gap(40),
+        ],
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // PAGE 6: DESIGN & THEMES
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildPage6Design(BuildContext context, Size size, bool dark) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       physics: const BouncingScrollPhysics(),
@@ -670,9 +750,9 @@ class _WelcomeBookletScreenState extends State<WelcomeBookletScreen>
   }
 
   // ═══════════════════════════════════════════════════════════
-  // PAGE 6: GET STARTED
+  // PAGE 7: GET STARTED
   // ═══════════════════════════════════════════════════════════
-  Widget _buildPage6GetStarted(BuildContext context, Size size, bool dark) {
+  Widget _buildPage7GetStarted(BuildContext context, Size size, bool dark) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       physics: const BouncingScrollPhysics(),
@@ -1160,11 +1240,11 @@ class _WelcomeBookletScreenState extends State<WelcomeBookletScreen>
             width: 38, height: 38,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: PigeonColors.primaryGradient(context),
+              border: Border.all(color: PigeonColors.primaryBlue(context).withValues(alpha: 0.4)),
             ),
-            child: Center(child: Text('JK', style: GoogleFonts.outfit(
-              fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white,
-            ))),
+            child: ClipOval(
+               child: Image.asset('assets/images/creator_profile.png', fit: BoxFit.cover),
+            ),
           ),
           const Gap(12),
           Column(

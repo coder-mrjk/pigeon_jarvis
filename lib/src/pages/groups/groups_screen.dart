@@ -39,11 +39,26 @@ class GroupsScreen extends ConsumerWidget {
           ),
         ),
         child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              _buildAppBar(context),
-              Expanded(
+              // PIGEON Background Watermark
+              Positioned.fill(
+                child: Center(
+                  child: Opacity(
+                    opacity: 0.08,
+                    child: Image.asset(
+                      'assets/images/pigeon_icon_hq.png',
+                      width: 280,
+                      height: 280,
+                    ),
+                  ),
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildAppBar(context),
+                  Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   children: [
@@ -89,6 +104,8 @@ class GroupsScreen extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+          ],
           ),
         ),
       ),

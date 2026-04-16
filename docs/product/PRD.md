@@ -58,6 +58,7 @@ This document defines every product requirement, feature specification, screen, 
 - Draft messages (auto-saved)
 - Message threads (nested reply chains)
 - Swipe-to-reply gesture
+- Quick-reply pinned button
 - Long-press action menu
 - Bulk message selection (delete / forward / star)
 - In-chat message search
@@ -268,7 +269,7 @@ This document defines every product requirement, feature specification, screen, 
 - Help & support center
 - Send feedback
 - App version info and changelog
-- Premium app branding and immersive visual assets
+- Premium app branding, watermark architectures, and immersive visual assets
 
 ---
 

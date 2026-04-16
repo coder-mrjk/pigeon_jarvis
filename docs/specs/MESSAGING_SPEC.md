@@ -53,7 +53,7 @@ Recipient Receives → Display → Read Receipt Update
 
 | Action | Gesture | Available To |
 |---|---|---|
-| Reply | Swipe right / Long-press → Reply | All |
+| Reply | Swipe right / Tap Reply Icon / Long-press → Reply | All |
 | React | Long-press → Emoji picker | All |
 | Star | Long-press → Star | All |
 | Pin | Long-press → Pin | All |

@@ -20,6 +20,7 @@ import '../../widgets/create_bottom_sheet.dart';
 import '../../widgets/glass/glass_fab.dart';
 import '../../widgets/note_viewer_modal.dart';
 import '../../widgets/whats_new_dialog.dart';
+import '../../widgets/tip_overlay_widget.dart';
 
 enum ChatFilter { all, unread }
 
@@ -41,6 +42,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Show What's New dialog after a short delay so the UI renders first
     Future.delayed(const Duration(milliseconds: 800), () {
       if (mounted) WhatsNewDialog.showIfNeeded(context);
+    });
+    // Dynamically show a tip overlay (~33% chance, less intrusive)
+    Future.delayed(const Duration(milliseconds: 2000), () {
+      if (mounted) TipOverlayWidget.maybeShowTip(context);
     });
   }
 
@@ -148,24 +153,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              _buildAppBar(context),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: [
-                    _buildSearchBar(context),
-                    const Gap(12),
-                    _buildNotesList(context),
-                    const Gap(12),
-                    _buildFilterToggle(context),
-                  ],
+              // PIGEON Background Watermark
+              Positioned.fill(
+                child: Center(
+                  child: Opacity(
+                    opacity: 0.08,
+                    child: Image.asset(
+                      'assets/images/pigeon_icon_hq.png',
+                      width: 280,
+                      height: 280,
+                    ),
+                  ),
                 ),
-              ).animate(delay: 200.ms).fadeIn(duration: 300.ms),
-              const Gap(12),
-              Expanded(child: _buildChatList(context)),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildAppBar(context),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: [
+                        _buildSearchBar(context),
+                        const Gap(12),
+                        _buildNotesList(context),
+                        const Gap(12),
+                        _buildFilterToggle(context),
+                      ],
+                    ),
+                  ).animate(delay: 200.ms).fadeIn(duration: 300.ms),
+                  const Gap(12),
+                  Expanded(child: _buildChatList(context)),
+                ],
+              ),
             ],
           ),
         ),
@@ -195,7 +217,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    'assets/images/pigeon_icon_transparent.png',
+                    'assets/images/pigeon_icon_hq.png',
                     height: 26,
                   ),
                   const Gap(8),

@@ -13,10 +13,11 @@ import '../../widgets/development_dialog.dart';
 class DownloadAppScreen extends StatelessWidget {
   const DownloadAppScreen({super.key});
 
-  /// The Android APK Google Drive downloadable link.
-  /// Converts a share link to a direct download link.
-  /// Example format: https://drive.google.com/uc?export=download&id=YOUR_FILE_ID_HERE
-  static const String _androidApkUrl = 'https://drive.google.com/file/d/1cfL1l9mpRArRcMTH0YnXA_Lmeqi7J2Sz/view?usp=sharing';
+  /// Google Drive direct download links.
+  /// Converts a share link (drive.google.com/file/d/ID/view) to:
+  /// drive.google.com/uc?export=download&id=ID
+  static const String _androidApkUrl = 'https://drive.google.com/uc?export=download&id=1cfL1l9mpRArRcMTH0YnXA_Lmeqi7J2Sz';
+  static const String _windowsExeUrl = 'https://drive.google.com/uc?export=download&id=1jOoXVrUG_qIRiV9ThRruslVMi0sCHCwf';
 
   @override
   Widget build(BuildContext context) {
@@ -91,15 +92,15 @@ class DownloadAppScreen extends StatelessWidget {
               ),
               const Gap(16),
 
-              // ─── Windows (Coming Soon) ──────────────────────────────
+              // ─── Windows (Available) ──────────────────────────────
               _buildPlatformCard(
                 context: context,
                 title: 'Windows',
-                subtitle: 'Coming to Microsoft Store',
+                subtitle: 'Available Now (EXE)',
                 icon: Icons.window_rounded,
                 color: PigeonColors.primaryBlue(context),
-                isActive: false,
-                onTap: () => DevelopmentDialog.show(context, 'PIGEON for Windows'),
+                isActive: true,
+                onTap: () => _downloadWindows(context),
                 delay: 300,
               ),
               const Gap(16),
@@ -156,7 +157,7 @@ class DownloadAppScreen extends StatelessWidget {
               ),
             ],
           ),
-          child: Image.asset('assets/images/pigeon_logo_transparent.png', fit: BoxFit.contain),
+          child: Image.asset('assets/images/pigeon_icon_hq.png', fit: BoxFit.contain),
         ),
         const Gap(20),
         Text(
@@ -277,6 +278,25 @@ class DownloadAppScreen extends StatelessWidget {
 
   Future<void> _downloadAndroid(BuildContext context) async {
     final uri = Uri.parse(_androidApkUrl);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not launch download link.')),
+        );
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error starting download.')),
+      );
+    }
+  }
+
+  Future<void> _downloadWindows(BuildContext context) async {
+    final uri = Uri.parse(_windowsExeUrl);
     try {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);

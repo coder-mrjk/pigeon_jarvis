@@ -149,6 +149,7 @@ class AboutScreen extends StatelessWidget {
                                 '• Invoke instantly with @JarvisAI mid-conversation',
                                 '• 8 Persona Modes — Casual, Professional, Creative, Debate, Storyteller, Study/Quiz, ELI5, Writing',
                                 '• User-Owned Keys — Runs on your personal Gemini or OpenAI API keys',
+                                '• Cross-Device Sync — 6 platforms, no QR code scanning required',
                                 '• Zero Throttling — Unlimited quota, no rate limits',
                                 '• End-to-End Security — AES-256 encrypted key storage on Firebase',
                                 '• Privacy First — PIGEON never logs or reads your prompts',
@@ -480,15 +481,6 @@ class AboutScreen extends StatelessWidget {
             height: 80,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  PigeonColors.primaryBlue(context).withValues(alpha: 0.2),
-                  PigeonColors.accentPink(context).withValues(alpha: 0.2),
-                  PigeonColors.violet(context).withValues(alpha: 0.15),
-                ],
-              ),
               border: Border.all(
                 color: PigeonColors.primaryBlue(context).withValues(alpha: 0.4),
                 width: 2,
@@ -500,18 +492,10 @@ class AboutScreen extends StatelessWidget {
                 ),
               ],
             ),
-            child: Center(
-              child: ShaderMask(
-                shaderCallback: (bounds) => PigeonColors.primaryGradient(context).createShader(bounds),
-                child: Text(
-                  'JK',
-                  style: GoogleFonts.outfit(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 1.5,
-                  ),
-                ),
+            child: ClipOval(
+              child: Image.asset(
+                'assets/images/creator_profile.png',
+                fit: BoxFit.cover,
               ),
             ),
           ),
