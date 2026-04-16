@@ -19,6 +19,7 @@ import '../../services/notification_service.dart';
 import '../../widgets/create_bottom_sheet.dart';
 import '../../widgets/glass/glass_fab.dart';
 import '../../widgets/note_viewer_modal.dart';
+import '../../widgets/whats_new_dialog.dart';
 
 enum ChatFilter { all, unread }
 
@@ -37,6 +38,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     Future.microtask(() => _initNotifications());
+    // Show What's New dialog after a short delay so the UI renders first
+    Future.delayed(const Duration(milliseconds: 800), () {
+      if (mounted) WhatsNewDialog.showIfNeeded(context);
+    });
   }
 
   Future<void> _initNotifications() async {
@@ -135,8 +140,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             center: const Alignment(-0.5, -0.8),
             radius: 1.5,
             colors: [
-              PigeonColors.primaryBlue(context).withValues(alpha: dark ? 0.05 : 0.09),
-              PigeonColors.accentPink(context).withValues(alpha: dark ? 0.03 : 0.06),
+              PigeonColors.primaryBlue(context).withValues(alpha: dark ? 0.06 : 0.10),
+              PigeonColors.violet(context).withValues(alpha: dark ? 0.03 : 0.05),
+              PigeonColors.accentPink(context).withValues(alpha: dark ? 0.02 : 0.04),
               PigeonColors.bgBase(context),
             ],
           ),
@@ -184,19 +190,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Row(
             children: [
-              // Gradient PIGEON title
-              ShaderMask(
-                shaderCallback: (bounds) =>
-                    PigeonColors.primaryGradient(context).createShader(bounds),
-                child: Text(
-                  'PIGEON',
-                  style: GoogleFonts.outfit(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: 2,
+              // Gradient PIGEON title & Logo
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/images/pigeon_icon_transparent.png',
+                    height: 26,
                   ),
-                ),
+                  const Gap(8),
+                  ShaderMask(
+                    shaderCallback: (bounds) =>
+                        PigeonColors.primaryGradient(context).createShader(bounds),
+                    child: Text(
+                      'PIGEON',
+                      style: GoogleFonts.outfit(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ),
+                ],
               ).animate().fadeIn(duration: 300.ms),
               const Spacer(),
               StreamBuilder<int>(
@@ -277,34 +293,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildSearchBar(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(PigeonSpacing.radiusXl),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: PigeonColors.glassFill(context),
-            borderRadius: BorderRadius.circular(PigeonSpacing.radiusXl),
-            border: Border.all(color: PigeonColors.glassBorder(context), width: 0.5),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.search_rounded,
-                  color: PigeonColors.textTertiary(context), size: 20),
-              const Gap(10),
-              Expanded(
-                child: Text(
-                  'Search chats, people, messages...',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    color: PigeonColors.textTertiary(context),
-                  ),
-                  overflow: TextOverflow.ellipsis,
+    return GestureDetector(
+      onTap: () => context.go('/search'),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(PigeonSpacing.radiusXl),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: PigeonColors.glassFill(context),
+              borderRadius: BorderRadius.circular(PigeonSpacing.radiusXl),
+              border: Border.all(color: PigeonColors.glassBorder(context), width: 0.5),
+              boxShadow: [
+                BoxShadow(
+                  color: PigeonColors.primaryBlue(context).withValues(alpha: 0.06),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
-              ),
-            ],
+              ],
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.search_rounded,
+                    color: PigeonColors.primaryBlue(context).withValues(alpha: 0.5), size: 20),
+                const Gap(10),
+                Expanded(
+                  child: Text(
+                    'Search chats, people, messages...',
+                    style: GoogleFonts.dmSans(
+                      fontSize: 14,
+                      color: PigeonColors.textTertiary(context),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ).animate(onPlay: (controller) => controller.repeat())
+                   .shimmer(duration: 2000.ms, color: PigeonColors.primaryBlue(context).withValues(alpha: 0.15)),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -387,6 +414,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   size: 64,
                   showOnlineIndicator: true,
                   isOnline: user.isCurrentlyOnline,
+                  showGradientRing: hasNote,
                 ),
                 if (hasNote || isCurrentUser)
                   Positioned(
@@ -480,20 +508,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final isSelected = _filter == filter;
     return GestureDetector(
       onTap: () => setState(() => _filter = filter),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: AnimatedContainer(
+        duration: PigeonSpacing.durationNormal,
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? PigeonColors.primaryBlue(context) : PigeonColors.glassFill(context),
-          borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
+          gradient: isSelected ? PigeonColors.primaryGradient(context) : null,
+          color: isSelected ? null : PigeonColors.glassFill(context),
+          borderRadius: BorderRadius.circular(PigeonSpacing.radiusFull),
           border: Border.all(
-            color: isSelected ? PigeonColors.primaryBlue(context) : PigeonColors.glassBorder(context),
+            color: isSelected ? Colors.transparent : PigeonColors.glassBorder(context),
           ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: PigeonColors.primaryBlue(context).withValues(alpha: 0.3),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         child: Text(
           label,
           style: GoogleFonts.dmSans(
             fontSize: 13,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.white : PigeonColors.textSecondary(context),
           ),
         ),
@@ -514,15 +554,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }
 
         if (filteredChats.isEmpty) {
-          return Center(
-            child: Text(
-              _filter == ChatFilter.unread ? 'No unread messages.' : 'No messages yet.\nStart a conversation!',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.dmSans(
-                color: PigeonColors.textTertiary(context),
+          if (_filter == ChatFilter.unread) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('✅', style: const TextStyle(fontSize: 48)),
+                  const Gap(12),
+                  Text('All caught up!', style: GoogleFonts.outfit(
+                    fontSize: 20, fontWeight: FontWeight.w700,
+                    color: PigeonColors.textPrimary(context),
+                  )),
+                  const Gap(4),
+                  Text('No unread messages', style: GoogleFonts.dmSans(
+                    color: PigeonColors.textTertiary(context),
+                  )),
+                ],
               ),
-            ),
-          );
+            );
+          }
+          return _buildEmptyState(context);
         }
 
         return ListView.builder(
@@ -554,7 +605,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final myUnreadCount = chat.unreadCounts[currentUser?.uid] ?? 0;
 
         return Container(
-          margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
+          margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -697,22 +748,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Container(
           margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: PigeonColors.primaryBlue(context).withValues(alpha: 0.25),
+                blurRadius: 16,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
           child: FloatingActionButton(
             heroTag: 'compose_chat_fab',
             onPressed: () => _showComposeChatDialog(context),
-            backgroundColor: PigeonColors.glassFill(context),
+            backgroundColor: Colors.transparent,
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(
-                color: PigeonColors.glassBorder(context),
-                width: 1,
-              ),
             ),
-            child: Icon(
-              Icons.edit_note_rounded,
-              color: PigeonColors.textPrimary(context),
-              size: 24,
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                gradient: PigeonColors.primaryGradient(context),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Icon(
+                Icons.edit_note_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
             ),
           ),
         ),
@@ -915,6 +980,138 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: PigeonColors.primaryBlue(context).withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const Text('🕊️', style: TextStyle(fontSize: 56)),
+          ).animate().scale(duration: 500.ms, curve: Curves.easeOutBack),
+          const Gap(24),
+          ShaderMask(
+            shaderCallback: (bounds) => PigeonColors.primaryGradient(context).createShader(bounds),
+            child: Text(
+              'Welcome to PIGEON™',
+              style: GoogleFonts.outfit(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+          ).animate(delay: 200.ms).fadeIn(),
+          const Gap(8),
+          Text(
+            'The world\'s most intelligent\nmessaging platform.',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.dmSans(
+              fontSize: 15,
+              color: PigeonColors.textSecondary(context),
+              height: 1.4,
+            ),
+          ).animate(delay: 300.ms).fadeIn(),
+          const Gap(32),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Column(
+              children: [
+                _buildActionCard(
+                  context, 
+                  icon: Icons.chat_bubble_outline_rounded,
+                  title: 'Start a Chat',
+                  subtitle: 'Connect with a friend',
+                  color: PigeonColors.primaryBlue(context),
+                  onTap: () {
+                    CreateBottomSheet.show(context, ref);
+                  },
+                ),
+                const Gap(12),
+                _buildActionCard(
+                  context, 
+                  icon: Icons.auto_awesome_rounded,
+                  title: 'Talk to JARVIS',
+                  subtitle: 'Your personal AI assistant',
+                  color: PigeonColors.accentPink(context),
+                  onTap: () {
+                    context.go('/ai');
+                  },
+                ),
+              ],
+            ).animate(delay: 400.ms).fadeIn().slideY(begin: 0.1),
+          ),
+        ],
+      ),
+      ),
+    );
+  }
+
+  Widget _buildActionCard(BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: color.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const Gap(16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: GoogleFonts.outfit(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: PigeonColors.textPrimary(context),
+                      ),
+                    ),
+                    const Gap(2),
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.dmSans(
+                        fontSize: 13,
+                        color: PigeonColors.textSecondary(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios_rounded, color: color.withValues(alpha: 0.5), size: 14),
+            ],
           ),
         ),
       ),

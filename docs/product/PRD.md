@@ -1,5 +1,5 @@
-# 🕊️ PIGEON™ – Product Requirements Document (PRD)
-### Version 1.0 | © 2025–2026 Jaikarthick T. S. All Rights Reserved.
+# 📄 PIGEON™ — Product Requirements Document
+### Version PV-2.5 Fantail · © 2025–2026 Jaikarthick T. S. | KarthiX Labs
 
 ---
 
@@ -35,7 +35,7 @@ This document defines every product requirement, feature specification, screen, 
 ### 3.1 Authentication
 - Firebase Auth (Google OAuth + Email/Password)
 - Secure session persistence
-- Guided onboarding and profile setup wizard
+- Guided interactive onboarding (Welcome Booklet) with premium branding visuals
 - Two-factor authentication (2FA / TOTP)
 - QR code login (web/desktop)
 - Forced logout from all devices
@@ -268,6 +268,7 @@ This document defines every product requirement, feature specification, screen, 
 - Help & support center
 - Send feedback
 - App version info and changelog
+- Premium app branding and immersive visual assets
 
 ---
 
@@ -407,7 +408,7 @@ This document defines every product requirement, feature specification, screen, 
 - Swipe left on chat item → Archive
 - Swipe right on chat item → Mark as read / Mute
 - Pull-to-refresh on all list screens
-- Deep linking support (`pigeon.app/@username`, `pigeon.app/group/:id`)
+- Deep linking support (`ai-pigeon.web.app/@username`, `ai-pigeon.web.app/group/:id`)
 
 ---
 
@@ -811,13 +812,23 @@ Both quotas hit:      → Block JARVIS, show quota exhausted message with links
 
 | Version | Scope | Target |
 |---|---|---|
-| **PV-BETA** | Auth, messaging core, basic AI | 01/01/2026 |
-| **PV1** | Full v1 feature set (this PRD) | 26/01/2026 |
-| **PV2** | Media, voice notes, file sharing | Q2 2026 |
-| **PV3** | Stories, Reels, Feed | Q3 2026 |
-| **PV4** | Live, Calls, Marketplace | Q4 2026 |
-| **PV5** | Monetization, Business, Bots | 2027 |
+| **PV-BETA** | Initial beta release | 01/01/2026 |
+| **PV-1.0 Homing** | Core messaging, auth, profiles, social graph | 26/01/2026 |
+| **PV-1.5 Jacobin** | JARVIS AI, API keys, privacy controls | 15/02/2026 |
+| **PV-2.0 Tumbler** | Groups, communities foundation, notifications | 15/03/2026 |
+| **PV-2.5 Fantail** | Linked devices, group roles, Glass UI overhaul | 15/04/2026 |
+| **PV-3.0 Carrier** | Communities (full), media, storage | Q2 2026 |
+| **PV-4.0 Pouter** | Stories, Feed, Social layer | Q3 2026 |
+| **PV-5.0 Roller** | Audio/video calls, live streaming | Q4 2026 |
+| **PV-6.0 Trumpeter** | Business accounts, monetization | 2027 |
 
 ---
 
 # END OF PRD.md
+
+---
+
+<p align="center">
+  <strong>© 2025–2026 Jaikarthick T. S. | KarthiX Labs</strong><br/>
+  <em>PIGEON™ PV-2.5 Fantail · Product Requirements Document</em>
+</p>

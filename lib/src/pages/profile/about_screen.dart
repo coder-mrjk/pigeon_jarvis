@@ -5,16 +5,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:gap/gap.dart';
 import '../../theme/pigeon_colors.dart';
 import '../../widgets/glass/glass_card.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// PIGEON™ — Professional About Screen
-/// © 2025–2026 Jaikarthick T. S. All Rights Reserved.
+/// © 2025–2026 Jaikarthick T. S. | KarthiX Labs. All Rights Reserved.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const String _version = 'PV-BETA 1.0.0';
-  static const String _buildNumber = '2026.03.18';
+  static const String _version = 'PV-2.5 Fantail';
+  static const String _buildNumber = '2026.04.15';
   static const String _ownerName = 'Jaikarthick T. S.';
-  static const String _copyright = '© 2025–2026 Jaikarthick T. S.';
+  static const String _companyName = 'KarthiX Labs';
+  static const String _copyright = '© 2025–2026 Jaikarthick T. S. | KarthiX Labs';
   static const String _supportEmail = 'tonightgamermrjk@gmail.com';
 
   @override
@@ -527,11 +529,20 @@ class AboutScreen extends StatelessWidget {
           ),
           const Gap(6),
           Text(
-            'Founder, Developer & Designer',
+            'Founder & CEO, $_companyName',
             style: GoogleFonts.dmSans(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: PigeonColors.textSecondary(context),
+            ),
+          ),
+          const Gap(4),
+          Text(
+            '14-year-old self-taught developer from Erode, Tamil Nadu',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.dmSans(
+              fontSize: 12,
+              color: PigeonColors.textTertiary(context),
             ),
           ),
           const Gap(16),
@@ -542,9 +553,70 @@ class AboutScreen extends StatelessWidget {
           const Gap(8),
           _buildCreatorDetail(context, Icons.auto_awesome_rounded, 'AI Integration Engineer', PigeonColors.aiCyan(context)),
           const Gap(8),
-          _buildCreatorDetail(context, Icons.location_on_outlined, 'India 🇮🇳', PigeonColors.green(context)),
+          _buildCreatorDetail(context, Icons.business_rounded, _companyName, PigeonColors.amber(context)),
+          const Gap(8),
+          _buildCreatorDetail(context, Icons.school_rounded, 'CS Academy School, Erode', PigeonColors.green(context)),
+          const Gap(8),
+          _buildCreatorDetail(context, Icons.location_on_outlined, 'Erode, Tamil Nadu, India 🇮🇳', PigeonColors.green(context)),
           const Gap(8),
           _buildCreatorDetail(context, Icons.mail_outline_rounded, _supportEmail, PigeonColors.accentPink(context)),
+          const Gap(14),
+          // Social Links
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildSocialChipTap(context, Icons.code_rounded, 'coder-mrjk', PigeonColors.textPrimary(context),
+                'https://github.com/coder-mrjk'),
+              const Gap(8),
+              _buildSocialChipTap(context, Icons.camera_alt_rounded, 'ton1ghtgamer_.dmg', PigeonColors.accentPink(context),
+                'https://instagram.com/ton1ghtgamer_.dmg'),
+              const Gap(8),
+              _buildSocialChipTap(context, Icons.language_rounded, 'Website', PigeonColors.primaryBlue(context),
+                'https://karthix-labs.web.app'),
+            ],
+          ),
+          const Gap(14),
+          // Parents' Dedication
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: PigeonColors.accentPink(context).withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: PigeonColors.accentPink(context).withValues(alpha: 0.15)),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.favorite_rounded, size: 18, color: PigeonColors.accentPink(context)),
+                const Gap(6),
+                Text(
+                  'Dedicated to my parents',
+                  style: GoogleFonts.outfit(
+                    fontSize: 13, fontWeight: FontWeight.w700,
+                    color: PigeonColors.textPrimary(context),
+                  ),
+                ),
+                const Gap(4),
+                Text(
+                  'P. S. Tamilselvam & S. Shanthi',
+                  style: GoogleFonts.dmSans(
+                    fontSize: 13, fontWeight: FontWeight.w600,
+                    color: PigeonColors.accentPink(context),
+                  ),
+                ),
+                const Gap(2),
+                Text(
+                  'Who believed in me and supported my dreams',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.dmSans(
+                    fontSize: 11,
+                    color: PigeonColors.textTertiary(context),
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const Gap(16),
           // Vision statement
           Container(
@@ -562,7 +634,7 @@ class AboutScreen extends StatelessWidget {
                 Icon(Icons.format_quote_rounded, color: PigeonColors.primaryBlue(context).withValues(alpha: 0.4), size: 20),
                 const Gap(6),
                 Text(
-                  '"I built PIGEON to prove that a single developer can create a world-class social platform — one that\'s smarter, more private, and forever free."',
+                  '"I built PIGEON to prove that age is no barrier to building world-class software — a platform that\'s smarter, more private, and forever free."',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.dmSans(
                     fontSize: 13,
@@ -603,6 +675,44 @@ class AboutScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _openUrl(String url) async {
+    final uri = Uri.parse(url);
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      debugPrint('[PIGEON About] Could not open: $url');
+    }
+  }
+
+  Widget _buildSocialChipTap(BuildContext context, IconData icon, String label, Color color, String url) {
+    return GestureDetector(
+      onTap: () => _openUrl(url),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color.withValues(alpha: 0.2)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: color),
+            const Gap(4),
+            Text(
+              label,
+              style: GoogleFonts.dmSans(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

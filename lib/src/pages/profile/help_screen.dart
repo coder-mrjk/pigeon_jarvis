@@ -204,8 +204,8 @@ class HelpScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    _buildInfoRow(context, 'App Version', 'PV-BETA 1.0.0'),
-                    _buildInfoRow(context, 'Build', '2026.03.18'),
+                    _buildInfoRow(context, 'App Version', 'PV-2.5 Fantail'),
+                    _buildInfoRow(context, 'Build', '2026.04.15'),
                     _buildInfoRow(context, 'Platform', _getPlatformName()),
                     _buildInfoRow(context, 'UI Engine', 'PIGEON™ Glass Design System'),
                     _buildInfoRow(context, 'Backend', 'Firebase / GCP'),
@@ -228,49 +228,86 @@ class HelpScreen extends StatelessWidget {
               const Gap(12),
 
               GlassCard(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: PigeonColors.accentPink(context)
-                            .withValues(alpha: 0.12),
-                        border: Border.all(
-                          color: PigeonColors.accentPink(context)
-                              .withValues(alpha: 0.3),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      leading: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: PigeonColors.primaryGradient(context),
+                          boxShadow: [
+                            BoxShadow(
+                              color: PigeonColors.primaryBlue(context).withValues(alpha: 0.3),
+                              blurRadius: 12,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.bug_report_rounded, color: Colors.white, size: 22),
+                      ),
+                      title: Text(
+                        'Report a Bug',
+                        style: GoogleFonts.dmSans(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: PigeonColors.textPrimary(context),
                         ),
                       ),
-                      child: Icon(Icons.email_rounded,
-                          color: PigeonColors.accentPink(context), size: 26),
-                    ),
-                    const Gap(12),
-                    Text(
-                      'Email Support',
-                      style: GoogleFonts.outfit(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: PigeonColors.textPrimary(context),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          'Found something broken? Let us know!',
+                          style: GoogleFonts.dmSans(
+                            fontSize: 13,
+                            color: PigeonColors.textSecondary(context),
+                          ),
+                        ),
                       ),
+                      trailing: Icon(Icons.arrow_forward_ios_rounded, size: 16,
+                          color: PigeonColors.textTertiary(context)),
+                      onTap: () => context.push('/profile/feedback'),
                     ),
-                    const Gap(4),
-                    SelectableText(
-                      'tonightgamermrjk@gmail.com',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        color: PigeonColors.primaryBlue(context),
-                        fontWeight: FontWeight.w500,
+                    Divider(height: 1, indent: 80, endIndent: 20,
+                        color: PigeonColors.glassBorder(context)),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      leading: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: PigeonColors.accentPink(context).withValues(alpha: 0.12),
+                          border: Border.all(
+                            color: PigeonColors.accentPink(context).withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Icon(Icons.email_rounded,
+                            color: PigeonColors.accentPink(context), size: 22),
                       ),
-                    ),
-                    const Gap(4),
-                    Text(
-                      'We typically respond within 24 hours.',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        color: PigeonColors.textTertiary(context),
+                      title: Text(
+                        'Email Support',
+                        style: GoogleFonts.dmSans(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: PigeonColors.textPrimary(context),
+                        ),
                       ),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          'tonightgamermrjk@gmail.com',
+                          style: GoogleFonts.dmSans(
+                            fontSize: 13,
+                            color: PigeonColors.primaryBlue(context),
+                          ),
+                        ),
+                      ),
+                      trailing: Icon(Icons.arrow_forward_ios_rounded, size: 16,
+                          color: PigeonColors.textTertiary(context)),
+                      onTap: () {},
                     ),
                   ],
                 ),

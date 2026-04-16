@@ -1,455 +1,280 @@
-# 🕊️ PIGEON™
-### AI-Powered Cross-Platform Messaging App built with Flutter
-### © 2025–2026 Jaikarthick T. S – All Rights Reserved.
+<p align="center">
+  <img src="assets/images/pigeon_logo.png" alt="PIGEON™ Logo" width="180"/>
+</p>
+
+<h1 align="center">🕊️ PIGEON™</h1>
+<h3 align="center">The World's First AI-Powered Social Messaging Super-App</h3>
+<p align="center"><em>Built with pride in India 🇮🇳 by Jaikarthick T. S. | KarthiX Labs</em></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Version-PV--2.5-00D4AA?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDJMNCAyMGgyMEwxMiAyeiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=" alt="Version"/>
+  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter" alt="Flutter"/>
+  <img src="https://img.shields.io/badge/Dart-3.x-0175C2?style=for-the-badge&logo=dart" alt="Dart"/>
+  <img src="https://img.shields.io/badge/Firebase-Enabled-FFCA28?style=for-the-badge&logo=firebase" alt="Firebase"/>
+  <img src="https://img.shields.io/badge/Gemini_AI-Integrated-8E75B2?style=for-the-badge&logo=google" alt="Gemini"/>
+  <img src="https://img.shields.io/badge/Made_in-India_🇮🇳-FF9933?style=for-the-badge" alt="Made in India"/>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Platforms-Android_·_iOS_·_Web_·_macOS_·_Windows_·_Linux-7C4DFF?style=flat-square" alt="Platforms"/>
+  <img src="https://img.shields.io/badge/License-Proprietary-E53935?style=flat-square" alt="License"/>
+  <img src="https://img.shields.io/badge/Build-Passing-4CAF50?style=flat-square" alt="Build"/>
+  <img src="https://img.shields.io/badge/Status-Active_Development-2196F3?style=flat-square" alt="Status"/>
+</p>
 
 ---
 
-PIGEON™ is a next-generation, fully cross-platform **social messaging super-app** engineered from the ground up using **Flutter**. It unifies the deepest features of WhatsApp, Telegram, Instagram DMs, Facebook Messenger, and Discord into a single, cohesive, AI-first platform — powered by **Firebase**, **Google Cloud**, **Google AI Studio (Gemini)**, and **OpenAI GPT** models.
+> *"The world's most intelligent social messenger — AI-first, glass-beautiful, user-powered."*
 
-PIGEON is not just a chat app. It is an **intelligent communication ecosystem** — combining real-time 1:1 messaging, AI-powered group communities, deep **JARVIS AI** integration, and a rich user identity layer — all wrapped in a premium, futuristic Material Design 3 interface.
+**PIGEON™** is a next-generation, fully cross-platform **social messaging super-app** engineered from the ground up using **Flutter**. It unifies the deepest features of WhatsApp, Telegram, Instagram DMs, Facebook Messenger, and Discord into a single, cohesive, AI-first platform — powered by **Firebase**, **Google Cloud**, **Google AI Studio (Gemini)**, and **OpenAI GPT** models.
 
----
-
-> **⚠️ Ownership Notice:**
-> The PIGEON™ application is publicly deployed and usable by all end-users.
-> However, the source code, infrastructure, branding, and all intellectual property are **exclusively
-> owned and managed by the creator.**
-> Users may use the app, but **cannot clone, copy, redistribute, modify, reverse-engineer,
-> or claim ownership** of any part of this project without explicit written permission.
+PIGEON is not just a chat app. It is an **intelligent communication ecosystem** — combining real-time 1:1 messaging, AI-powered group communities, deep **JARVIS AI** integration, and a rich user identity layer — all wrapped in a premium, futuristic **PIGEON Glass** design system.
 
 ---
 
-![Flutter](https://img.shields.io/badge/Flutter-3.x-blue?logo=flutter)
-![Dart](https://img.shields.io/badge/Dart-3.x-blue?logo=dart)
-![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange?logo=firebase)
-![Platform](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Desktop-purple)
-![State](https://img.shields.io/badge/State%20Management-Riverpod%20%7C%20Bloc-yellow)
-![Access](https://img.shields.io/badge/Access-Private-red)
-![Build](https://img.shields.io/badge/Build-Passing-brightgreen)
+## ⚠️ Ownership & Intellectual Property
+
+> **PIGEON™** is publicly deployed and usable by all end-users.
+> The source code, infrastructure, branding, and all intellectual property are **exclusively owned and managed by the creator.**
+> Users may use the app, but **cannot clone, copy, redistribute, modify, reverse-engineer, or claim ownership** of any part of this project without explicit written permission.
+>
+> **© 2025–2026 Jaikarthick T. S. All Rights Reserved.**
 
 ---
 
-# 🚀 Feature Overview
+## 🚀 Feature Highlights
 
-## 🔐 Authentication & Onboarding
-- Firebase Authentication (Google OAuth + Email/Password)
-- Secure session persistence across devices
-- Guided onboarding flow for new users
-- Profile setup wizard (name, username, avatar, bio)
-- Two-factor authentication (2FA)
-- QR code login for web/desktop
+<table>
+<tr>
+<td width="50%">
 
-## 💬 1:1 Direct Messaging
-- Real-time text messaging via Firestore
-- Message delivery status: Sent → Delivered → Read (tick system)
-- Typing indicators ("typing..." shown live)
-- Online / Last seen status (privacy configurable)
-- Reply to specific message (inline quoted reply)
-- Forward messages to any chat or group
-- Emoji reactions on any message
-- Pin important messages inside a chat
-- Star / bookmark messages for quick access
-- Edit sent messages (within 15-minute window)
-- Delete for me / Delete for everyone
-- Disappearing messages (24h / 7d / 90d auto-delete)
-- Scheduled messages (send later)
-- Draft messages (auto-saved unsent text)
-- Message threads (nested reply chains)
-- Swipe-to-reply gesture
-- Long-press message action menu
-- Select multiple messages for bulk actions (delete, forward, star)
-- Message search within specific chats
-- Copy message text to clipboard
-- Message timestamp (tap to reveal exact time)
-- Unread message jump button
-- Chat info panel (shared info, pinned messages)
-- Link previews auto-generated for URLs
-- Per-chat wallpaper / theme customization
-- Custom chat nicknames (rename contact within chat)
-- Note to self (private self-chat)
-- Chat export as `.txt`
-- Mute conversation (8h / 1 week / always)
-- Archive conversation
-- Block / report user
-- Focus / Do Not Disturb mode
-- Message priority flag (mark as urgent)
-- Smart AI replies (JARVIS-suggested responses)
-- Message ID / deep permalink
-- Read receipts toggle (per user)
-- Large message character limit (10,000 chars)
+### 💬 Real-Time Messaging
+- Instant 1:1 text messaging via Firestore
+- Delivery status: Sent → Delivered → Read
+- Typing indicators & online status
+- Message reactions, replies, starring, pinning
+- Edit, delete, forward, schedule messages
+- Rich text formatting & link previews
 
-## ✍️ Message Formatting
-- **Bold** via `*text*`
-- _Italic_ via `_text_`
-- ~~Strikethrough~~ via `~text~`
-- `Monospace / inline code` via backticks
-- ` ```code blocks``` ` with syntax highlighting rendered
-- Spoiler text (hidden until tapped)
-- Bullet lists (`-` or `•`)
-- Numbered lists (`1.`)
-- Block quotes (`>`)
+</td>
+<td width="50%">
 
-## 👥 Groups
-- Create groups with name, description, member list
-- Group avatar (emoji, initials, or color-based)
-- Group roles: Owner → Admin → Member
-- Fine-grained admin permissions (who can send, add, edit settings)
-- Add / remove / kick / ban members
-- Promote / demote members
-- Transfer group ownership
-- Group invite links (shareable + resettable)
-- Join request system (approve / deny)
-- Max member limit (configurable, up to 1024+)
-- `@everyone` and `@admins` group mentions
-- `@username` individual mentions
-- Mention-only notifications (only notified when tagged)
-- Multiple pinned messages
-- Admin announcement broadcasts
-- Slow mode (enforce message cooldown: 30s, 1min, 5min)
-- Locked mode (admins-only messaging)
-- Message deletion rights (configurable)
-- Group message reactions
-- Group reply threads
-- Group search (search all messages in group)
-- Group info panel (members, admins, pinned)
-- Group tags / categories (Friends, Work, Tech, etc.)
-- Mute group / archive group
-- Delete group (owner only)
-- Group moderation log
+### 🤖 JARVIS AI Assistant
+- Embedded AI in every chat, group & community
+- Invoke with `@JarvisAI` mid-conversation
+- 8 persona modes (Casual, Professional, Creative…)
+- Powered by **your own** Gemini & OpenAI API keys
+- Context-aware, multi-turn conversations
+- Smart replies, translations, summaries
 
-## 🏘️ Communities
-- Create community (parent container with sub-channels)
-- Community name, description, rules, and public/private toggle
-- Sub-groups / channels (organized by topic/category)
-- Community announcement channel (broadcast-only)
-- Community admin panel (members, channels, permissions)
-- Community invite link
-- Community discovery (searchable public communities)
-- Community roles with custom permissions
-- Community polls (inside any channel)
-- Community events (text-based event posts)
-- Community leaderboard (top contributors)
-- Community moderation log
-- Report community
-- JARVIS AI as a permanent community bot
+</td>
+</tr>
+<tr>
+<td>
 
-## 🤖 JARVIS – AI Assistant
+### 👥 Groups & Communities
+- Groups with Creator/Admin/Member roles
+- Communities with nested sub-groups
+- Join request & invitation systems
+- @mentions and role-based permissions
+- Moderation tools & system messages
 
-### 🔑 User-Owned API Key Model
-PIGEON uses a **user-owned API key architecture** — each user powers JARVIS with their own personal Gemini and OpenAI API keys. This means:
-- Zero AI infrastructure cost to the platform
-- Users control their own AI quotas and usage
-- Keys are encrypted with AES-256 before Firestore storage
-- Keys are never logged, shared, or visible to anyone except the user
-- All AI requests are proxied through Cloud Functions using the user's stored keys
+</td>
+<td>
 
-**Setup flow:** Settings → AI Keys → Add Gemini key + Add OpenAI key → Keys validated and saved.
+### 🔒 Privacy & Security
+- Configurable profile visibility
+- Linked devices with remote logout
+- AES-256 encrypted API key storage
+- Follow/friend system with request workflow
+- Block, report & moderation tools
 
-### Standalone AI Chat
-- Dedicated full-screen JARVIS conversation interface
-- Multiple named conversation threads
-- Thread history browser
-- Rename / delete / pin threads
-- AI model selector: Gemini / GPT-4o / Auto
-- Streaming word-by-word responses
-- Copy full or partial AI response
-- Regenerate response
-- Edit last user message and re-send
-- Thumbs up / down feedback per response
-- Clear conversation / reset thread
-- Markdown rendering inside AI responses
-- Syntax-highlighted code blocks
-- "JARVIS is thinking…" animated indicator
-- Token / usage stats display
-- Suggested prompt chips for quick start
-- AI persona modes: Casual / Professional / Creative / Debate / Storyteller / Study+Quiz / ELI5 / Writing Assistant
-- Custom system prompt (power user)
-- Export AI conversation as `.txt`
-- Provider fallback transparency (shows which model responded)
+</td>
+</tr>
+<tr>
+<td>
 
-### JARVIS Inside Chats & Groups
-- `@JarvisAI` mention invokes AI inline in any chat
-- JARVIS responds as a message bubble in context
-- Context-aware replies (reads recent message history)
-- Summarize chat ("Summarize last 50 messages")
-- Translate any message on demand
-- Rephrase message ("Make this more formal / casual")
-- Grammar + spelling correction before sending
-- Explain message ("What did they mean?")
-- Smart reply suggestions (3 contextual options)
-- Draft reply on your behalf
-- Summarize a specific reply thread
-- JARVIS as a permanent group / community bot
-- `/jarvis [command]` prefix shortcut
-- AI moderation assist (flag inappropriate text)
-- Fact-check any claim in chat
+### 🎨 PIGEON Glass & Premium Branding
+- Apple Tahoe-inspired glassmorphism UI
+- Fully integrated brand visuals, immersive hero banners, and logos
+- Interactive Welcome Booklet for interactive onboarding
+- Light · Dark · True AMOLED themes
+- 60fps spring-physics animations
+- Premium, futuristic Material Design 3
 
-### JARVIS Intelligence Engine
-- Multi-turn memory within a thread
-- Cross-thread memory (optional, user-controlled)
-- Personalization (name, preferences, writing style)
-- Mood detection + empathetic responses
-- Language auto-detection (responds in user's language)
-- Daily briefing (morning summary of notifications + reminders)
-- Conversational reminders ("Remind me tomorrow at 9am")
-- Task list management via natural language
-- Note-taking ("Save this as a note")
-- Knowledge Q&A mode
-- Debate mode (argues both sides)
-- Collaborative storytelling mode
-- Writing assistant mode
-- Explain like I'm 5 mode
-- Study/quiz mode
+</td>
+<td>
 
-## 👤 Profiles & Identity
+### 🌍 Cross-Platform
+- Android · iOS · Web · macOS · Windows · Linux
+- Single Flutter codebase → 6 platforms
+- Consistent premium experience everywhere
+- Deep linking support
 
-### Core Profile
-- Display name
-- Unique `@username` handle
-- Short bio (160 chars)
-- Extended "About Me" section
-- Profile avatar (emoji, initials, or color)
-- Profile banner (color gradient or solid)
-- Pronouns field (optional)
-- Location field (optional city/region)
-- Website / external link
-- Join date ("Member since...")
-- Profile badges (Verified ✓, Early Adopter 🚀, Power User ⚡, etc.)
-- Profile views counter
-- Social links (GitHub, Twitter, LinkedIn, etc.)
-
-### Privacy Controls
-- Profile visibility: Public / Contacts Only / Private
-- Last seen: Everyone / Contacts / Nobody
-- Online status: Show / Hide
-- Read receipts: On / Off (global toggle)
-- Who can message me: Everyone / Contacts / Nobody
-- Who can add me to groups: Everyone / Contacts / Nobody
-- Who can view my bio: Everyone / Contacts / Nobody
-- Block list management
-- Active sessions viewer (log out other devices)
-- Account data export
-- Deactivate account (temporary)
-- Delete account (permanent, with confirmation flow)
-
-### Social Graph
-- Follow system (asymmetric: follow without mutual)
-- Friend system (mutual follow = friends)
-- Followers / Following count on profile
-- Follow requests (for private profiles)
-- Suggested people (smart recommendations)
-- Mutual connections display ("3 mutual friends")
-- Contact discovery (by username / email / QR)
-- QR code profile (scannable)
-- Profile share link: `pigeon.app/@username`
-- User search (by name or username)
-- Favorite / pin contacts
-- Report user
-
-### Account & Settings
-- Notification preferences (per chat, per group, global)
-- Theme settings: Light / Dark / AMOLED
-- Primary color customization
-- Font size adjustment
-- Chat bubble style selector
-- Language selection
-- Accessibility options (high contrast, large text)
-- Data & storage settings
-- Security settings
-- Linked devices manager
-- Help & support center
-- Send feedback
-- About PIGEON (version info, changelog)
+</td>
+</tr>
+</table>
 
 ---
 
-# 🧱 Tech Stack
+## 🧱 Tech Stack
 
-## Frontend
-- Flutter 3.x (Dart)
-- Material Design 3
-- GoRouter (navigation)
-- Riverpod / Bloc (state management)
-
-## Backend
-- Firebase Authentication
-- Cloud Firestore (real-time database)
-- Firebase Storage
-- Cloud Functions (serverless logic)
-- Firebase Cloud Messaging (FCM)
-- Google Cloud Run
-
-## AI Integration
-- Flutter AI Toolkit
-- Flutter ML Services
-- Google AI Studio (Gemini 1.5 Pro / Flash)
-- OpenAI GPT-4 / GPT-4o
-- Smart provider routing via Cloud Functions
+| Layer | Technology | Purpose |
+|---|---|---|
+| **Frontend** | Flutter 3.x / Dart 3.x | Cross-platform UI framework |
+| **Design** | Material Design 3 + PIGEON Glass | Premium glassmorphism design system |
+| **Navigation** | GoRouter | Declarative routing & deep links |
+| **State** | Flutter Riverpod | Reactive state management |
+| **Auth** | Firebase Authentication | Google OAuth + Email/Password |
+| **Database** | Cloud Firestore | Real-time NoSQL database |
+| **Messaging** | Firebase Cloud Messaging | Push notifications |
+| **AI (Primary)** | Google AI Studio (Gemini) | Primary AI model (user-owned keys) |
+| **AI (Fallback)** | OpenAI GPT-4o | Fallback AI model (user-owned keys) |
+| **Functions** | Cloud Functions | Serverless AI routing & logic |
 
 ---
 
-# 📁 Project Structure
+## 📲 Platform Support
 
-```
-pigeon_flutter/
-├── android/
-├── ios/
-├── web/
-├── linux/
-├── macos/
-├── windows/
-├── assets/
-│   ├── images/
-│   ├── icons/
-│   └── fonts/
-├── lib/
-│   ├── src/
-│   │   ├── models/
-│   │   ├── services/
-│   │   ├── state/
-│   │   ├── utils/
-│   │   ├── widgets/
-│   │   └── pages/
-│   │       ├── auth/
-│   │       ├── chat/
-│   │       ├── groups/
-│   │       ├── communities/
-│   │       ├── ai/
-│   │       └── profile/
-│   ├── main.dart
-│   └── app.dart
-├── test/
-└── pubspec.yaml
-```
+| Platform | Status | Notes |
+|---|---|---|
+| Android | ✅ Supported | APK & Play Store ready |
+| iOS | ✅ Supported | App Store ready |
+| Web | ✅ Supported | Progressive Web App |
+| macOS | ✅ Supported | Native desktop app |
+| Windows | ✅ Supported | Native desktop app |
+| Linux | ✅ Supported | Native desktop app |
 
 ---
 
-# 🗄️ Firestore Database Overview
-
-| Collection | Purpose |
-|---|---|
-| `users` | Profile, settings, privacy, social graph |
-| `users/{id}/apiKeys` | User's encrypted Gemini + OpenAI API keys |
-| `chats` | Direct message conversations |
-| `messages` | Real-time messages per chat |
-| `groups` | Group metadata, roles, settings |
-| `communities` | Community containers + channels |
-| `ai_conversations` | JARVIS threads, history, context |
-| `contacts` | Friends list, follow graph, invitations |
-| `notifications` | Preferences, logs, push tokens |
-| `moderation` | Reports, bans, mod logs |
-| `tasks_notes` | JARVIS-created tasks and notes |
-
-*(Full schema inside PRD.md)*
-
----
-
-# ⚙️ Setup & Installation
+## ⚙️ Quick Start
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/coder-mrjk/pigeon-flutter.git
-cd pigeon-flutter
+git clone https://github.com/coder-mrjk/pigeon_jarvis.git
+cd pigeon_jarvis
 
 # 2. Install dependencies
 flutter pub get
 
 # 3. Configure Firebase
-Enable: Auth, Firestore, Storage, Messaging, Functions
-Add: google-services.json (Android)
-Add: GoogleService-Info.plist (iOS)
+# Enable: Auth, Firestore, Storage, Messaging, Functions
+# Add: google-services.json (Android)
+# Add: GoogleService-Info.plist (iOS)
 
-# 4. AI Keys — User-Owned Model
-PIGEON does NOT use a shared platform AI key.
-Each user adds their own keys inside the app:
-Settings → AI Keys → Add Gemini Key + Add OpenAI Key
-Keys are encrypted (AES-256) and stored in Firestore under the user's account.
-Cloud Functions retrieve and use each users keys for all JARVIS requests.
-No AI costs are borne by the platform. Each user's manages their own quota.
-
-# 5. Run the app
+# 4. Run the app
 flutter run
+
+# 5. AI Setup (In-App)
+# Settings → AI Keys → Add your Gemini & OpenAI keys
+# Keys are AES-256 encrypted — only you can use them
 ```
 
+> 📖 For deployment instructions, see [Deployment Guide](docs/engineering/DEPLOYMENT.md)
+
 ---
 
-# 🛡️ Security
+## 📚 Documentation
+
+PIGEON™ maintains comprehensive industrial-grade documentation:
+
+| Category | Documents |
+|---|---|
+| **📦 Product** | [PRD](docs/product/PRD.md) · [MRD](docs/product/MRD.md) · [About](docs/product/ABOUT.md) · [USP](docs/product/USP.md) |
+| **🔧 Engineering** | [Architecture](docs/engineering/ARCHITECTURE.md) · [Database](docs/engineering/DATABASE_SCHEMA.md) · [API](docs/engineering/API_REFERENCE.md) · [Security](docs/engineering/SECURITY.md) · [Tech Stack](docs/engineering/TECH_STACK.md) · [SRS](docs/engineering/SRS.md) · [SDD](docs/engineering/SDD.md) · [Testing](docs/engineering/TESTING_PLAN.md) · [Deployment](docs/engineering/DEPLOYMENT.md) |
+| **📈 Strategy** | [Plan](docs/strategy/PLAN.md) · [Marketing](docs/strategy/MARKETING_STRATEGY.md) · [Growth](docs/strategy/GROWTH_STRATEGY.md) · [Competition](docs/strategy/COMPETITIVE_ANALYSIS.md) · [Monetization](docs/strategy/MONETIZATION.md) |
+| **📋 Releases** | [Changelog](docs/releases/CHANGELOG.md) · [Release Notes](docs/releases/RELEASE_NOTES.md) · [Versioning](docs/releases/VERSIONING.md) |
+| **📐 Specs** | [Communities](docs/specs/COMMUNITIES_SPEC.md) · [Linked Devices](docs/specs/LINKED_DEVICES_SPEC.md) · [JARVIS AI](docs/specs/JARVIS_AI_SPEC.md) · [Messaging](docs/specs/MESSAGING_SPEC.md) |
+| **⚖️ Legal** | [Privacy Policy](docs/legal/PRIVACY_POLICY.md) · [Terms of Service](docs/legal/TERMS_OF_SERVICE.md) · [License](docs/legal/LICENSE.md) · [Copyright](docs/legal/COPYRIGHT.md) |
+| **🎨 Branding** | [Brand Guidelines & Press Kit](branding/BRAND_GUIDELINES.md) |
+
+> **30 documents** across 7 categories — full SDLC compliance
+
+> 📖 Full documentation index: [docs/README.md](docs/README.md)
+
+---
+
+## 🗺️ Version Roadmap
+
+| Version | Codename | Status | Key Features |
+|---|---|---|---|
+| PV-1.0 | Homing | ✅ Released | Auth, core messaging, profiles |
+| PV-1.5 | Jacobin | ✅ Released | Chat enhancements, JARVIS AI foundation |
+| PV-2.0 | Tumbler | ✅ Released | Groups, advanced profiles, notifications |
+| **PV-2.5** | **Fantail** | **✅ Current** | **Linked devices, group roles, Glass UI, Welcome Booklet, Bug Reporting, Legal** |
+| PV-3.0 | Carrier | 🚧 Next | Communities (full), media messages, storage |
+| PV-4.0 | Pouter | 📋 Planned | Stories, feed, social layer |
+| PV-5.0 | Roller | 📋 Planned | Audio/video calls, live streaming |
+| PV-6.0 | Trumpeter | 📋 Planned | Business accounts, monetization |
+
+### 🔮 Coming Soon (PV-3.0+)
+| Feature | Version | Description |
+|---|---|---|
+| **Communities** | PV-3.0 | Full community system with nested groups, roles |
+| **Media Storage** | PV-3.0 | Image/video sharing via Google Drive integration |
+| **Stories** | PV-4.0 | Instagram-style stories with 24h expiry |
+| **Social Feed** | PV-4.0 | Activity feed, highlights, moments |
+| **Voice/Video Calls** | PV-5.0 | WebRTC-based real-time calls |
+| **Live Streaming** | PV-5.0 | Group live streams for communities |
+| **Business Accounts** | PV-6.0 | Verified profiles, analytics dashboard |
+| **Payments** | PV-6.0 | In-app payments and tip system |
+
+> 📋 Full changelog: [CHANGELOG.md](docs/releases/CHANGELOG.md)
+
+---
+
+## 🛡️ Security
 
 - Firebase Security Rules (strict per-collection)
-- Secure token storage (Flutter Secure Storage)
-- Optional end-to-end encryption (planned)
-- Cloud IAM roles
-- Anti-abuse rate limiting via Cloud Functions
-- Block / report system
-- Session management + forced logout
+- AES-256 encryption for all stored API keys
+- Secure session management with linked device tracking
+- Two-factor authentication (2FA) support
+- Block / report system with moderation tools
+- User-owned API key model — PIGEON never accesses your AI keys
+- GDPR & India DPDPA 2023 compliant
 
 ---
 
-# 📲 Platform Support
+## 📜 License
 
-| Platform | Status |
-|---|---|
-| Android | ✅ Supported |
-| iOS | ✅ Supported |
-| Web | ✅ Supported |
-| Windows | ✅ Supported |
-| macOS | ✅ Supported |
-| Linux | ✅ Supported |
+This project is **not open-source.** The application is publicly deployed and usable by all end-users. The source code is **private** and not licensed for redistribution, modification, cloning, or redeployment by any third party.
 
----
-
-# ⚠️ Known Limitations
-
-- No media sharing in current text-only build (planned in v2)
-- Offline mode is read-only
-- AI provider fallback may add slight response delay
-- iOS notifications require APNs certificate configuration
-- Web builds may require CORS adjustments for Cloud Functions
-- E2E encryption is planned, not yet implemented
-
----
-
-# 🔮 Roadmap
-
-| Version | Phase | Key Features | Target |
-|---|---|---|---|
-| **v1 — Current** | Foundation | Full text messaging, groups, communities, JARVIS AI (user keys), profiles | 26/01/2026 |
-| **v2** | Media Layer | Photo messages, voice notes, file sharing, media gallery | Q2 2026 |
-| **v3** | Social Layer | Stories/Status, Reels, Feed & Posts, Discovery | Q3 2026 |
-| **v4** | Live Layer | Audio/video calls, live streaming, screen share | Q4 2026 |
-| **v5** | Business Layer | AI bots, subscriptions, marketplace, enterprise | 2027 |
-
-*(Full sprint-by-sprint plan in `PLAN.md`)*
-
----
-
-# 📘 Documentation
-
-| File | Description |
-|---|---|
-| `README.md` | This file — product overview and setup |
-| `/documentations/PRD.md` | Product Requirements Document (full feature specs + schema) |
-| `/documentations/MRD.md` | Market Requirements Document (market analysis + KPIs) |
-| `/documentations/PLAN.md` | MVP blueprint, sprint plan, full roadmap, API key architecture |
-| `/documentations/SKILL.md` | PIGEON Glass Design System (UI/UX standards) |
-| `/documentations/ABOUT.md` | Vision, mission, branding, ownership |
-
----
-
-# 📜 License
-
-This project is **not open-source.**
-The application is publicly deployed and usable by all.
-The source code is **private** and not licensed for redistribution, modification, cloning, or redeployment by any third party.
 **All rights reserved. © 2025–2026 Jaikarthick T. S.**
 
+See [LICENSE](docs/legal/LICENSE.md) · [Terms of Service](docs/legal/TERMS_OF_SERVICE.md) · [Privacy Policy](docs/legal/PRIVACY_POLICY.md)
+
 ---
 
-# ❤️ Credits
+## 🐛 Bug Reporting
+
+PIGEON includes a production-grade feedback system:
+- **In-app**: Profile → Report Bug / Feedback
+- Reports are saved to **Firestore**, **Google Sheets**, and **Developer Notifications**
+- Developer receives instant in-app notifications for every report
+
+---
+
+## ❤️ Credits
 
 Built with ❤️ using **Flutter**, **Firebase**, **Google Cloud**, **Gemini**, and **GPT** models.
-Designed and engineered by **Jaikarthick T. S.**
+
+Designed, engineered, and owned by **Jaikarthick T. S.** — a 14-year-old self-taught developer from Erode, Tamil Nadu, India.
+
+| Field | Value |
+|---|---|
+| **PIGEON Username** | @jaikpigeon |
+| **GitHub** | [@coder-mrjk](https://github.com/coder-mrjk) |
+| **Instagram** | [@ton1ghtgamer_.dmg](https://instagram.com/ton1ghtgamer_.dmg) |
+| **Website** | [karthix-labs.web.app](https://karthix-labs.web.app) |
+| **Email** | tonightgamermrjk@gmail.com |
+
+> ❤️ *Dedicated to my parents **P. S. Tamilselvam** & **S. Shanthi** — who believed in me and supported my dreams.*
+
+**PIGEON™** by **KarthiX Labs** — India's proud contribution to the global social messaging landscape. 🇮🇳
 
 ---
 
-# END OF README.md
+<p align="center">
+  <strong>© 2025–2026 Jaikarthick T. S. | KarthiX Labs. All Rights Reserved.</strong><br/>
+  <em>PIGEON™ PV-2.5 Fantail · Built in India 🇮🇳</em>
+</p>

@@ -10,6 +10,7 @@ import '../../models/community_model.dart';
 import '../../theme/pigeon_colors.dart';
 import '../../theme/pigeon_spacing.dart';
 import '../../state/chat_providers.dart';
+import '../../widgets/development_dialog.dart';
 
 /// PIGEON™ — Groups Screen (Theme-Aware, Real Firestore Data)
 class GroupsScreen extends ConsumerWidget {
@@ -68,7 +69,7 @@ class GroupsScreen extends ConsumerWidget {
                         Text('COMMUNITIES', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w700, color: PigeonColors.textTertiary(context), letterSpacing: 1.5)),
                         const Spacer(),
                         TextButton(
-                          onPressed: () => context.push('/communities'),
+                          onPressed: () => DevelopmentDialog.show(context, 'Communities', icon: Icons.groups_rounded, color: PigeonColors.violet(context)),
                           child: ShaderMask(
                             shaderCallback: (b) => PigeonColors.primaryGradient(context).createShader(b),
                             child: Text('Explore All', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, color: Colors.white)),
@@ -187,7 +188,7 @@ class GroupsScreen extends ConsumerWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => context.push('/community/${community.id}'),
+          onTap: () => DevelopmentDialog.show(context, '${community.communityName} Community', icon: Icons.groups_rounded, color: PigeonColors.violet(context)),
           borderRadius: BorderRadius.circular(PigeonSpacing.radiusLg),
           child: Container(
             padding: const EdgeInsets.all(14),
@@ -268,7 +269,7 @@ class GroupsScreen extends ConsumerWidget {
                   onTap: () { Navigator.pop(ctx); ctx.push('/groups/create'); }),
                 const Gap(12),
                 _buildCreateOption(ctx, icon: '🏘️', title: 'Community', subtitle: 'Build a community with nested groups (2 communities max per account)',
-                  onTap: () { Navigator.pop(ctx); ctx.push('/communities/create'); }),
+                  onTap: () { Navigator.pop(ctx); DevelopmentDialog.show(context, 'Communities', icon: Icons.groups_rounded, color: PigeonColors.violet(context)); }),
                 const Gap(20),
               ],
             ),

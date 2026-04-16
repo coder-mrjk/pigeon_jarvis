@@ -3,12 +3,10 @@ import 'package:flutter/material.dart';
 import '../../theme/pigeon_colors.dart';
 import '../../theme/pigeon_spacing.dart';
 
-/// PIGEON Glass Navigation Bar — Theme-aware bottom nav with glass styling
-///
-/// Light: frosted sky-blue glass. Dark: frosted navy glass.
-/// Active indicator pill with Blue→Pink gradient tint.
-/// JARVIS tab (center) uses pink accent when active per SKILL.md.
-class GlassNavigationBar extends StatelessWidget {
+/// PIGEON Glass Navigation Bar — Premium bottom nav with glass styling,
+/// bouncy tab animation, floating gradient pill indicator, and
+/// deep glass blur. Theme-aware per SKILL.md.
+class GlassNavigationBar extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -21,10 +19,49 @@ class GlassNavigationBar extends StatelessWidget {
   static const _items = [
     _NavItem(icon: Icons.chat_bubble_rounded, label: 'Chats'),
     _NavItem(icon: Icons.group_rounded, label: 'Groups'),
-    _NavItem(icon: null, label: 'JARVIS', isJarvis: true), // Custom icon
+    _NavItem(icon: null, label: 'JARVIS', isJarvis: true),
     _NavItem(icon: Icons.search_rounded, label: 'Search'),
     _NavItem(icon: Icons.person_rounded, label: 'Profile'),
   ];
+
+  @override
+  State<GlassNavigationBar> createState() => _GlassNavigationBarState();
+}
+
+class _GlassNavigationBarState extends State<GlassNavigationBar>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _bounceController;
+  late Animation<double> _bounceAnimation;
+  int _lastTappedIndex = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    _bounceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _bounceAnimation = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.85), weight: 20),
+      TweenSequenceItem(tween: Tween(begin: 0.85, end: 1.15), weight: 40),
+      TweenSequenceItem(tween: Tween(begin: 1.15, end: 1.0), weight: 40),
+    ]).animate(CurvedAnimation(
+      parent: _bounceController,
+      curve: Curves.easeOutCubic,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _bounceController.dispose();
+    super.dispose();
+  }
+
+  void _onItemTapped(int index) {
+    setState(() => _lastTappedIndex = index);
+    _bounceController.forward(from: 0);
+    widget.onTap(index);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +69,7 @@ class GlassNavigationBar extends StatelessWidget {
 
     return ClipRRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 36, sigmaY: 36),
+        filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
         child: Container(
           height: PigeonSpacing.bottomNavHeight +
               MediaQuery.of(context).padding.bottom,
@@ -43,19 +80,41 @@ class GlassNavigationBar extends StatelessWidget {
             border: Border(
               top: BorderSide(
                 color: PigeonColors.navBarBorder(context),
-                width: 1,
+                width: 0.5,
               ),
             ),
+            // Subtle top glow
+            boxShadow: [
+              BoxShadow(
+                color: dark
+                    ? Colors.black.withValues(alpha: 0.3)
+                    : PigeonColors.lightPrimaryBlue.withValues(alpha: 0.08),
+                blurRadius: 20,
+                offset: const Offset(0, -4),
+              ),
+            ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(_items.length, (index) {
-              final isActive = currentIndex == index;
-              return _NavItemWidget(
-                item: _items[index],
-                isActive: isActive,
-                onTap: () => onTap(index),
-                isDark: dark,
+            children: List.generate(GlassNavigationBar._items.length, (index) {
+              final isActive = widget.currentIndex == index;
+              return AnimatedBuilder(
+                animation: _bounceAnimation,
+                builder: (context, child) {
+                  final scale = (_lastTappedIndex == index)
+                      ? _bounceAnimation.value
+                      : 1.0;
+                  return Transform.scale(
+                    scale: scale,
+                    child: child,
+                  );
+                },
+                child: _NavItemWidget(
+                  item: GlassNavigationBar._items[index],
+                  isActive: isActive,
+                  onTap: () => _onItemTapped(index),
+                  isDark: dark,
+                ),
               );
             }),
           ),
@@ -103,7 +162,7 @@ class _NavItemWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Active pill indicator
+            // Active pill indicator with gradient
             AnimatedContainer(
               duration: PigeonSpacing.durationNormal,
               curve: Curves.easeOutCubic,
@@ -113,9 +172,9 @@ class _NavItemWidget extends StatelessWidget {
                     ? LinearGradient(
                         colors: [
                           PigeonColors.primaryBlue(context)
-                              .withValues(alpha: item.isJarvis ? 0.08 : 0.15),
+                              .withValues(alpha: item.isJarvis ? 0.08 : 0.18),
                           PigeonColors.accentPink(context)
-                              .withValues(alpha: item.isJarvis ? 0.15 : 0.08),
+                              .withValues(alpha: item.isJarvis ? 0.18 : 0.08),
                         ],
                       )
                     : null,
@@ -124,26 +183,27 @@ class _NavItemWidget extends StatelessWidget {
                     BorderRadius.circular(PigeonSpacing.radiusFull),
                 border: isActive
                     ? Border.all(
-                        color: activeColor.withValues(alpha: 0.35),
+                        color: activeColor.withValues(alpha: 0.40),
                         width: 1,
                       )
                     : null,
                 boxShadow: isActive
                     ? [
                         BoxShadow(
-                          color: activeColor.withValues(alpha: 0.25),
-                          blurRadius: 14,
+                          color: activeColor.withValues(alpha: 0.30),
+                          blurRadius: 16,
+                          spreadRadius: 1,
                         ),
                       ]
                     : null,
               ),
               child: AnimatedScale(
-                scale: isActive ? 1.12 : 1.0,
+                scale: isActive ? 1.15 : 1.0,
                 duration: PigeonSpacing.durationNormal,
                 curve: Curves.easeOutCubic,
                 child: item.isJarvis
                     ? Image.asset(
-                        'assets/images/jarvis_icon.png',
+                        'assets/images/jarvis_icon_transparent.png',
                         width: 24,
                         height: 24,
                         color: isActive ? activeColor : inactiveColor,
@@ -156,8 +216,8 @@ class _NavItemWidget extends StatelessWidget {
                         shadows: isActive
                             ? [
                                 Shadow(
-                                  color: activeColor.withValues(alpha: 0.60),
-                                  blurRadius: 12,
+                                  color: activeColor.withValues(alpha: 0.70),
+                                  blurRadius: 16,
                                 ),
                               ]
                             : null,
@@ -169,8 +229,9 @@ class _NavItemWidget extends StatelessWidget {
               duration: PigeonSpacing.durationFast,
               style: TextStyle(
                 fontSize: 10,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
                 color: isActive ? activeColor : inactiveColor,
+                letterSpacing: isActive ? 0.3 : 0,
               ),
               child: Text(item.label),
             ),

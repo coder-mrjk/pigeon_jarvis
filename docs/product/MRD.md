@@ -1,5 +1,5 @@
-# 🕊️ PIGEON™ – Market Requirements Document (MRD)
-### Version 1.0 | © 2025–2026 Jaikarthick T. S. All Rights Reserved.
+# 📊 PIGEON™ — Market Requirements Document
+### Version PV-2.5 Fantail · © 2025–2026 Jaikarthick T. S. | KarthiX Labs
 
 ---
 
@@ -185,7 +185,7 @@ PIGEON is the only messaging platform where users power JARVIS with their **own*
 - Scales infinitely without increasing platform AI spend
 
 ### 7.3 Feature Completeness at Launch
-PIGEON v1 ships with ~214 features across messaging, groups, communities, AI, and profiles — more than most competitors offer after years of development.
+PIGEON v1 ships with ~215 features across messaging, groups, communities, AI, and profiles — more than most competitors offer after years of development.
 
 ### 7.4 Single Flutter Codebase → 6 Platforms
 Competitors maintain separate native apps per platform. PIGEON delivers a consistent, premium experience on Android, iOS, Web, Windows, macOS, and Linux from day one.
@@ -296,12 +296,19 @@ With JARVIS AI built natively into every community channel.
 
 | Version | Phase Name | Key Features |
 |---|---|---|
-| **v1 — Current** | Foundation | Text messaging, groups, communities, JARVIS AI, profiles |
-| **v2** | Media Layer | Photo messages, voice notes, file sharing, media gallery |
-| **v3** | Social Layer | Stories/Status, Reels, Feed & Posts, Discovery |
-| **v4** | Live Layer | Audio/video calling, live streaming, screen share |
-| **v5** | Business Layer | Business accounts, AI bots, subscriptions, marketplace |
+| **PV-1.0 – PV-2.5 (Current)** | Foundation | Text messaging, groups, JARVIS AI, profiles, linked devices |
+| **PV-3.0 Carrier** | Media + Communities | Communities (full), photo messages, voice notes, file sharing |
+| **PV-4.0 Pouter** | Social Layer | Stories/Status, Feed & Posts, Discovery |
+| **PV-5.0 Roller** | Live Layer | Audio/video calling, live streaming, screen share |
+| **PV-6.0 Trumpeter** | Business Layer | Business accounts, AI bots, subscriptions, marketplace |
 
 ---
 
 # END OF MRD.md
+
+---
+
+<p align="center">
+  <strong>© 2025–2026 Jaikarthick T. S. | KarthiX Labs</strong><br/>
+  <em>PIGEON™ PV-2.5 Fantail · Market Requirements Document</em>
+</p>

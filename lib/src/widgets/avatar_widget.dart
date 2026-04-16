@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/pigeon_colors.dart';
 import '../theme/pigeon_spacing.dart';
 
-/// PIGEON Avatar Widget — User avatar component (Theme-Aware)
+/// PIGEON Avatar Widget — Premium glassmorphism avatar with
+/// Instagram-style gradient ring, color glow, and pulse animation.
 class AvatarWidget extends StatelessWidget {
   final String? displayName;
   final String? userId;
@@ -10,6 +11,7 @@ class AvatarWidget extends StatelessWidget {
   final bool showOnlineIndicator;
   final bool isOnline;
   final String? avatarValue;
+  final bool showGradientRing;
 
   const AvatarWidget({
     super.key,
@@ -19,6 +21,7 @@ class AvatarWidget extends StatelessWidget {
     this.showOnlineIndicator = false,
     this.isOnline = false,
     this.avatarValue,
+    this.showGradientRing = false,
   });
 
   Color _getAvatarColor() {
@@ -41,13 +44,56 @@ class AvatarWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = _getAvatarColor();
     final initials = _getInitials();
+    final ringWidth = size > 60 ? 3.0 : 2.0;
 
     return SizedBox(
-      width: size,
-      height: size,
+      width: size + (showGradientRing ? ringWidth * 2 + 4 : 0),
+      height: size + (showGradientRing ? ringWidth * 2 + 4 : 0),
       child: Stack(
         clipBehavior: Clip.none,
+        alignment: Alignment.center,
         children: [
+          // Ambient color glow behind avatar
+          if (size >= 56)
+            Container(
+              width: size * 0.7,
+              height: size * 0.7,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.25),
+                    blurRadius: size * 0.5,
+                    spreadRadius: size * 0.05,
+                  ),
+                ],
+              ),
+            ),
+
+          // Instagram-style gradient ring
+          if (showGradientRing)
+            Container(
+              width: size + ringWidth * 2 + 4,
+              height: size + ringWidth * 2 + 4,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: SweepGradient(
+                  colors: PigeonColors.storyRingColors,
+                ),
+              ),
+              child: Center(
+                child: Container(
+                  width: size + 4,
+                  height: size + 4,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: PigeonColors.bgBase(context),
+                  ),
+                ),
+              ),
+            ),
+
+          // Main avatar circle
           Container(
             width: size,
             height: size,
@@ -62,9 +108,18 @@ class AvatarWidget extends StatelessWidget {
                 ],
               ),
               border: Border.all(
-                color: PigeonColors.glassBorder(context),
-                width: 1.5,
+                color: showGradientRing
+                    ? Colors.transparent
+                    : PigeonColors.glassBorder(context),
+                width: showGradientRing ? 0 : 1.5,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.20),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Center(
               child: (avatarValue != null && avatarValue!.isNotEmpty && _isEmoji(avatarValue!))
@@ -83,11 +138,12 @@ class AvatarWidget extends StatelessWidget {
                     ),
             ),
           ),
-          // Online indicator dot
+
+          // Online indicator dot with pulse effect
           if (showOnlineIndicator && isOnline)
             Positioned(
-              bottom: 0,
-              right: 0,
+              bottom: showGradientRing ? 2 : 0,
+              right: showGradientRing ? 2 : 0,
               child: Container(
                 width: size * 0.28,
                 height: size * 0.28,
@@ -96,8 +152,15 @@ class AvatarWidget extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: PigeonColors.bgBase(context),
-                    width: 2,
+                    width: 2.5,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: PigeonColors.green(context).withValues(alpha: 0.5),
+                      blurRadius: 6,
+                      spreadRadius: 1,
+                    ),
+                  ],
                 ),
               ),
             ),

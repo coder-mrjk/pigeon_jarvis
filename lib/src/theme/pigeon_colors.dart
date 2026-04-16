@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// PIGEON™ Glass Design System — Color Tokens
-/// Apple Tahoe Liquid Glassmorphism · Blue × Pink
-/// Per SKILL.md v2.0
+/// Apple Tahoe Liquid Glassmorphism · Blue × Pink × Violet
+/// PV-2.5 Fantail · Premium Edition
 class PigeonColors {
   PigeonColors._();
 
@@ -105,6 +105,55 @@ class PigeonColors {
   ];
 
   // ═══════════════════════════════════════════════════════════
+  // PREMIUM GRADIENT SETS — Instagram-tier visual luxury
+  // ═══════════════════════════════════════════════════════════
+
+  /// Instagram-style story ring gradient (blue → violet → pink → orange)
+  static const List<Color> storyRingColors = [
+    Color(0xFF405DE6), // Royal blue
+    Color(0xFF5851DB), // Violet
+    Color(0xFF833AB4), // Purple
+    Color(0xFFC13584), // Magenta
+    Color(0xFFE1306C), // Hot pink
+    Color(0xFFFD1D1D), // Red
+    Color(0xFFF56040), // Orange-red
+    Color(0xFFF77737), // Orange
+    Color(0xFFFCAF45), // Gold
+    Color(0xFFFFDC80), // Light gold
+  ];
+
+  /// Aurora gradient — flowing blue-violet-pink for hero sections & banners
+  static List<Color> auroraColors(BuildContext context) => [
+    primaryBlue(context),
+    violet(context),
+    accentPink(context),
+  ];
+
+  /// Shimmer gradient — subtle loading animation
+  static List<Color> shimmerColors(BuildContext context) => isDark(context)
+      ? [
+          const Color(0xFF1A1F35),
+          const Color(0xFF252D4A),
+          const Color(0xFF1A1F35),
+        ]
+      : [
+          const Color(0xFFE8EFFF),
+          const Color(0xFFF5F8FF),
+          const Color(0xFFE8EFFF),
+        ];
+
+  /// Celebration gradient — for milestones, achievements, badges
+  static LinearGradient celebrationGradient(BuildContext context) => LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      const Color(0xFFFFD700), // Gold
+      const Color(0xFFFF8C00), // Dark orange
+      const Color(0xFFFF4500), // Orange-red
+    ],
+  );
+
+  // ═══════════════════════════════════════════════════════════
   // THEME-AWARE HELPERS — call with context to get correct color
   // ═══════════════════════════════════════════════════════════
 
@@ -167,6 +216,29 @@ class PigeonColors {
         stops: const [0.0, 0.45, 1.0],
       );
 
+  /// Aurora hero gradient — flowing blue → violet → pink (for banners, headers)
+  static LinearGradient auroraGradient(BuildContext context) => LinearGradient(
+        begin: const Alignment(-1.0, -0.5),
+        end: const Alignment(1.0, 0.5),
+        colors: [
+          primaryBlue(context),
+          violet(context),
+          accentPink(context),
+        ],
+        stops: const [0.0, 0.5, 1.0],
+      );
+
+  /// Subtle tinted glass gradient — for elevated card backgrounds
+  static LinearGradient glassCardGradient(BuildContext context) => LinearGradient(
+        begin: const Alignment(-0.3, -1.0),
+        end: const Alignment(0.3, 1.0),
+        colors: [
+          primaryBlue(context).withValues(alpha: isDark(context) ? 0.06 : 0.08),
+          accentPink(context).withValues(alpha: isDark(context) ? 0.03 : 0.05),
+          Colors.transparent,
+        ],
+      );
+
   static LinearGradient softGlassGradient(BuildContext context) =>
       LinearGradient(
         begin: Alignment(-0.5, -0.8),
@@ -196,4 +268,11 @@ class PigeonColors {
   static Color navBarBorder(BuildContext context) => isDark(context)
       ? Colors.white.withValues(alpha: 0.09)
       : Colors.white.withValues(alpha: 0.90);
+
+  /// Story ring gradient for notes/stories (Instagram-style)
+  static SweepGradient storyRingGradient() => const SweepGradient(
+    colors: storyRingColors,
+    startAngle: 0.0,
+    endAngle: 6.28,
+  );
 }

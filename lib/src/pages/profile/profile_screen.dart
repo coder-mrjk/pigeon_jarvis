@@ -78,36 +78,56 @@ class ProfileScreen extends ConsumerWidget {
               actions: [
                 // Theme toggle
                 _buildThemeToggle(context, ref, dark),
-                const Gap(4),
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.settings_outlined,
-                      color: PigeonColors.textSecondary(context)),
-                ),
+                const Gap(8),
               ],
+            ),
+
+            // ─── Aurora Gradient Banner ──────────────
+            SliverToBoxAdapter(
+              child: Container(
+                height: 100,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  gradient: PigeonColors.auroraGradient(context),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: PigeonColors.violet(context).withValues(alpha: 0.2),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+              ).animate().fadeIn(duration: 400.ms),
             ),
 
             // ─── Profile Card ──────────────
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: GlassCard(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    children: [
-                      AvatarWidget(
-                        displayName: user.displayName,
-                        userId: user.id,
-                        avatarValue: user.avatarValue,
-                        size: PigeonSpacing.avatarFullProfile,
-                        showOnlineIndicator: true,
-                        isOnline: true,
-                      ),
+                child: Transform.translate(
+                  offset: const Offset(0, -40),
+                  child: GlassCard(
+                    padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+                    child: Column(
+                      children: [
+                        AvatarWidget(
+                          displayName: user.displayName,
+                          userId: user.id,
+                          avatarValue: user.avatarValue,
+                          size: PigeonSpacing.avatarFullProfile,
+                          showOnlineIndicator: true,
+                          isOnline: true,
+                          showGradientRing: true,
+                        ),
                       const Gap(16),
                       Text(
                         user.displayName,
                         style: GoogleFonts.outfit(
-                          fontSize: 22,
+                          fontSize: 26,
                           fontWeight: FontWeight.w700,
                           color: PigeonColors.textPrimary(context),
                         ),
@@ -204,7 +224,8 @@ class ProfileScreen extends ConsumerWidget {
                       duration: 300.ms,
                       curve: Curves.easeOutCubic,
                     ),
-              ),
+                  ),
+                ),
             ),
 
             const SliverToBoxAdapter(child: Gap(16)),
@@ -224,7 +245,7 @@ class ProfileScreen extends ConsumerWidget {
                         'Followers',
                         PigeonColors.accentPink(context),
                         onTap: () => context.push('/profile/followers', extra: {'tab': 0}),
-                      ),
+                      ).animate(delay: 100.ms).fadeIn().scale(begin: const Offset(0.8, 0.8)),
                       Container(width: 1, height: 30, color: PigeonColors.glassBorder(context)),
                       _buildStatTappable(
                         context,
@@ -232,7 +253,7 @@ class ProfileScreen extends ConsumerWidget {
                         'Following',
                         PigeonColors.primaryBlue(context),
                         onTap: () => context.push('/profile/followers', extra: {'tab': 1}),
-                      ),
+                      ).animate(delay: 200.ms).fadeIn().scale(begin: const Offset(0.8, 0.8)),
                       Container(width: 1, height: 30, color: PigeonColors.glassBorder(context)),
                       _buildStatTappable(
                         context,
@@ -241,7 +262,7 @@ class ProfileScreen extends ConsumerWidget {
                         PigeonColors.violet(context),
                         subtitle: 'Coming Soon',
                         onTap: () => _showUnderDevelopmentDialog(context, 'Posts', Icons.grid_on_rounded, PigeonColors.violet(context)),
-                      ),
+                      ).animate(delay: 300.ms).fadeIn().scale(begin: const Offset(0.8, 0.8)),
                       Container(width: 1, height: 30, color: PigeonColors.glassBorder(context)),
                       _buildStatTappable(
                         context,
@@ -250,7 +271,7 @@ class ProfileScreen extends ConsumerWidget {
                         PigeonColors.amber(context),
                         subtitle: 'Coming Soon',
                         onTap: () => _showUnderDevelopmentDialog(context, 'Stories', Icons.amp_stories_rounded, PigeonColors.amber(context)),
-                      ),
+                      ).animate(delay: 400.ms).fadeIn().scale(begin: const Offset(0.8, 0.8)),
                     ],
                   ),
                 ).animate(delay: 100.ms).fadeIn(duration: 300.ms),
@@ -530,12 +551,32 @@ class ProfileScreen extends ConsumerWidget {
                         onTap: () => _showStorageOptionsDialog(context),
                       ),
                       _buildDivider(context),
+                      _buildActionTile(context, Icons.menu_book_rounded, 'User Guide', PigeonColors.green(context),
+                        onTap: () => context.push('/profile/guide'),
+                      ),
+                      _buildDivider(context),
+                      _buildActionTile(context, Icons.download_rounded, 'Download App', PigeonColors.aiCyan(context),
+                        onTap: () => context.push('/profile/download-app'),
+                      ),
+                      _buildDivider(context),
+                      _buildActionTile(context, Icons.bug_report_rounded, 'Report Bug / Feedback', PigeonColors.amber(context),
+                        onTap: () => context.push('/profile/feedback'),
+                      ),
+                      _buildDivider(context),
                       _buildActionTile(context, Icons.help_outline_rounded, 'Help Center', PigeonColors.primaryBlue(context),
                         onTap: () => context.push('/profile/help'),
                       ),
                       _buildDivider(context),
                       _buildActionTile(context, Icons.info_outline_rounded, 'About PIGEON', PigeonColors.textSecondary(context),
                         onTap: () => context.push('/profile/about'),
+                      ),
+                      _buildDivider(context),
+                      _buildActionTile(context, Icons.privacy_tip_rounded, 'Privacy Policy', PigeonColors.green(context),
+                        onTap: () => context.push('/privacy-policy'),
+                      ),
+                      _buildDivider(context),
+                      _buildActionTile(context, Icons.description_rounded, 'Terms of Service', PigeonColors.violet(context),
+                        onTap: () => context.push('/terms-of-service'),
                       ),
                     ],
                   ),
@@ -832,7 +873,7 @@ class ProfileScreen extends ConsumerWidget {
                 // Share button
                 GestureDetector(
                   onTap: () {
-                    final shareText = 'Connect with me on PIGEON™: @${user.username}\nhttps://pigeon.app/user/${user.id}';
+                    final shareText = 'Connect with me on PIGEON™: @${user.username}\nhttps://ai-pigeon.web.app/user/${user.id}';
                     // ignore: deprecated_member_use
                     Share.share(shareText);
                   },

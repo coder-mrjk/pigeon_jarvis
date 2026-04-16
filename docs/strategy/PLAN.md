@@ -1,4 +1,8 @@
-# 🕊️ PIGEON™ – Master Plan
+# 🗺️ PIGEON™ — Master Plan
+### Version PV-2.5 Fantail · © 2025–2026 Jaikarthick T. S. | KarthiX Labs
+
+---
+
 ### MVP Blueprint · Full Roadmap · Development Strategy
 ### © 2025–2026 Jaikarthick T. S. All Rights Reserved.
 
@@ -319,7 +323,7 @@ Flow:
 | Profiles & Identity | 28 |
 | Search & Notifications | 14 |
 | Settings & Customization | 18 |
-| **TOTAL MVP** | **~214 features** |
+| **TOTAL MVP** | **~215 features** |
 
 ---
 
@@ -599,3 +603,10 @@ A feature is "done" when:
 ---
 
 # END OF PLAN.md
+
+---
+
+<p align="center">
+  <strong>© 2025–2026 Jaikarthick T. S. | KarthiX Labs</strong><br/>
+  <em>PIGEON™ PV-2.5 Fantail · Master Plan</em>
+</p>

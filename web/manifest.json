@@ -5,7 +5,11 @@
     "display": "standalone",
     "background_color": "#000000",
     "theme_color": "#3B8EFF",
-    "description": "The smartest messenger ever built.",
+    "description": "PIGEON™ — The world's first AI-powered social messaging super-app. Chat with friends, use JARVIS AI assistant, create groups & communities. Free forever. Made in India 🇮🇳",
+    "categories": ["social", "communication", "utilities"],
+    "lang": "en",
+    "dir": "ltr",
+    "scope": "/",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

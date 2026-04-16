@@ -169,7 +169,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     child: ClipOval(
                       child: Image.asset(
-                        'assets/images/pigeon_icon.png',
+                        'assets/images/pigeon_icon_hq.png',
                         fit: BoxFit.cover,
                       ),
                     ),

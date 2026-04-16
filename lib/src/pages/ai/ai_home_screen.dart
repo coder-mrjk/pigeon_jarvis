@@ -55,7 +55,7 @@ class AIHomeScreen extends StatelessWidget {
                     ),
                     child: ClipOval(
                       child: Image.asset(
-                        'assets/images/jarvis_icon.png',
+                        'assets/images/jarvis_icon_transparent.png',
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -89,6 +89,39 @@ class AIHomeScreen extends StatelessWidget {
                   icon: Icon(Icons.settings_rounded, color: PigeonColors.textSecondary(context)),
                 ),
               ],
+            ),
+
+            // ─── Development Marquee ──────────
+            SliverToBoxAdapter(
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: PigeonColors.accentPink(context).withValues(alpha: 0.15),
+                  border: Border.symmetric(
+                    horizontal: BorderSide(color: PigeonColors.accentPink(context).withValues(alpha: 0.3)),
+                  ),
+                ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '🚧 PIGEON\'s AI JARVIS is currently under heavy development. Stay tuned for version 2.0! 🚧     ' * 5,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: PigeonColors.accentPink(context),
+                          letterSpacing: 1.2,
+                        ),
+                      ).animate(onPlay: (controller) => controller.repeat())
+                       .slideX(begin: 0, end: -0.2, duration: 8000.ms, curve: Curves.linear), 
+                    ],
+                  ),
+                ),
+              ),
             ),
 
             // ─── Model Selector ───────────────

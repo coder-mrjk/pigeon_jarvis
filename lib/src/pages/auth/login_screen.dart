@@ -173,7 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     child: ClipOval(
                       child: Image.asset(
-                        'assets/images/pigeon_icon.png',
+                        'assets/images/pigeon_icon_hq.png',
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -361,6 +361,42 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ],
                   ).animate(delay: 400.ms).fadeIn(duration: 300.ms),
+
+                  const Gap(20),
+
+                  // Legal links
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.push('/privacy-policy'),
+                        child: Text(
+                          'Privacy Policy',
+                          style: GoogleFonts.dmSans(
+                            fontSize: 12,
+                            color: PigeonColors.textTertiary(context),
+                            decoration: TextDecoration.underline,
+                            decorationColor: PigeonColors.textTertiary(context),
+                          ),
+                        ),
+                      ),
+                      Text(' • ',
+                        style: TextStyle(color: PigeonColors.textTertiary(context), fontSize: 12),
+                      ),
+                      GestureDetector(
+                        onTap: () => context.push('/terms-of-service'),
+                        child: Text(
+                          'Terms of Service',
+                          style: GoogleFonts.dmSans(
+                            fontSize: 12,
+                            color: PigeonColors.textTertiary(context),
+                            decoration: TextDecoration.underline,
+                            decorationColor: PigeonColors.textTertiary(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ).animate(delay: 500.ms).fadeIn(duration: 300.ms),
                 ],
               ),
             ),

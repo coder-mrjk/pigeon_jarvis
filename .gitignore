@@ -97,3 +97,4 @@ firebase-debug.log
 
 # Generated macOS Registrant
 macos/Flutter/GeneratedPluginRegistrant.swift
+.DS_Store

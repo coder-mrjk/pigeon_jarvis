@@ -1,4 +1,7 @@
 # 📘 PIGEON™ — Help & About
+### Version PV-2.5 Fantail · © 2025–2026 Jaikarthick T. S. | KarthiX Labs
+
+---
 
 > **PIGEON™** is a next-generation, AI-first social messaging super-app built with Flutter, Firebase, and Google Cloud.  
 > © 2025–2026 Jaikarthick T. S. All Rights Reserved.
@@ -10,14 +13,16 @@
 | Field | Value |
 |---|---|
 | **Product Name** | PIGEON™ |
-| **Version** | PV-BETA 1.0.0 |
-| **Build** | 2026.03 |
+| **Version** | PV-2.5 Fantail |
+| **Build** | 2026.04.15 |
 | **Platform** | Android · iOS · Web · Windows · macOS · Linux |
 | **Engine** | Flutter 3.x · Firebase · Google Cloud · Gemini · OpenAI GPT |
-| **Bundle ID (Android)** | `com.pigeon.app` |
-| **Publisher** | Jaikarthick T. S. |
+| **Bundle ID (Android)** | `com.karthi.pigeon` |
+| **Publisher** | Jaikarthick T. S. · KarthiX Labs |
 | **Country** | India 🇮🇳 |
 | **Launch** | Republic Day 2026 (January 26, 2026) |
+| **Website** | [ai-pigeon.web.app](https://ai-pigeon.web.app) |
+| **Company** | [KarthiX Labs](https://karthix-labs.web.app) |
 
 ---
 
@@ -97,7 +102,7 @@ PIGEON™ collects the minimum data required to operate the service:
 - Store your AI keys in plain text at any point
 - Share your account data without your consent
 
-For the full Privacy Policy, visit: [pigeon.app/privacy](#) *(coming soon)*
+For the full Privacy Policy, visit: [ai-pigeon.web.app/privacy](https://ai-pigeon.web.app/privacy) *(coming soon)*
 
 ---
 
@@ -111,7 +116,7 @@ By using PIGEON™, you agree to:
 
 PIGEON™ reserves the right to suspend accounts that violate community standards.
 
-Full Terms of Use: [pigeon.app/terms](#) *(coming soon)*
+Full Terms of Use: [ai-pigeon.web.app/terms](https://ai-pigeon.web.app/terms) *(coming soon)*
 
 ---
 
@@ -170,7 +175,7 @@ A: Use the **Feedback** option in Settings, or email **tonightgamermrjk@gmail.co
 | **Account Recovery** | tonightgamermrjk@gmail.com |
 | **Security / Vulnerability** | tonightgamermrjk@gmail.com |
 | **Bug Reports** | In-app Feedback or email above |
-| **Website** | pigeon.app *(coming soon)* |
+| **Website** | [ai-pigeon.web.app](https://ai-pigeon.web.app) |
 
 Response time: typically within 24–48 hours.
 
@@ -217,13 +222,16 @@ The use of these services is governed by their respective privacy policies and t
 
 ## Version History
 
-| Version | Release | Highlights |
-|---|---|---|
-| **PV-BETA 1.0** | Mar 2026 | Core messaging, JARVIS AI, Glass UI, auth, groups |
-| **PV1** | Jan 26, 2026 (Republic Day) | Full stable v1 — all 214 features |
-| **PV2** *(upcoming)* | Q2 2026 | Photo messages, voice notes, file sharing, GIFs |
-| **PV3** *(upcoming)* | Q3 2026 | Stories, Feed, Posts |
-| **PV4** *(upcoming)* | Q4 2026 | Audio/video calls, live streaming |
+| Version | Codename | Release | Highlights |
+|---|---|---|---|
+| **PV-BETA** | — | Jan 1, 2026 | Initial beta, basic auth & messaging |
+| **PV-1.0** | Homing | Jan 26, 2026 | Core messaging, profiles, social graph |
+| **PV-1.5** | Jacobin | Feb 15, 2026 | JARVIS AI, API keys, privacy controls |
+| **PV-2.0** | Tumbler | Mar 15, 2026 | Groups, communities foundation |
+| **PV-2.5** | Fantail | Apr 15, 2026 | Linked devices, group roles, Glass UI overhaul |
+| **PV-3.0** | Carrier *(upcoming)* | Q2 2026 | Communities (full), media, storage |
+| **PV-4.0** | Pouter *(upcoming)* | Q3 2026 | Stories, feed, social layer |
+| **PV-5.0** | Roller *(upcoming)* | Q4 2026 | Audio/video calls, live streaming |
 
 ---
 
@@ -232,11 +240,28 @@ The use of these services is governed by their respective privacy policies and t
 **PIGEON™** — including its source code, assets, branding, AI integration, design system (PIGEON Glass), infrastructure, and all related intellectual property — is the **exclusive property of the creator.**
 
 ### Creator & Sole Owner
-**Jaikarthick T. S.**
+**Jaikarthick T. S.** — 14-year-old self-taught developer from Erode, Tamil Nadu, India
 - App Creator & Architect
 - Lead Developer & Product Designer
 - AI Integration Engineer
-- Project Owner & Maintainer
+- Founder, KarthiX Labs
+
+| Field | Value |
+|---|---|
+| **PIGEON Username** | @jaikpigeon |
+| **PIGEON Display Name** | JAI KARTHICK T.S |
+| **PIGEON UID** | tnP7tpZbYzMZ4TVLGwpHV8kUvI23 |
+
+| Platform | Link |
+|---|---|
+| **GitHub** | [@coder-mrjk](https://github.com/coder-mrjk) |
+| **Instagram** | [@ton1ghtgamer_.dmg](https://instagram.com/ton1ghtgamer_.dmg) |
+| **Website** | [karthix-labs.web.app](https://karthix-labs.web.app) |
+| **App** | [ai-pigeon.web.app](https://ai-pigeon.web.app) |
+| **Email** | tonightgamermrjk@gmail.com |
+
+### Parents' Dedication
+> ❤️ *Dedicated to my father **P. S. Tamilselvam** and my mother **S. Shanthi** — who believed in me and supported my dreams from the very beginning. PIGEON exists because of their unwavering love and faith.*
 
 ### Intellectual Property Notice
 
@@ -256,5 +281,12 @@ PIGEON doesn't just add AI to messaging. It builds messaging around AI.
 
 ---
 
-*© 2025–2026 Jaikarthick T. S. All Rights Reserved.*  
-*PIGEON™ v1.0.0-beta · Built in India 🇮🇳*
+*© 2025–2026 Jaikarthick T. S. | KarthiX Labs. All Rights Reserved.*  
+*PIGEON™ PV-2.5 Fantail · Built in India 🇮🇳*
+
+---
+
+<p align="center">
+  <strong>© 2025–2026 Jaikarthick T. S. | KarthiX Labs</strong><br/>
+  <em>PIGEON™ PV-2.5 Fantail · Help & About</em>
+</p>

@@ -5,6 +5,7 @@ import '../pages/auth/login_screen.dart';
 import '../pages/auth/register_screen.dart';
 import '../pages/auth/forgot_password_screen.dart';
 import '../pages/auth/onboarding_screen.dart';
+import '../pages/auth/welcome_booklet_screen.dart';
 import '../pages/home/home_screen.dart';
 import '../pages/chat/chat_screen.dart';
 import '../pages/groups/groups_screen.dart';
@@ -22,8 +23,13 @@ import '../pages/profile/notifications_screen.dart';
 import '../pages/profile/user_profile_screen.dart';
 import '../pages/profile/about_screen.dart';
 import '../pages/profile/help_screen.dart';
+import '../pages/profile/feedback_screen.dart';
+import '../pages/profile/guide_screen.dart';
 import '../pages/profile/friends_screen.dart';
 import '../pages/profile/inbox_screen.dart';
+import '../pages/profile/download_app_screen.dart';
+import '../pages/legal/privacy_policy_screen.dart';
+import '../pages/legal/terms_of_service_screen.dart';
 import '../widgets/glass/glass_navigation_bar.dart';
 
 /// PIGEON Router — GoRouter configuration
@@ -34,6 +40,10 @@ final pigeonRouter = GoRouter(
     GoRoute(
       path: '/',
       builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/welcome',
+      builder: (context, state) => const WelcomeBookletScreen(),
     ),
     GoRoute(
       path: '/login',
@@ -50,6 +60,16 @@ final pigeonRouter = GoRouter(
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
+    ),
+
+    // ─── Legal Routes ──────────────────────────────
+    GoRoute(
+      path: '/privacy-policy',
+      builder: (context, state) => const PrivacyPolicyScreen(),
+    ),
+    GoRoute(
+      path: '/terms-of-service',
+      builder: (context, state) => const TermsOfServiceScreen(),
     ),
 
     // ─── Chat Route (outside shell — no bottom nav) ──
@@ -127,6 +147,14 @@ final pigeonRouter = GoRouter(
       builder: (context, state) => const HelpScreen(),
     ),
     GoRoute(
+      path: '/profile/feedback',
+      builder: (context, state) => const FeedbackScreen(),
+    ),
+    GoRoute(
+      path: '/profile/guide',
+      builder: (context, state) => const GuideScreen(),
+    ),
+    GoRoute(
       path: '/profile/friends',
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>?;
@@ -145,6 +173,10 @@ final pigeonRouter = GoRouter(
     GoRoute(
       path: '/profile/inbox',
       builder: (context, state) => const InboxScreen(),
+    ),
+    GoRoute(
+      path: '/profile/download-app',
+      builder: (context, state) => const DownloadAppScreen(),
     ),
     GoRoute(
       path: '/user/:userId',

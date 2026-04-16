@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/pigeon_colors.dart';
 import '../../state/auth_state.dart';
 
@@ -18,15 +19,26 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 2200), () {
-      if (mounted) {
-        final authStatus = ref.read(authProvider);
-        if (authStatus == AuthStatus.authenticated) {
-            context.go('/home');
-        } else if (authStatus == AuthStatus.needsOnboarding) {
-            context.go('/onboarding');
-        } else {
+    Future.delayed(const Duration(milliseconds: 2200), () async {
+      if (!mounted) return;
+      
+      final authStatus = ref.read(authProvider);
+      
+      if (authStatus == AuthStatus.authenticated) {
+        context.go('/home');
+      } else if (authStatus == AuthStatus.needsOnboarding) {
+        context.go('/onboarding');
+      } else {
+        // Check if user has seen the welcome booklet
+        final prefs = await SharedPreferences.getInstance();
+        final hasSeenBooklet = prefs.getBool('hasSeenWelcomeBooklet') ?? false;
+        
+        if (mounted) {
+          if (hasSeenBooklet) {
             context.go('/login');
+          } else {
+            context.go('/welcome');
+          }
         }
       }
     });
@@ -78,7 +90,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 ),
                 child: ClipOval(
                   child: Image.asset(
-                    'assets/images/pigeon_icon.png',
+                    'assets/images/pigeon_icon_hq.png',
                     fit: BoxFit.cover,
                   ),
                 ),

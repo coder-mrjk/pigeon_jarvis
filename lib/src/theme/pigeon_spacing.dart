@@ -49,10 +49,10 @@ class PigeonSpacing {
 
   /// Avatar sizes
   static const double avatarSmall = 32;
-  static const double avatarList = 40;
+  static const double avatarList = 44;
   static const double avatarGroup = 56;
-  static const double avatarProfileHeader = 80;
-  static const double avatarFullProfile = 120;
+  static const double avatarProfileHeader = 96;
+  static const double avatarFullProfile = 140;
 
   /// FAB
   static const double fabSize = 56;
@@ -67,4 +67,16 @@ class PigeonSpacing {
   static const Duration durationNormal = Duration(milliseconds: 250);
   static const Duration durationSlow = Duration(milliseconds: 400);
   static const Duration durationXSlow = Duration(milliseconds: 600);
+
+  // ═══════════════════════════════════════════════════════════
+  // SPRING ANIMATION CONSTANTS
+  // ═══════════════════════════════════════════════════════════
+
+  /// Bouncy spring for tab switches, button presses
+  static const double springDamping = 0.6;
+  static const double springStiffness = 300;
+
+  /// Gentle spring for card reveals, page transitions  
+  static const double gentleSpringDamping = 0.8;
+  static const double gentleSpringStiffness = 200;
 }
