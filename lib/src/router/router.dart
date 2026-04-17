@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
 import '../pages/auth/splash_screen.dart';
 import '../pages/auth/login_screen.dart';
 import '../pages/auth/register_screen.dart';
@@ -36,6 +37,9 @@ import '../widgets/glass/glass_navigation_bar.dart';
 /// PIGEON Router — GoRouter configuration
 final pigeonRouter = GoRouter(
   initialLocation: '/',
+  observers: [
+    FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+  ],
   routes: [
     // ─── Auth Routes ──────────────────────────────
     GoRoute(

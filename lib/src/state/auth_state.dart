@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/session_service.dart';
 import '../services/user_service.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
 
 enum AuthStatus {
   initial,
@@ -25,6 +26,7 @@ class AuthNotifier extends StateNotifier<AuthStatus> {
     authService.authStateChanges.listen((user) async {
       if (user == null) {
         _stopHeartbeat();
+        FirebaseAnalytics.instance.setUserId(id: null);
         state = AuthStatus.unauthenticated;
       } else {
         // User is authenticated in Firebase Auth — check if they have a profile
@@ -41,6 +43,8 @@ class AuthNotifier extends StateNotifier<AuthStatus> {
           // Set user as online
           try {
             await userService.setOnlineStatus(user.uid);
+            await FirebaseAnalytics.instance.setUserId(id: user.uid);
+            await FirebaseAnalytics.instance.logLogin(loginMethod: 'email_or_google');
           } catch (e) {
             debugPrint('Failed to set online status: $e');
           }
