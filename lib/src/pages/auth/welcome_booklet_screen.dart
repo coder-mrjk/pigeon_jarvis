@@ -896,20 +896,27 @@ class _WelcomeBookletScreenState extends State<WelcomeBookletScreen>
 
   Widget _buildMiniCard(BuildContext context, String emoji, String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 28)),
-          const Gap(8),
-          Text(label, textAlign: TextAlign.center, style: GoogleFonts.dmSans(
-            fontSize: 13, fontWeight: FontWeight.w600,
-            color: PigeonColors.textPrimary(context), height: 1.3,
-          )),
+          Text(emoji, style: const TextStyle(fontSize: 26)),
+          const Gap(4),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, textAlign: TextAlign.center, style: GoogleFonts.dmSans(
+                fontSize: 13, fontWeight: FontWeight.w600,
+                color: PigeonColors.textPrimary(context), height: 1.2,
+              )),
+            ),
+          ),
         ],
       ),
     );

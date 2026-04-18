@@ -360,25 +360,28 @@ class AboutScreen extends StatelessWidget {
               color: PigeonColors.primaryBlue(context).withValues(alpha: 0.3),
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.verified_rounded,
-                size: 14,
-                color: PigeonColors.primaryBlue(context),
-              ),
-              const Gap(6),
-              Text(
-                '$_version  •  Build $_buildNumber',
-                style: GoogleFonts.dmMono(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.verified_rounded,
+                  size: 14,
                   color: PigeonColors.primaryBlue(context),
-                  letterSpacing: 0.8,
                 ),
-              ),
-            ],
+                const Gap(6),
+                Text(
+                  '$_version  •  Build $_buildNumber',
+                  style: GoogleFonts.dmMono(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: PigeonColors.primaryBlue(context),
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ],
+            ),
           ),
         ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2),
 
@@ -546,15 +549,15 @@ class AboutScreen extends StatelessWidget {
           _buildCreatorDetail(context, Icons.mail_outline_rounded, _supportEmail, PigeonColors.accentPink(context)),
           const Gap(14),
           // Social Links
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _buildSocialChipTap(context, Icons.code_rounded, 'coder-mrjk', PigeonColors.textPrimary(context),
                 'https://github.com/coder-mrjk'),
-              const Gap(8),
               _buildSocialChipTap(context, Icons.camera_alt_rounded, 'ton1ghtgamer_.dmg', PigeonColors.accentPink(context),
                 'https://instagram.com/ton1ghtgamer_.dmg'),
-              const Gap(8),
               _buildSocialChipTap(context, Icons.language_rounded, 'Website', PigeonColors.primaryBlue(context),
                 'https://karthix-labs.web.app'),
             ],

@@ -9,10 +9,16 @@ final firebaseAuthProvider = Provider<FirebaseAuthService>((ref) {
 
 class FirebaseAuthService {
   final FirebaseAuth _auth;
+  late final String _webClientId = '272241434563-b1rukgkpo8i424oap4sn2spior446frg.apps.googleusercontent.com';
+  late final String _iosClientId = '272241434563-pgs2ircn2a36nrfb8n5t86g74dq8o4io.apps.googleusercontent.com';
+
   late final GoogleSignIn _googleSignIn = GoogleSignIn(
-    clientId: (kIsWeb || defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS)
-        ? '45803535223-ca0gq78089ce9ofjj67aio0tdb4e0art.apps.googleusercontent.com'
-        : null,
+    clientId: kIsWeb 
+        ? _webClientId 
+        : (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS)
+            ? _iosClientId 
+            : null,
+    serverClientId: _webClientId,
   );
 
   FirebaseAuthService(this._auth);
