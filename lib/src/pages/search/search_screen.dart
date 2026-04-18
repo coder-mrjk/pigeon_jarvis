@@ -147,9 +147,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
-              const Gap(12),
+              Column(
+                children: [
+                  const Gap(12),
 
               // App bar
               Padding(
@@ -272,6 +274,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               // Results
               Expanded(
                 child: _buildSearchContent(context),
+              ),
+            ],
+          ),
+              // PIGEON Overlay Watermark
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Center(
+                    child: Opacity(
+                      opacity: 0.08,
+                      child: Image.asset(
+                        'assets/images/pigeon_icon_hq.png',
+                        width: 280,
+                        height: 280,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

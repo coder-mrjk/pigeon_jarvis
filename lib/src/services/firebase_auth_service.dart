@@ -34,7 +34,12 @@ class FirebaseAuthService {
     if (kIsWeb) {
       // Use Firebase's native popup on Web to support modern GIS standards and bypass COOP issues
       GoogleAuthProvider authProvider = GoogleAuthProvider();
-      return await _auth.signInWithPopup(authProvider);
+      if (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android) {
+        await _auth.signInWithRedirect(authProvider);
+        return null; // Redirects the browser, app will reload
+      } else {
+        return await _auth.signInWithPopup(authProvider);
+      }
     } else {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       if (googleUser == null) return null; // User cancelled

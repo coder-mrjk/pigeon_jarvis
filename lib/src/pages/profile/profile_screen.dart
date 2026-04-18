@@ -59,9 +59,11 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
         ),
-        child: CustomScrollView(
-          slivers: [
-            // ─── Glass App Bar ───────────────
+        child: Stack(
+          children: [
+            CustomScrollView(
+              slivers: [
+                // ─── Glass App Bar ───────────────
             SliverAppBar(
               floating: true,
               backgroundColor: Colors.transparent,
@@ -633,6 +635,23 @@ class ProfileScreen extends ConsumerWidget {
             ),
 
             const SliverToBoxAdapter(child: Gap(80)),
+          ],
+        ),
+            // PIGEON Overlay Watermark
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Center(
+                  child: Opacity(
+                    opacity: 0.08,
+                    child: Image.asset(
+                      'assets/images/pigeon_icon_hq.png',
+                      width: 280,
+                      height: 280,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       );
