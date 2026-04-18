@@ -65,7 +65,7 @@ class AboutScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     children: [
-                      const Gap(20),
+                      const Gap(80), // Increased spacing to clear the transparent AppBar
 
                       // ─── App Logo & Branding ────────────────
                       _buildBrandingHeader(context, dark),
