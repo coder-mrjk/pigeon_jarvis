@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../theme/pigeon_colors.dart';
 import '../../widgets/pigeon_emoji_picker.dart';
 import '../../models/chat_model.dart';
+import '../../widgets/chat/ghostwriter_pill_widget.dart';
 
 /// PIGEON™ — Message Compose Bar (Theme-Aware)
 /// Supports: emoji picker, @mention overlay, file attachment placeholder.
@@ -216,6 +217,21 @@ class _MessageComposeBarState extends State<MessageComposeBar> {
                         constraints: const BoxConstraints(),
                       ),
                     ],
+                  ),
+                ),
+
+              // Ghostwriter Cyber-Pill™ floating indicator when user has typed text
+              if (_hasText)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: GhostwriterPillWidget(
+                      textController: _controller,
+                      onTransformed: () {
+                        setState(() {});
+                      },
+                    ),
                   ),
                 ),
 

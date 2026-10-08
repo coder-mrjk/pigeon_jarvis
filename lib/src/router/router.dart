@@ -17,6 +17,7 @@ import '../pages/groups/create_group_wizard.dart';
 import '../pages/groups/create_community_wizard.dart';
 import '../pages/groups/group_info_screen.dart';
 import '../pages/ai/ai_home_screen.dart';
+import '../pages/ai/ai_settings_screen.dart';
 import '../pages/search/search_screen.dart';
 import '../pages/profile/profile_screen.dart';
 import '../pages/profile/edit_profile_screen.dart';
@@ -200,6 +201,10 @@ final pigeonRouter = GoRouter(
         final communityId = state.pathParameters['communityId'] ?? '';
         return CommunityDetailScreen(communityId: communityId);
       },
+    ),
+    GoRoute(
+      path: '/ai/settings',
+      builder: (context, state) => const AISettingsScreen(),
     ),
     // ─── Group / Community Creation Routes ──────────
     GoRoute(

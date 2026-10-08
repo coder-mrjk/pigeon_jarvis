@@ -1,30 +1,62 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:pigeon/app.dart';
+import 'package:pigeon/src/services/ai_byok_service.dart';
+import 'package:pigeon/src/theme/pigeon_colors.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const PigeonApp());
+  group('PIGEON 2.0 Architectural Suite Tests', () {
+    test('Zero-Cost BYOK Cognitive Intent Detection', () {
+      final service = AIByokService.instance;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      // Analytical triggers
+      expect(service.detectCognitiveHemisphere('Can you debug this Flutter function?'), 'analytical');
+      expect(service.detectCognitiveHemisphere('What is the Big O time complexity?'), 'analytical');
+      expect(service.detectCognitiveHemisphere('Check Firestore query index'), 'analytical');
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      // Creative triggers
+      expect(service.detectCognitiveHemisphere('Tell me an inspiring story about space'), 'creative');
+      expect(service.detectCognitiveHemisphere('Hello Jarvis, how are you today?'), 'creative');
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('Zero-Cost BYOK Offline Intelligence Mode', () async {
+      final service = AIByokService.instance;
+      final result = await service.complete(prompt: 'Hello Jarvis');
+
+      expect(result.text, isNotEmpty);
+      expect(result.provider, contains('Simulated'));
+      expect(result.isSimulated, isTrue);
+    });
+
+    test('Ghostwriter Tone Transformer Heuristics', () async {
+      final service = AIByokService.instance;
+
+      final execResult = await service.transformTone(
+        text: 'send me the file',
+        targetTone: 'executive',
+      );
+      expect(execResult, contains('Action required'));
+
+      final cyberResult = await service.transformTone(
+        text: 'system operational',
+        targetTone: 'cyberpunk',
+      );
+      expect(cyberResult, contains('SYNAPSE_LINK'));
+
+      final casualResult = await service.transformTone(
+        text: 'see you soon',
+        targetTone: 'casual',
+      );
+      expect(casualResult, contains('Hey!'));
+    });
+
+    test('Brand Color Palette Consistency', () {
+      // PIGEON Core Tahoe Palette
+      expect(PigeonColors.lightPrimaryBlue.toARGB32(), 0xFF2979FF);
+      expect(PigeonColors.lightAccentPink.toARGB32(), 0xFFE91E8C);
+      expect(PigeonColors.lightViolet.toARGB32(), 0xFF7B2FFF);
+
+      // JARVIS Multiverse Palette
+      expect(PigeonColors.lightAiCyan.toARGB32(), 0xFF00C4EE);
+      expect(PigeonColors.darkBgBase.toARGB32(), 0xFF0A0E1F);
+    });
   });
 }

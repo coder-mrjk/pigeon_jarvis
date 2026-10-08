@@ -18,6 +18,7 @@ import '../../state/chat_providers.dart';
 import '../../services/user_service.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../theme/pigeon_spacing.dart';
+import '../../widgets/chat/echo_branch_sheet.dart';
 import 'message_compose_bar.dart';
 
 /// PIGEON™ — 1:1 Chat Screen (Theme-Aware)
@@ -173,6 +174,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          GlassSheetAction(
+            icon: Icons.fork_right_rounded,
+            label: 'Open Echo Branch™',
+            iconColor: const Color(0xFF8B5CF6),
+            onTap: () {
+              Navigator.pop(context);
+              EchoBranchSheet.show(
+                context,
+                message,
+                message.senderId,
+              );
+            },
+          ),
           GlassSheetAction(
             icon: Icons.reply_rounded,
             label: 'Reply',
