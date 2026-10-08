@@ -6,10 +6,10 @@ import '../../models/ai_models.dart';
 import '../../services/mock_data.dart';
 import '../../services/ai_byok_service.dart';
 import '../../widgets/ai/jarvis_dual_brain_widget.dart';
-import '../../widgets/ai/omni_lens_card.dart';
 
-/// PIGEON™ — JARVIS AI Home Screen & Cyberpunk Command Deck
-/// Powered by Jarvis Dual-Brain Synapse™ & Zero-Cost BYOK Engine
+/// PIGEON™ — JARVIS AI Command Deck (De-cluttered v2)
+/// Clean, spacious cyberpunk HUD with neon glow accents.
+/// Removed wordy labels and excessive demo cards for a production-ready UI.
 class AIHomeScreen extends StatefulWidget {
   const AIHomeScreen({super.key});
 
@@ -17,22 +17,31 @@ class AIHomeScreen extends StatefulWidget {
   State<AIHomeScreen> createState() => _AIHomeScreenState();
 }
 
-class _AIHomeScreenState extends State<AIHomeScreen> {
+class _AIHomeScreenState extends State<AIHomeScreen>
+    with TickerProviderStateMixin {
   final TextEditingController _promptController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   String _activeHemisphere = 'idle';
   bool _isThinking = false;
   List<AIMessage> _activeMessages = [];
+  late AnimationController _glowController;
 
   @override
   void initState() {
     super.initState();
     AIByokService.instance.init();
     _activeMessages = List.from(MockData.aiThreads.first.messages);
+    _glowController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
     _promptController.dispose();
+    _scrollController.dispose();
+    _glowController.dispose();
     super.dispose();
   }
 
@@ -51,11 +60,23 @@ class _AIHomeScreenState extends State<AIHomeScreen> {
     setState(() {
       _activeMessages.insert(0, userMsg);
       _isThinking = true;
-      _activeHemisphere = AIByokService.instance.detectCognitiveHemisphere(query);
+      _activeHemisphere =
+          AIByokService.instance.detectCognitiveHemisphere(query);
     });
 
     try {
-      final res = await AIByokService.instance.complete(prompt: query);
+      // Build conversation history for context (last 10 messages)
+      final history = _activeMessages
+          .take(10)
+          .toList()
+          .reversed
+          .map((m) => {'role': m.role, 'content': m.content})
+          .toList();
+
+      final res = await AIByokService.instance.complete(
+        prompt: query,
+        conversationHistory: history,
+      );
       final assistantMsg = AIMessage(
         id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
         role: 'assistant',
@@ -73,6 +94,16 @@ class _AIHomeScreenState extends State<AIHomeScreen> {
       if (mounted) {
         setState(() {
           _isThinking = false;
+          _activeMessages.insert(
+            0,
+            AIMessage(
+              id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
+              role: 'assistant',
+              content: '⚠️ Neural link error: $e',
+              timestamp: DateTime.now(),
+              provider: 'Error',
+            ),
+          );
         });
       }
     }
@@ -80,57 +111,68 @@ class _AIHomeScreenState extends State<AIHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+
     return Scaffold(
       backgroundColor: const Color(0xFF070B1A),
       body: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF070B1A),
           gradient: RadialGradient(
             center: Alignment.topCenter,
-            radius: 1.3,
+            radius: 1.5,
             colors: [
-              Color(0x2500E5FF),
-              Color(0x158B5CF6),
+              Color(0x2000E5FF),
+              Color(0x108B5CF6),
               Color(0xFF070B1A),
             ],
           ),
         ),
         child: Stack(
           children: [
-            // Watermark Logo
+            // Subtle watermark
             Positioned.fill(
               child: Center(
                 child: Opacity(
-                  opacity: 0.05,
+                  opacity: 0.03,
                   child: Image.asset(
                     'assets/images/jarvis_icon_transparent.png',
-                    width: 320,
-                    height: 320,
+                    width: 280,
+                    height: 280,
                   ),
                 ),
               ),
             ),
+
+            // Main content
             CustomScrollView(
+              controller: _scrollController,
               slivers: [
-                // ─── Cyberpunk HUD App Bar ─────────
+                // ─── Minimal HUD App Bar ─────
                 SliverAppBar(
                   floating: true,
                   backgroundColor: Colors.transparent,
                   surfaceTintColor: Colors.transparent,
-                  toolbarHeight: 65,
+                  toolbarHeight: 60,
                   title: Row(
                     children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF00E5FF).withValues(alpha: 0.35),
-                              blurRadius: 14,
-                            ),
-                          ],
+                      // Animated glow ring around JARVIS icon
+                      AnimatedBuilder(
+                        animation: _glowController,
+                        builder: (context, child) => Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF00E5FF).withValues(
+                                  alpha: 0.2 + _glowController.value * 0.25,
+                                ),
+                                blurRadius: 12 + _glowController.value * 6,
+                              ),
+                            ],
+                          ),
+                          child: child,
                         ),
                         child: ClipOval(
                           child: Image.asset(
@@ -139,254 +181,403 @@ class _AIHomeScreenState extends State<AIHomeScreen> {
                           ),
                         ),
                       ),
-                      const Gap(12),
-                      ShaderMask(
-                        shaderCallback: (bounds) => const LinearGradient(
-                          colors: [Color(0xFF00E5FF), Color(0xFF8B5CF6)],
-                        ).createShader(bounds),
-                        child: Text(
-                          'JARVIS™ 2.0',
-                          style: GoogleFonts.outfit(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.2,
-                            color: Colors.white,
+                      const Gap(10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ShaderMask(
+                            shaderCallback: (bounds) =>
+                                const LinearGradient(
+                              colors: [
+                                Color(0xFF00E5FF),
+                                Color(0xFF8B5CF6),
+                              ],
+                            ).createShader(bounds),
+                            child: Text(
+                              'JARVIS™',
+                              style: GoogleFonts.outfit(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.5,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
-                        ),
+                          Text(
+                            _isThinking
+                                ? 'Processing...'
+                                : AIByokService.instance.hasActiveKey
+                                    ? 'Neural Link Active'
+                                    : 'Offline Mode',
+                            style: GoogleFonts.dmMono(
+                              fontSize: 9,
+                              color: _isThinking
+                                  ? const Color(0xFFF59E0B)
+                                  : AIByokService.instance.hasActiveKey
+                                      ? const Color(0xFF00E5FF)
+                                      : Colors.white38,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                   actions: [
+                    // Quick briefing button
                     IconButton(
-                      tooltip: 'Omni-Lens Briefing',
-                      onPressed: () {
-                        _sendPrompt('Generate an executive briefing catch-up summary of today');
-                      },
-                      icon: const Icon(Icons.radar_rounded, color: Color(0xFF00E5FF)),
+                      tooltip: 'Catch Me Up',
+                      onPressed: () => _sendPrompt(
+                        'Give me a quick executive briefing of key updates today',
+                      ),
+                      icon: const Icon(
+                        Icons.radar_rounded,
+                        color: Color(0xFF00E5FF),
+                        size: 22,
+                      ),
                     ),
+                    // Settings
                     IconButton(
-                      tooltip: 'BYOK AI Studio Settings',
+                      tooltip: 'AI Settings',
                       onPressed: () => context.push('/ai/settings'),
-                      icon: const Icon(Icons.settings_suggest_rounded, color: Colors.white70),
+                      icon: Icon(
+                        Icons.tune_rounded,
+                        color: Colors.white.withValues(alpha: 0.6),
+                        size: 22,
+                      ),
                     ),
                   ],
                 ),
 
-                // ─── 🧠 Jarvis Dual-Brain Synapse™ Widget ─
+                // ─── Dual-Brain Synapse™ (compact) ─────
                 SliverToBoxAdapter(
-                  child: JarvisDualBrainWidget(
-                    activeHemisphere: _activeHemisphere,
-                    isThinking: _isThinking,
-                    onTap: () => context.push('/ai/settings'),
-                  ),
-                ),
-
-                // ─── Suggested Prompts Chips ──────────
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 44,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: MockData.suggestedPrompts.length,
-                      itemBuilder: (context, index) {
-                        final p = MockData.suggestedPrompts[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ActionChip(
-                            label: Text(
-                              p,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF00E5FF),
-                              ),
-                            ),
-                            onPressed: () => _sendPrompt(p),
-                            backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.1),
-                            side: BorderSide(
-                              color: const Color(0xFF00E5FF).withValues(alpha: 0.3),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        );
-                      },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: JarvisDualBrainWidget(
+                      activeHemisphere: _activeHemisphere,
+                      isThinking: _isThinking,
+                      onTap: () => context.push('/ai/settings'),
                     ),
                   ),
                 ),
 
-                // ─── Omni-Lens Radar Demonstration Card ─
+                // ─── Quick Action Chips ─────
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: OmniLensCard(
-                      title: 'Omni-Lens Context Radar™ Active',
-                      type: 'summary',
-                      items: const [
-                        'Zero-Cost BYOK Engine encrypted on device storage (\$0.00 owner cost)',
-                        'Jarvis Dual-Brain Synapse™ calibrated with Quantum Cyan & Neural Violet',
-                        'Ghostwriter Cyber-Pill™ active across all chat compose bars',
+                  child: SizedBox(
+                    height: 40,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        for (final p in MockData.suggestedPrompts.take(6))
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ActionChip(
+                              label: Text(
+                                p,
+                                style: GoogleFonts.dmSans(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF00E5FF),
+                                ),
+                              ),
+                              onPressed: () => _sendPrompt(p),
+                              backgroundColor: const Color(0xFF00E5FF)
+                                  .withValues(alpha: 0.08),
+                              side: BorderSide(
+                                color: const Color(0xFF00E5FF)
+                                    .withValues(alpha: 0.2),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
                 ),
 
-                // ─── Live Neural Dialogue Stream ─────
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-                    child: Text(
-                      'NEURAL DIALOGUE STREAM',
-                      style: GoogleFonts.dmMono(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                        color: Colors.white38,
-                      ),
-                    ),
-                  ),
-                ),
+                const SliverToBoxAdapter(child: Gap(12)),
 
+                // ─── Chat Stream ─────
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                        final msg = _activeMessages[index];
-                        final isUser = msg.isUser;
+                        // Thinking indicator
+                        if (_isThinking && index == 0) {
+                          return _buildThinkingBubble();
+                        }
 
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: isUser
-                                ? const Color(0xFF1E293B).withValues(alpha: 0.6)
-                                : const Color(0xFF0D152A).withValues(alpha: 0.9),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isUser
-                                  ? Colors.white12
-                                  : const Color(0xFF00E5FF).withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        isUser ? Icons.person_rounded : Icons.auto_awesome,
-                                        size: 14,
-                                        color: isUser
-                                            ? const Color(0xFF38BDF8)
-                                            : const Color(0xFF00E5FF),
-                                      ),
-                                      const Gap(6),
-                                      Text(
-                                        isUser ? 'YOU' : 'JARVIS CORE',
-                                        style: GoogleFonts.dmMono(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 1.0,
-                                          color: isUser
-                                              ? const Color(0xFF38BDF8)
-                                              : const Color(0xFF00E5FF),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  if (msg.provider != null)
-                                    Text(
-                                      msg.provider!,
-                                      style: GoogleFonts.dmMono(
-                                        fontSize: 9,
-                                        color: Colors.white38,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const Gap(8),
-                              Text(
-                                msg.content,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 13,
-                                  color: Colors.white,
-                                  height: 1.45,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
+                        final msgIndex =
+                            _isThinking ? index - 1 : index;
+                        if (msgIndex < 0 ||
+                            msgIndex >= _activeMessages.length) {
+                          return null;
+                        }
+
+                        final msg = _activeMessages[msgIndex];
+                        return _buildMessageBubble(msg);
                       },
-                      childCount: _activeMessages.length,
+                      childCount: _activeMessages.length +
+                          (_isThinking ? 1 : 0),
                     ),
                   ),
                 ),
 
-                const SliverToBoxAdapter(child: Gap(120)),
+                SliverToBoxAdapter(
+                  child: Gap(100 + bottomPadding),
+                ),
               ],
             ),
 
-            // Floating Cyberpunk Command Input Bar
+            // ─── Floating Command Input ─────
             Positioned(
               left: 16,
               right: 16,
-              bottom: 24,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0E162B).withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.5),
-                    width: 1.2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.25),
-                      blurRadius: 18,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _promptController,
-                        style: GoogleFonts.dmSans(color: Colors.white, fontSize: 14),
-                        decoration: InputDecoration(
-                          hintText: 'Transmit query to Jarvis...',
-                          hintStyle: GoogleFonts.dmSans(color: Colors.white38, fontSize: 13),
-                          border: InputBorder.none,
-                        ),
-                        onSubmitted: _sendPrompt,
-                      ),
-                    ),
-                    IconButton(
-                      icon: _isThinking
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Color(0xFF00E5FF),
-                              ),
-                            )
-                          : const Icon(Icons.send_rounded, color: Color(0xFF00E5FF)),
-                      onPressed: () => _sendPrompt(_promptController.text),
-                    ),
-                  ],
-                ),
-              ),
+              bottom: 16 + bottomPadding,
+              child: _buildCommandInput(),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildThinkingBubble() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0D152A).withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFF00E5FF).withValues(alpha: 0.25),
+        ),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 1.5,
+              color: const Color(0xFF00E5FF).withValues(alpha: 0.7),
+            ),
+          ),
+          const Gap(12),
+          Text(
+            'JARVIS is thinking...',
+            style: GoogleFonts.dmMono(
+              fontSize: 12,
+              color: const Color(0xFF00E5FF).withValues(alpha: 0.7),
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMessageBubble(AIMessage msg) {
+    final isUser = msg.isUser;
+    final isError = msg.provider == 'Error';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isUser
+            ? const Color(0xFF1A2332).withValues(alpha: 0.7)
+            : isError
+                ? const Color(0xFF2D1515).withValues(alpha: 0.7)
+                : const Color(0xFF0D152A).withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isUser
+              ? Colors.white.withValues(alpha: 0.08)
+              : isError
+                  ? const Color(0xFFEF4444).withValues(alpha: 0.3)
+                  : const Color(0xFF00E5FF).withValues(alpha: 0.15),
+        ),
+        boxShadow: !isUser
+            ? [
+                BoxShadow(
+                  color: isError
+                      ? const Color(0xFFEF4444).withValues(alpha: 0.05)
+                      : const Color(0xFF00E5FF).withValues(alpha: 0.05),
+                  blurRadius: 12,
+                ),
+              ]
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header row — minimal
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    isUser
+                        ? Icons.person_rounded
+                        : isError
+                            ? Icons.warning_amber_rounded
+                            : Icons.auto_awesome,
+                    size: 13,
+                    color: isUser
+                        ? const Color(0xFF38BDF8)
+                        : isError
+                            ? const Color(0xFFEF4444)
+                            : const Color(0xFF00E5FF),
+                  ),
+                  const Gap(6),
+                  Text(
+                    isUser ? 'You' : 'JARVIS',
+                    style: GoogleFonts.dmMono(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: isUser
+                          ? const Color(0xFF38BDF8)
+                          : isError
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF00E5FF),
+                    ),
+                  ),
+                ],
+              ),
+              if (msg.provider != null && !isError)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF00E5FF).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    msg.provider!,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 8,
+                      color: Colors.white30,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const Gap(8),
+          // Message content
+          SelectableText(
+            msg.content,
+            style: GoogleFonts.dmSans(
+              fontSize: 13.5,
+              color: Colors.white.withValues(alpha: 0.9),
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCommandInput() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E162B).withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: _isThinking
+              ? const Color(0xFFF59E0B).withValues(alpha: 0.4)
+              : const Color(0xFF00E5FF).withValues(alpha: 0.35),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _isThinking
+                ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
+                : const Color(0xFF00E5FF).withValues(alpha: 0.15),
+            blurRadius: 20,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Hemisphere indicator dot
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _activeHemisphere == 'analytical'
+                  ? const Color(0xFF8B5CF6)
+                  : _activeHemisphere == 'creative'
+                      ? const Color(0xFF00E5FF)
+                      : Colors.white24,
+              boxShadow: [
+                if (_activeHemisphere != 'idle')
+                  BoxShadow(
+                    color: _activeHemisphere == 'analytical'
+                        ? const Color(0xFF8B5CF6).withValues(alpha: 0.5)
+                        : const Color(0xFF00E5FF).withValues(alpha: 0.5),
+                    blurRadius: 8,
+                  ),
+              ],
+            ),
+          ),
+          const Gap(10),
+          Expanded(
+            child: TextField(
+              controller: _promptController,
+              style: GoogleFonts.dmSans(
+                color: Colors.white,
+                fontSize: 14,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Ask JARVIS anything...',
+                hintStyle: GoogleFonts.dmSans(
+                  color: Colors.white30,
+                  fontSize: 13,
+                ),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              onSubmitted: _sendPrompt,
+              textInputAction: TextInputAction.send,
+            ),
+          ),
+          IconButton(
+            icon: _isThinking
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.5,
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.8),
+                    ),
+                  )
+                : const Icon(
+                    Icons.arrow_upward_rounded,
+                    color: Color(0xFF00E5FF),
+                    size: 22,
+                  ),
+            onPressed: _isThinking
+                ? null
+                : () => _sendPrompt(_promptController.text),
+          ),
+        ],
       ),
     );
   }

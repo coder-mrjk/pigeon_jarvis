@@ -34,3 +34,12 @@ The repository provides specialized agent skill playbooks under `.agents/skills/
 - `byok-ai-validator`: Safe BYOK key validation protocol.
 - `firebase-deploy-flow`: Spark free-tier Firestore rule & index auditing.
 - `release-apk-build`: Multiplatform release packaging workflow.
+
+### Rule 4: Autonomous Repository Memory & Persistence
+- Agents **MUST** automatically commit and push their completed work to the repository branch at the end of a session or significant milestone.
+- Agents act as self-managing engineers: `git add .`, `git commit -m "..."`, `git push`.
+
+### Rule 5: Corporate Brand Identity (Karthix Labs)
+- The owning entity is **Karthix Labs** (short: **KX Labs**).
+- Any future universal authentication architecture should be branded as **KX Auth**.
+- The AI Core must always identify as **JARVIS™, created by Jaikarthick T. S. of Karthix Labs**.

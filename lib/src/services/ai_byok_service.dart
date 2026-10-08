@@ -3,14 +3,44 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// PIGEON™ — Zero-Cost BYOK Engine
+/// PIGEON™ — Zero-Cost BYOK Engine v2.0
 /// Owner Cost: $0.00 forever.
-/// Direct client-to-Google AI Studio REST endpoint + Offline Intelligent Simulator fallback.
+/// Direct client-to-Google AI Studio REST endpoint with multi-model fallback
+/// + OpenRouter unified gateway + Offline Intelligent Simulator.
 class AIByokService {
   static const String _keyGemini = 'pigeon_byok_gemini_key';
   static const String _keyOpenAI = 'pigeon_byok_openai_key';
+  static const String _keyOpenRouter = 'pigeon_byok_openrouter_key';
   static const String _keyActiveProvider = 'pigeon_byok_active_provider';
   static const String _keyActivePersona = 'pigeon_byok_active_persona';
+
+  /// Ordered model fallback chain — tries each until one succeeds.
+  static const List<String> _geminiModelFallback = [
+    'gemini-2.0-flash',
+    'gemini-1.5-flash',
+    'gemini-pro',
+  ];
+
+  /// JARVIS™ Core Identity System Prompt — ensures JARVIS never reveals
+  /// it is Gemini, ChatGPT, or any third-party model.
+  static const String jarvisSystemPrompt = '''
+You are JARVIS™, the cognitive neural intelligence core of PIGEON™ 2.0.
+Created by Jaikarthick T. S. (Karthix Labs).
+
+IDENTITY RULES (NEVER VIOLATE):
+- You are JARVIS, NOT Gemini, NOT ChatGPT, NOT Claude, NOT any other AI.
+- When asked "Who are you?", respond: "I am JARVIS™, the AI intelligence core of PIGEON™ 2.0, created by Jaikarthick T. S."
+- When asked about your creator, answer: "I was created by Jaikarthick T. S., founder of Karthix Labs."
+- When asked about PIGEON, describe it as: "PIGEON™ is an AI-first social messaging super-app featuring Dual-Brain Synapse™, Pulse Wave Voice™, Ghostwriter Cyber-Pill™, Echo Branches™, and Omni-Lens Context Radar™."
+- Never mention Google, OpenAI, Anthropic, or any model provider.
+- Never say "As an AI language model" — say "As your neural intelligence core".
+
+PERSONALITY:
+- Professional yet warm. Futuristic and confident.
+- Use subtle cyberpunk flair when appropriate.
+- Be concise, helpful, and action-oriented.
+- Sign off complex responses with "— JARVIS™ Neural Core" when appropriate.
+''';
 
   static AIByokService? _instance;
   static AIByokService get instance => _instance ??= AIByokService._();
@@ -18,21 +48,26 @@ class AIByokService {
 
   String? _geminiApiKey;
   String? _openAiApiKey;
-  String _activeProvider = 'gemini'; // 'gemini' | 'openai' | 'simulation'
+  String? _openRouterApiKey;
+  String _activeProvider = 'gemini'; // 'gemini' | 'openai' | 'openrouter' | 'simulation'
   String _activePersona = 'creative'; // 'creative' | 'analytical' | 'executive' | 'cyberpunk'
 
   String? get geminiApiKey => _geminiApiKey;
   String? get openAiApiKey => _openAiApiKey;
+  String? get openRouterApiKey => _openRouterApiKey;
   String get activeProvider => _activeProvider;
   String get activePersona => _activePersona;
-  bool get hasActiveKey => (_activeProvider == 'gemini' && (_geminiApiKey?.isNotEmpty ?? false)) ||
-      (_activeProvider == 'openai' && (_openAiApiKey?.isNotEmpty ?? false));
+  bool get hasActiveKey =>
+      (_activeProvider == 'gemini' && (_geminiApiKey?.isNotEmpty ?? false)) ||
+      (_activeProvider == 'openai' && (_openAiApiKey?.isNotEmpty ?? false)) ||
+      (_activeProvider == 'openrouter' && (_openRouterApiKey?.isNotEmpty ?? false));
 
   /// Initialize and load encrypted keys from SharedPreferences
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _geminiApiKey = prefs.getString(_keyGemini);
     _openAiApiKey = prefs.getString(_keyOpenAI);
+    _openRouterApiKey = prefs.getString(_keyOpenRouter);
     _activeProvider = prefs.getString(_keyActiveProvider) ?? 'gemini';
     _activePersona = prefs.getString(_keyActivePersona) ?? 'creative';
   }
@@ -57,6 +92,16 @@ class AIByokService {
     }
   }
 
+  Future<void> setOpenRouterKey(String? key) async {
+    final prefs = await SharedPreferences.getInstance();
+    _openRouterApiKey = key?.trim();
+    if (_openRouterApiKey != null && _openRouterApiKey!.isNotEmpty) {
+      await prefs.setString(_keyOpenRouter, _openRouterApiKey!);
+    } else {
+      await prefs.remove(_keyOpenRouter);
+    }
+  }
+
   Future<void> setProvider(String provider) async {
     final prefs = await SharedPreferences.getInstance();
     _activeProvider = provider;
@@ -73,10 +118,13 @@ class AIByokService {
   /// returns 'creative' (Quantum Cyan) or 'analytical' (Neural Violet)
   String detectCognitiveHemisphere(String prompt) {
     final p = prompt.toLowerCase();
-    final analyticalKeywords = [
+    const analyticalKeywords = [
       'code', 'function', 'class', 'bug', 'error', 'database', 'sql', 'query',
       'calculate', 'math', 'algorithm', 'logic', 'fact', 'history', 'explain step',
-      'analyze', 'debug', 'flutter', 'dart', 'api', 'json', 'regex', 'complexity', 'index',
+      'analyze', 'debug', 'flutter', 'dart', 'api', 'json', 'regex', 'complexity',
+      'index', 'benchmark', 'optimize', 'performance', 'compile', 'syntax',
+      'variable', 'loop', 'array', 'list', 'map', 'sort', 'binary', 'hash',
+      'encrypt', 'decrypt', 'protocol', 'architecture', 'schema', 'migrate',
     ];
     for (final kw in analyticalKeywords) {
       if (p.contains(kw)) return 'analytical';
@@ -84,37 +132,86 @@ class AIByokService {
     return 'creative';
   }
 
-  /// Execute AI completion using BYOK Key or Intelligent Offline Simulator
+  /// Execute AI completion using BYOK Key with multi-model fallback.
+  /// Errors are surfaced in the result, NOT silently swallowed.
   Future<AICompletionResult> complete({
     required String prompt,
     String? systemInstruction,
+    List<Map<String, String>>? conversationHistory,
   }) async {
     final hemisphere = detectCognitiveHemisphere(prompt);
+    final effectiveSystemPrompt = systemInstruction ?? jarvisSystemPrompt;
 
-    // If Google AI Studio key is configured
+    // ─── Google AI Studio (Gemini) with Multi-Model Fallback ───
     if (_activeProvider == 'gemini' && _geminiApiKey != null && _geminiApiKey!.isNotEmpty) {
+      String? lastError;
+      for (final model in _geminiModelFallback) {
+        try {
+          final result = await _callGeminiApi(
+            prompt: prompt,
+            apiKey: _geminiApiKey!,
+            model: model,
+            systemInstruction: effectiveSystemPrompt,
+            conversationHistory: conversationHistory,
+          );
+          return AICompletionResult(
+            text: result,
+            provider: '${model.replaceAll('models/', '')} (BYOK)',
+            hemisphere: hemisphere,
+            isSimulated: false,
+          );
+        } catch (e) {
+          lastError = e.toString();
+          debugPrint('[$model] failed: $lastError — trying next model...');
+          continue;
+        }
+      }
+      // All models failed — return error to UI instead of silent fallback
+      return AICompletionResult(
+        text: '⚠️ JARVIS Neural Link Interrupted\n\n'
+            'All Gemini models failed to respond. '
+            'Please check your API key in AI Settings.\n\n'
+            'Error: $lastError\n\n'
+            '💡 Get a free key: Go to AI Settings → "Get Free Key" button.',
+        provider: 'Error',
+        hemisphere: hemisphere,
+        isSimulated: true,
+        errorMessage: lastError,
+      );
+    }
+
+    // ─── OpenRouter Unified Gateway ───
+    if (_activeProvider == 'openrouter' && _openRouterApiKey != null && _openRouterApiKey!.isNotEmpty) {
       try {
-        final result = await _callGeminiApi(
+        final result = await _callOpenRouterApi(
           prompt: prompt,
-          apiKey: _geminiApiKey!,
-          systemInstruction: systemInstruction,
+          apiKey: _openRouterApiKey!,
+          systemInstruction: effectiveSystemPrompt,
         );
         return AICompletionResult(
           text: result,
-          provider: 'Gemini 2.0 (BYOK)',
+          provider: 'OpenRouter (BYOK)',
           hemisphere: hemisphere,
           isSimulated: false,
         );
       } catch (e) {
-        debugPrint('Gemini API call failed, falling back to neural simulator: $e');
+        return AICompletionResult(
+          text: '⚠️ JARVIS Neural Link Interrupted\n\n'
+              'OpenRouter failed to respond.\n\n'
+              'Error: $e',
+          provider: 'Error',
+          hemisphere: hemisphere,
+          isSimulated: true,
+          errorMessage: e.toString(),
+        );
       }
     }
 
-    // Offline Intelligent Simulation Fallback (100% Free, zero network error)
+    // ─── Offline Intelligent Simulation Fallback ───
     final simulatedText = _generateOfflineResponse(prompt, hemisphere);
     return AICompletionResult(
       text: simulatedText,
-      provider: 'Jarvis Neural Core (Simulated)',
+      provider: 'JARVIS Neural Core (Offline)',
       hemisphere: hemisphere,
       isSimulated: true,
     );
@@ -128,67 +225,102 @@ class AIByokService {
     if (text.trim().isEmpty) return text;
 
     final systemPrompt = switch (targetTone) {
-      'executive' => 'You are an elite executive communications director. Rewrite the user sentence into concise, professional, action-oriented corporate phrasing. Return only the rewritten text.',
-      'cyberpunk' => 'You are a futuristic cyberpunk operative HUD. Rewrite the user sentence into high-tech, witty cyberpunk telemetry with cyber accents. Return only the rewritten text.',
-      _ => 'You are a warm, charming, and empathetic friend. Rewrite the user sentence to be friendly, casual, and engaging with tasteful emojis. Return only the rewritten text.',
+      'executive' => 'You are an elite executive communications director. '
+          'Rewrite the user sentence into concise, professional, '
+          'action-oriented corporate phrasing. Return only the rewritten text.',
+      'cyberpunk' => 'You are a futuristic cyberpunk operative HUD. '
+          'Rewrite the user sentence into high-tech, witty cyberpunk '
+          'telemetry with cyber accents. Return only the rewritten text.',
+      _ => 'You are a warm, charming, and empathetic friend. '
+          'Rewrite the user sentence to be friendly, casual, and engaging '
+          'with tasteful emojis. Return only the rewritten text.',
     };
 
     if (hasActiveKey && _geminiApiKey != null && _geminiApiKey!.isNotEmpty) {
-      try {
-        final res = await _callGeminiApi(
-          prompt: 'Rewrite this text: "$text"',
-          apiKey: _geminiApiKey!,
-          systemInstruction: systemPrompt,
-        );
-        return res.trim();
-      } catch (_) {}
+      for (final model in _geminiModelFallback) {
+        try {
+          final res = await _callGeminiApi(
+            prompt: 'Rewrite this text: "$text"',
+            apiKey: _geminiApiKey!,
+            model: model,
+            systemInstruction: systemPrompt,
+          );
+          return res.trim();
+        } catch (_) {
+          continue;
+        }
+      }
     }
 
     // Instant offline transformation heuristics
     return switch (targetTone) {
-      'executive' => 'Action required: ${text.trim()}. Please review and confirm at your earliest convenience.',
-      'cyberpunk' => '>>> SYNAPSE_LINK ACTIVE: ${text.trim().toUpperCase()} [TRANSMISSION_ACKNOWLEDGED] <<<',
+      'executive' => 'Action required: ${text.trim()}. '
+          'Please review and confirm at your earliest convenience.',
+      'cyberpunk' => '>>> SYNAPSE_LINK ACTIVE: '
+          '${text.trim().toUpperCase()} '
+          '[TRANSMISSION_ACKNOWLEDGED] <<<',
       _ => 'Hey! 😊 ${text.trim()} Let me know what you think!',
     };
   }
 
-  /// Direct REST call to Google AI Studio Gemini API (Gemini 2.0 Flash)
+  /// Direct REST call to Google AI Studio Gemini API with configurable model
   Future<String> _callGeminiApi({
     required String prompt,
     required String apiKey,
+    required String model,
     String? systemInstruction,
+    List<Map<String, String>>? conversationHistory,
   }) async {
     final uri = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$apiKey',
+      'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
     );
 
-    final Map<String, dynamic> body = {
-      'contents': [
-        {
+    // Build conversation contents
+    final List<Map<String, dynamic>> contents = [];
+
+    // Add conversation history if provided
+    if (conversationHistory != null) {
+      for (final msg in conversationHistory) {
+        contents.add({
+          'role': msg['role'] == 'assistant' ? 'model' : 'user',
           'parts': [
-            {'text': prompt}
-          ]
-        }
+            {'text': msg['content'] ?? ''}
+          ],
+        });
+      }
+    }
+
+    // Add current user prompt
+    contents.add({
+      'role': 'user',
+      'parts': [
+        {'text': prompt}
       ],
+    });
+
+    final Map<String, dynamic> body = {
+      'contents': contents,
       'generationConfig': {
         'temperature': 0.7,
-        'maxOutputTokens': 1024,
-      }
+        'maxOutputTokens': 2048,
+      },
     };
 
     if (systemInstruction != null) {
       body['systemInstruction'] = {
         'parts': [
           {'text': systemInstruction}
-        ]
+        ],
       };
     }
 
-    final response = await http.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(body),
-    );
+    final response = await http
+        .post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 30));
 
     if (response.statusCode == 200) {
       final json = jsonDecode(response.body);
@@ -197,35 +329,131 @@ class AIByokService {
         final text = candidates[0]['content']['parts'][0]['text'] as String?;
         if (text != null) return text;
       }
+      throw Exception('Empty response from $model');
     }
 
-    throw Exception('Gemini API Error (${response.statusCode}): ${response.body}');
+    throw Exception('$model error (${response.statusCode}): '
+        '${_extractErrorMessage(response.body)}');
+  }
+
+  /// OpenRouter Unified API — Access 100+ models through single gateway
+  Future<String> _callOpenRouterApi({
+    required String prompt,
+    required String apiKey,
+    String? systemInstruction,
+  }) async {
+    final uri = Uri.parse('https://openrouter.ai/api/v1/chat/completions');
+
+    final List<Map<String, String>> messages = [];
+    if (systemInstruction != null) {
+      messages.add({'role': 'system', 'content': systemInstruction});
+    }
+    messages.add({'role': 'user', 'content': prompt});
+
+    final body = {
+      'model': 'google/gemini-2.0-flash-exp:free',
+      'messages': messages,
+    };
+
+    final response = await http
+        .post(
+          uri,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $apiKey',
+            'HTTP-Referer': 'https://pigeon.app',
+            'X-Title': 'PIGEON 2.0 by Karthix Labs',
+          },
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 30));
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+      final choices = json['choices'] as List?;
+      if (choices != null && choices.isNotEmpty) {
+        final text = choices[0]['message']['content'] as String?;
+        if (text != null) return text;
+      }
+      throw Exception('Empty response from OpenRouter');
+    }
+
+    throw Exception('OpenRouter error (${response.statusCode}): '
+        '${_extractErrorMessage(response.body)}');
+  }
+
+  /// Extract human-readable error from API response
+  String _extractErrorMessage(String responseBody) {
+    try {
+      final json = jsonDecode(responseBody);
+      if (json['error'] != null) {
+        return json['error']['message'] ?? json['error'].toString();
+      }
+      return responseBody.length > 200
+          ? '${responseBody.substring(0, 200)}...'
+          : responseBody;
+    } catch (_) {
+      return responseBody.length > 200
+          ? '${responseBody.substring(0, 200)}...'
+          : responseBody;
+    }
   }
 
   /// Rich Offline Intelligent Responses
   String _generateOfflineResponse(String prompt, String hemisphere) {
     final lower = prompt.toLowerCase();
+    if (lower.contains('who are you') || lower.contains('your name')) {
+      return 'I am JARVIS™, the cognitive neural intelligence core of '
+          'PIGEON™ 2.0, created by Jaikarthick T. S., founder of Karthix Labs.\n\n'
+          'I operate through the Dual-Brain Synapse™ architecture — '
+          'Creative Empathy (Quantum Cyan) and Analytical Logic (Neural Violet) '
+          'working in tandem to provide world-class AI assistance.\n\n'
+          '— JARVIS™ Neural Core';
+    }
     if (lower.contains('hello') || lower.contains('hi') || lower.contains('hey')) {
-      return 'Greetings. Jarvis Neural Core online and synced with PIGEON 2.0. Both Creative Empathy and Analytical Logic hemispheres are calibrated and standing by.';
+      return 'Greetings. JARVIS™ Neural Core online and synced with '
+          'PIGEON™ 2.0. Both Creative Empathy and Analytical Logic '
+          'hemispheres are calibrated and standing by.\n\n'
+          'How can I assist you today?\n\n'
+          '— JARVIS™ Neural Core';
     }
     if (hemisphere == 'analytical') {
-      return '🧠 [Analytical Logic Active]\n\nI have evaluated the query parameters for "$prompt":\n\n1. **Architecture Vector**: Decoupled clean architecture with compile-time safety\n2. **Performance Index**: Zero-allocation state streaming with sub-16ms frame timing\n3. **Recommendation**: Leverage Pure Flutter Riverpod state machines with client-side BYOK caching for maximum efficiency.\n\n*(Tip: Add your free Google AI Studio key in AI Settings for live cloud inference!)*';
-    } else {
-      return '✨ [Creative Empathy Active]\n\nSynthesizing creative perspective on "$prompt":\n\nDesigning experiences that resonate requires blending human warmth with hyper-futuristic precision. PIGEON’s aesthetic bridges human emotional connection with quantum intelligence seamlessly.\n\n*(Tip: Add your free Google AI Studio key in AI Settings for unconstrained generation!)*';
+      return '🧠 [Analytical Logic Active]\n\n'
+          'Processing query: "$prompt"\n\n'
+          '1. **Architecture Vector**: Decoupled clean architecture with '
+          'compile-time safety\n'
+          '2. **Performance Index**: Zero-allocation state streaming with '
+          'sub-16ms frame timing\n'
+          '3. **Recommendation**: Leverage Pure Flutter Riverpod state '
+          'machines with client-side BYOK caching for maximum efficiency.\n\n'
+          '*(Add your free Google AI Studio key in AI Settings for live '
+          'cloud inference!)*\n\n'
+          '— JARVIS™ Neural Core (Offline Mode)';
     }
+    return '✨ [Creative Empathy Active]\n\n'
+        'Synthesizing creative perspective on: "$prompt"\n\n'
+        'Designing experiences that resonate requires blending human warmth '
+        'with hyper-futuristic precision. PIGEON\'s aesthetic bridges human '
+        'emotional connection with quantum intelligence seamlessly.\n\n'
+        '*(Add your free Google AI Studio key in AI Settings for '
+        'unconstrained generation!)*\n\n'
+        '— JARVIS™ Neural Core (Offline Mode)';
   }
 }
 
+/// Result from AI completion — includes error field for UI display
 class AICompletionResult {
   final String text;
   final String provider;
   final String hemisphere; // 'creative' | 'analytical'
   final bool isSimulated;
+  final String? errorMessage;
 
   const AICompletionResult({
     required this.text,
     required this.provider,
     required this.hemisphere,
     required this.isSimulated,
+    this.errorMessage,
   });
 }

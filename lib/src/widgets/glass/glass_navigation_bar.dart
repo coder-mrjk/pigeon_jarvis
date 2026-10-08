@@ -67,56 +67,64 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   Widget build(BuildContext context) {
     final dark = PigeonColors.isDark(context);
 
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-        child: Container(
-          height: PigeonSpacing.bottomNavHeight +
-              MediaQuery.of(context).padding.bottom,
-          padding:
-              EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
-          decoration: BoxDecoration(
-            color: PigeonColors.navBarBg(context),
-            border: Border(
-              top: BorderSide(
-                color: PigeonColors.navBarBorder(context),
-                width: 0.5,
+    return SafeArea(
+      bottom: true,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(40), // Apple-style pill shape
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 50, sigmaY: 50),
+            child: Container(
+              height: 70, // Fixed height for the pill
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: dark 
+                    ? const Color(0xFF1E293B).withValues(alpha: 0.55)
+                    : Colors.white.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(40),
+                border: Border.all(
+                  color: dark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : Colors.white.withValues(alpha: 0.5),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: dark
+                        ? Colors.black.withValues(alpha: 0.4)
+                        : PigeonColors.lightPrimaryBlue.withValues(alpha: 0.1),
+                    blurRadius: 30,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: List.generate(GlassNavigationBar._items.length, (index) {
+                  final isActive = widget.currentIndex == index;
+                  return AnimatedBuilder(
+                    animation: _bounceAnimation,
+                    builder: (context, child) {
+                      final scale = (_lastTappedIndex == index)
+                          ? _bounceAnimation.value
+                          : 1.0;
+                      return Transform.scale(
+                        scale: scale,
+                        child: child,
+                      );
+                    },
+                    child: _NavItemWidget(
+                      item: GlassNavigationBar._items[index],
+                      isActive: isActive,
+                      onTap: () => _onItemTapped(index),
+                      isDark: dark,
+                    ),
+                  );
+                }),
               ),
             ),
-            // Subtle top glow
-            boxShadow: [
-              BoxShadow(
-                color: dark
-                    ? Colors.black.withValues(alpha: 0.3)
-                    : PigeonColors.lightPrimaryBlue.withValues(alpha: 0.08),
-                blurRadius: 20,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(GlassNavigationBar._items.length, (index) {
-              final isActive = widget.currentIndex == index;
-              return AnimatedBuilder(
-                animation: _bounceAnimation,
-                builder: (context, child) {
-                  final scale = (_lastTappedIndex == index)
-                      ? _bounceAnimation.value
-                      : 1.0;
-                  return Transform.scale(
-                    scale: scale,
-                    child: child,
-                  );
-                },
-                child: _NavItemWidget(
-                  item: GlassNavigationBar._items[index],
-                  isActive: isActive,
-                  onTap: () => _onItemTapped(index),
-                  isDark: dark,
-                ),
-              );
-            }),
           ),
         ),
       ),

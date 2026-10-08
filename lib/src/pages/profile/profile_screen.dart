@@ -474,6 +474,34 @@ class ProfileScreen extends ConsumerWidget {
                       _buildDivider(context),
                       _buildActionTile(
                         context,
+                        Icons.psychology_rounded,
+                        'JARVIS AI & Neural Studio',
+                        PigeonColors.aiCyan(context),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                PigeonColors.aiCyan(context).withValues(alpha: 0.15),
+                                PigeonColors.violet(context).withValues(alpha: 0.15),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'BYOK',
+                            style: GoogleFonts.dmMono(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: PigeonColors.aiCyan(context),
+                            ),
+                          ),
+                        ),
+                        onTap: () => context.push('/ai/settings'),
+                      ),
+                      _buildDivider(context),
+                      _buildActionTile(
+                        context,
                         user.isPrivate ? Icons.lock_rounded : Icons.lock_open_rounded,
                         'Account Privacy',
                         PigeonColors.green(context),

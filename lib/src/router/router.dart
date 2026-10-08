@@ -250,6 +250,7 @@ class _MainShell extends StatelessWidget {
     final currentIndex = _getCurrentIndex(context);
 
     return Scaffold(
+      extendBody: true, // Required for floating pill nav bar
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: child,
       bottomNavigationBar: GlassNavigationBar(
