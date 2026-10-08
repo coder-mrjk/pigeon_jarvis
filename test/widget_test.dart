@@ -22,7 +22,7 @@ void main() {
       final result = await service.complete(prompt: 'Hello Jarvis');
 
       expect(result.text, isNotEmpty);
-      expect(result.provider, contains('Simulated'));
+      expect(result.provider, contains('Offline'));
       expect(result.isSimulated, isTrue);
     });
 
