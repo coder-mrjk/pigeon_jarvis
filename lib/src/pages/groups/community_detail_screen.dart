@@ -477,7 +477,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen>
         final isGeneral = group.isGeneralGroup;
         final isCreatorOfGroup = group.ownerId == uid;
         final isCreator = _community?.ownerId == uid;
-        final hasAccess = isGeneral || group.members.contains(uid) || isCreator;
+        final hasAccess = isGeneral || group.members.contains(uid) || isCreator || isCreatorOfGroup;
         final hasRequested = group.joinRequests.contains(uid);
 
         return GestureDetector(

@@ -81,7 +81,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
 
                   // Actions
-                  if (actions != null) ...actions!,
+                  ...?actions,
                 ],
               ),
             ),

@@ -15,11 +15,11 @@ class AIByokService {
   static const String _keyActivePersona = 'pigeon_byok_active_persona';
 
   /// Ordered model fallback chain — tries each until one succeeds.
+  /// Updated to active Google AI Studio 2026 v1beta endpoints.
   static const List<String> _geminiModelFallback = [
-    'gemini-1.5-flash',
-    'gemini-2.0-flash',
-    'gemini-1.5-flash-latest',
-    'gemini-pro',
+    'gemini-flash-latest',
+    'gemini-3.8-flash',
+    'gemini-3.5-flash',
   ];
 
   /// JARVIS™ Core Identity System Prompt — ensures JARVIS never reveals
@@ -331,7 +331,7 @@ PERSONALITY:
       },
     };
 
-    if (systemInstruction != null && !model.contains('gemini-pro')) {
+    if (systemInstruction != null && systemInstruction.isNotEmpty) {
       body['systemInstruction'] = {
         'parts': [
           {'text': systemInstruction}

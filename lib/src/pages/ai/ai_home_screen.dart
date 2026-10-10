@@ -7,6 +7,7 @@ import '../../services/mock_data.dart';
 import '../../services/ai_byok_service.dart';
 import '../../widgets/ai/jarvis_dual_brain_widget.dart';
 import '../../widgets/ai/jarvis_logo_widget.dart';
+import '../../widgets/ai/multiverse_warp_portal_screen.dart';
 
 /// PIGEON™ — JARVIS AI Command Deck (De-cluttered v2)
 /// Clean, spacious cyberpunk HUD with neon glow accents.
@@ -227,6 +228,19 @@ class _AIHomeScreenState extends State<AIHomeScreen>
                     ],
                   ),
                   actions: [
+                    // Multiverse Warp Portal Replay
+                    IconButton(
+                      tooltip: 'Multiverse Warp Portal',
+                      onPressed: () {
+                        MultiverseWarpPortalScreen.hasWarpedThisSession = false;
+                        context.push('/multiverse-warp');
+                      },
+                      icon: const Icon(
+                        Icons.all_inclusive_rounded,
+                        color: Color(0xFF00E5FF),
+                        size: 22,
+                      ),
+                    ),
                     // Quick briefing button
                     IconButton(
                       tooltip: 'Catch Me Up',
@@ -235,7 +249,7 @@ class _AIHomeScreenState extends State<AIHomeScreen>
                       ),
                       icon: const Icon(
                         Icons.radar_rounded,
-                        color: Color(0xFF00E5FF),
+                        color: Color(0xFF8B5CF6),
                         size: 22,
                       ),
                     ),

@@ -42,7 +42,7 @@ class WhatsNewDialog {
           child: FadeTransition(opacity: a1, child: child),
         );
       },
-      pageBuilder: (context, _, __) => const _WhatsNewContent(),
+      pageBuilder: (context, anim1, anim2) => const _WhatsNewContent(),
     );
   }
 }
@@ -398,14 +398,13 @@ class _Feature {
   final String title;
   final String description;
   final Color color;
-  final bool isNew;
+  final bool isNew = true;
 
   const _Feature({
     required this.icon,
     required this.title,
     required this.description,
     required this.color,
-    this.isNew = true,
   });
 }
 

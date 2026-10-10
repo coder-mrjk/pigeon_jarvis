@@ -4,6 +4,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import '../pages/auth/splash_screen.dart';
 import '../pages/auth/login_screen.dart';
 import '../pages/auth/register_screen.dart';
+import '../pages/auth/kx_register_screen.dart';
 import '../pages/auth/forgot_password_screen.dart';
 import '../pages/auth/onboarding_screen.dart';
 import '../pages/auth/welcome_booklet_screen.dart';
@@ -35,6 +36,7 @@ import '../pages/legal/privacy_policy_screen.dart';
 import '../pages/legal/terms_of_service_screen.dart';
 import '../widgets/glass/glass_navigation_bar.dart';
 import '../widgets/ai/multiverse_portal_transition.dart';
+import '../widgets/ai/multiverse_warp_portal_screen.dart';
 
 /// PIGEON Router — GoRouter configuration
 final pigeonRouter = GoRouter(
@@ -59,6 +61,10 @@ final pigeonRouter = GoRouter(
     GoRoute(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: '/kx-register',
+      builder: (context, state) => const KXRegisterScreen(),
     ),
     GoRoute(
       path: '/forgot-password',
@@ -92,6 +98,12 @@ final pigeonRouter = GoRouter(
       },
     ),
 
+    // ─── Multiverse Warp Portal (10s cinematic experience outside shell) ──
+    GoRoute(
+      path: '/multiverse-warp',
+      builder: (context, state) => const MultiverseWarpPortalScreen(),
+    ),
+
     // ─── Main App Shell (with bottom nav) ──────────
     ShellRoute(
       builder: (context, state, child) =>
@@ -117,6 +129,12 @@ final pigeonRouter = GoRouter(
         ),
         GoRoute(
           path: '/ai',
+          redirect: (context, state) {
+            if (!MultiverseWarpPortalScreen.hasWarpedThisSession) {
+              return '/multiverse-warp';
+            }
+            return null;
+          },
           pageBuilder: (context, state) => buildQuantumSingularityPage(
             key: state.pageKey,
             child: const AIHomeScreen(),
@@ -258,7 +276,11 @@ class _MainShell extends StatelessWidget {
       bottomNavigationBar: GlassNavigationBar(
         currentIndex: currentIndex,
         onTap: (index) {
-          context.go(_paths[index]);
+          if (index == 2 && !MultiverseWarpPortalScreen.hasWarpedThisSession) {
+            context.push('/multiverse-warp');
+          } else {
+            context.go(_paths[index]);
+          }
         },
       ),
     );

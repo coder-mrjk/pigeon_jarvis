@@ -11,6 +11,7 @@ import '../../widgets/glass/glass_card.dart';
 import '../../widgets/glass/glass_input_field.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../services/user_service.dart';
+import '../../services/kx_auth_service.dart';
 import '../../state/auth_state.dart';
 
 /// PIGEON Login Screen (Theme-Aware)
@@ -22,6 +23,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  int _selectedAuthMethod = 0; // 0: KX Auth, 1: Google Auth
   bool _isLoading = false;
   bool _isGoogleLoading = false;
   final _emailController = TextEditingController();
@@ -38,25 +40,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _login() async {
     if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in all fields')),
+        const SnackBar(content: Text('Please enter your KX Mail / username and password')),
       );
       return;
     }
     setState(() => _isLoading = true);
     try {
-      final authService = ref.read(firebaseAuthProvider);
-      await authService.signInWithEmailAndPassword(
-        _emailController.text.trim(),
-        _passwordController.text,
+      await KXAuthService.instance.signInWithKxAuth(
+        identifier: _emailController.text.trim(),
+        password: _passwordController.text,
       );
       if (mounted) context.go('/loading');
     } on FirebaseAuthException catch (e) {
       if (mounted) {
         String msg = 'An error occurred during sign in.';
         if (e.code == 'user-not-found' || e.code == 'wrong-password' || e.code == 'invalid-credential') {
-          msg = 'Wrong Email or Password.';
+          msg = 'Wrong KX Mail/Username or Password.';
         } else if (e.code == 'invalid-email') {
-          msg = 'Invalid Email address format.';
+          msg = 'Invalid KX Mail address format.';
         } else {
           msg = e.message ?? msg;
         }
@@ -238,158 +239,318 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ).animate(delay: 150.ms).fadeIn(duration: 300.ms),
 
-                  const Gap(24),
+                  const Gap(20),
 
-                  // Form
-                  GlassCard(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                  // ─── Dual-Method Auth Switcher (KX Auth vs Google Auth) ───
+                  Container(
+                    height: 48,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: dark
+                          ? const Color(0xFF131D33).withValues(alpha: 0.6)
+                          : Colors.black.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: dark ? Colors.white12 : Colors.black12,
+                      ),
+                    ),
+                    child: Row(
                       children: [
-                        GlassInputField(
-                          controller: _emailController,
-                          hintText: 'Email address',
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          prefixIcon: Icon(Icons.email_outlined,
-                              color: PigeonColors.textTertiary(context), size: 20),
-                        ),
-                        const Gap(20),
-                        GlassInputField(
-                          controller: _passwordController,
-                          hintText: 'Password',
-                          obscureText: _obscurePassword,
-                          textInputAction: TextInputAction.done,
-                          prefixIcon: Icon(Icons.lock_outline_rounded,
-                              color: PigeonColors.textTertiary(context), size: 20),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                              color: PigeonColors.textTertiary(context),
-                              size: 20,
-                            ),
-                            onPressed: () =>
-                                setState(() => _obscurePassword = !_obscurePassword),
-                          ),
-                        ),
-                        const Gap(16),
-                        Align(
-                          alignment: Alignment.centerRight,
+                        // KX Auth Tab
+                        Expanded(
                           child: GestureDetector(
-                            onTap: () => context.push('/forgot-password'),
-                            child: Text(
-                              'Forgot Password?',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: PigeonColors.accentPink(context),
+                            onTap: () => setState(() => _selectedAuthMethod = 0),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              decoration: BoxDecoration(
+                                gradient: _selectedAuthMethod == 0
+                                    ? const LinearGradient(
+                                        colors: [Color(0xFF00E5FF), Color(0xFF8B5CF6)],
+                                      )
+                                    : null,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.verified_user_rounded,
+                                      size: 14,
+                                      color: _selectedAuthMethod == 0
+                                          ? Colors.black
+                                          : (dark ? Colors.white70 : Colors.black87),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'KX AUTH™',
+                                      style: GoogleFonts.orbitron(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 1.0,
+                                        color: _selectedAuthMethod == 0
+                                            ? Colors.black
+                                            : (dark ? Colors.white70 : Colors.black87),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                        const Gap(24),
-                        _buildPrimaryButton(
-                          context: context,
-                          label: _isLoading ? 'Signing in...' : 'Sign In',
-                          onTap: _isLoading ? () {} : _login,
+                        // Google Auth Tab
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => setState(() => _selectedAuthMethod = 1),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              decoration: BoxDecoration(
+                                color: _selectedAuthMethod == 1
+                                    ? (dark ? Colors.white.withValues(alpha: 0.15) : Colors.white)
+                                    : null,
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: _selectedAuthMethod == 1
+                                    ? [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.1),
+                                          blurRadius: 8,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const _GoogleLogo(size: 14),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'GOOGLE AUTH',
+                                      style: GoogleFonts.dmSans(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: dark ? Colors.white : Colors.black87,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ).animate(delay: 200.ms).fadeIn(duration: 400.ms).slideY(
-                        begin: 0.1,
-                        end: 0,
-                        duration: 400.ms,
-                        curve: Curves.easeOutCubic,
-                      ),
+                  ).animate().fadeIn(duration: 300.ms),
 
-                  const Gap(28),
+                  const Gap(20),
 
-                  // Divider
-                  Row(
-                    children: [
-                      Expanded(child: Divider(color: PigeonColors.glassBorder(context))),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          'OR',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 12,
-                            color: PigeonColors.textTertiary(context),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Expanded(child: Divider(color: PigeonColors.glassBorder(context))),
-                    ],
-                  ),
-
-                  const Gap(24),
-
-                  // Google Sign In — working with actual Google logo
-                  GestureDetector(
-                    onTap: _isGoogleLoading ? null : _signInWithGoogle,
-                    child: GlassCard(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                  // ─── Method 1: KX Auth Panel ───
+                  if (_selectedAuthMethod == 0)
+                    GlassCard(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (_isGoogleLoading)
-                            SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: PigeonColors.primaryBlue(context),
+                          Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFF00E5FF),
+                                ),
                               ),
-                            )
-                          else
-                            const _GoogleLogo(size: 22),
-                          const Gap(10),
-                          Text(
-                            _isGoogleLoading ? 'Signing in...' : 'Continue with Google',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: PigeonColors.textPrimary(context),
+                              const SizedBox(width: 8),
+                              Text(
+                                'KARTHIX LABS IDENTITY SIGN-IN',
+                                style: GoogleFonts.orbitron(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.5,
+                                  color: const Color(0xFF00E5FF),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Gap(16),
+                          GlassInputField(
+                            controller: _emailController,
+                            hintText: 'KX Mail or Username (e.g. karthick@kxlabs.id)',
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            prefixIcon: Icon(Icons.alternate_email_rounded,
+                                color: const Color(0xFF00E5FF), size: 20),
+                          ),
+                          const Gap(16),
+                          GlassInputField(
+                            controller: _passwordController,
+                            hintText: 'Password',
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            prefixIcon: Icon(Icons.lock_outline_rounded,
+                                color: PigeonColors.textTertiary(context), size: 20),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                                color: PigeonColors.textTertiary(context),
+                                size: 20,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _obscurePassword = !_obscurePassword),
+                            ),
+                          ),
+                          const Gap(14),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: GestureDetector(
+                              onTap: () => context.push('/forgot-password'),
+                              child: Text(
+                                'Forgot Password?',
+                                style: GoogleFonts.dmSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: const Color(0xFF00E5FF),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const Gap(22),
+                          _buildPrimaryButton(
+                            context: context,
+                            label: _isLoading ? 'Authenticating KX...' : 'Sign In with KX Auth',
+                            onTap: _isLoading ? () {} : _login,
+                          ),
+                          const Gap(18),
+                          // Dedicated Create KX Account Button
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(
+                                color: const Color(0xFF00E5FF).withValues(alpha: 0.45),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            onPressed: () => context.push('/kx-register'),
+                            icon: const Icon(
+                              Icons.person_add_alt_1_rounded,
+                              size: 18,
+                              color: Color(0xFF00E5FF),
+                            ),
+                            label: Text(
+                              'Create KX Account (@kxlabs.id)',
+                              style: GoogleFonts.orbitron(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
+                                color: const Color(0xFF00E5FF),
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ).animate(delay: 300.ms).fadeIn(duration: 300.ms),
-
-                  const Gap(28),
-
-                  // Register link
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Don't have an account? ",
-                        style: GoogleFonts.dmSans(
-                          fontSize: 14,
-                          color: PigeonColors.textSecondary(context),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => context.push('/register'),
-                        child: ShaderMask(
-                          shaderCallback: (bounds) =>
-                              PigeonColors.primaryGradient(context).createShader(bounds),
-                          child: Text(
-                            'Create Account',
+                    ).animate().fadeIn(duration: 300.ms)
+                  else
+                    // ─── Method 2: Google Auth Panel ───
+                    GlassCard(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              const _GoogleLogo(size: 18),
+                              const SizedBox(width: 8),
+                              Text(
+                                'GOOGLE 1-TAP AUTHENTICATION',
+                                style: GoogleFonts.dmSans(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.2,
+                                  color: PigeonColors.textPrimary(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Gap(10),
+                          Text(
+                            'Sign in instantly with your verified Google account. Your profile and contacts will be linked seamlessly.',
                             style: GoogleFonts.dmSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              fontSize: 13,
+                              color: PigeonColors.textSecondary(context),
+                              height: 1.4,
                             ),
                           ),
-                        ),
+                          const Gap(24),
+                          GestureDetector(
+                            onTap: _isGoogleLoading ? null : _signInWithGoogle,
+                            child: Container(
+                              height: 52,
+                              decoration: BoxDecoration(
+                                color: dark
+                                    ? Colors.white.withValues(alpha: 0.12)
+                                    : Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: dark
+                                      ? Colors.white.withValues(alpha: 0.25)
+                                      : Colors.black12,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.1),
+                                    blurRadius: 10,
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (_isGoogleLoading)
+                                    SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: PigeonColors.primaryBlue(context),
+                                      ),
+                                    )
+                                  else
+                                    const _GoogleLogo(size: 22),
+                                  const Gap(12),
+                                  Text(
+                                    _isGoogleLoading ? 'Connecting Google...' : 'Continue with Google',
+                                    style: GoogleFonts.dmSans(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: dark ? Colors.white : Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Gap(18),
+                          Center(
+                            child: TextButton(
+                              onPressed: () => context.push('/register'),
+                              child: Text(
+                                'Standard Email / Password Setup →',
+                                style: GoogleFonts.dmSans(
+                                  fontSize: 12,
+                                  color: PigeonColors.textSecondary(context),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ).animate(delay: 400.ms).fadeIn(duration: 300.ms),
+                    ).animate().fadeIn(duration: 300.ms),
 
                   const Gap(20),
 
