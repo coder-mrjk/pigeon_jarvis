@@ -17,6 +17,7 @@ import '../../widgets/glass/glass_card.dart';
 import '../../widgets/glass/glass_fab.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/kx_auth_service.dart';
 /// PIGEON™ — Profile Screen (Theme-Aware)
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -205,6 +206,45 @@ class ProfileScreen extends ConsumerWidget {
                                 ),
                               ],
                             ),
+                          ),
+                          const Gap(8),
+                          // KX Auth 2.0 Badge
+                          FutureBuilder<String>(
+                            future: KXAuthService.instance.getOrCreateKxId(user.id),
+                            builder: (context, snapshot) {
+                              final kxId = snapshot.data ?? 'KX-ID';
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      PigeonColors.aiCyan(context).withValues(alpha: 0.15),
+                                      PigeonColors.violet(context).withValues(alpha: 0.15),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: PigeonColors.aiCyan(context).withValues(alpha: 0.35),
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.shield_rounded, size: 11, color: PigeonColors.aiCyan(context)),
+                                    const Gap(4),
+                                    Text(
+                                      kxId,
+                                      style: GoogleFonts.dmMono(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: PigeonColors.aiCyan(context),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
                           const Gap(10),
                           Icon(Icons.calendar_today_rounded, size: 12, color: PigeonColors.textTertiary(context)),

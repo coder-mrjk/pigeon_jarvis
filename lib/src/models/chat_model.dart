@@ -126,6 +126,8 @@ class Message {
   final String? linkPreviewUrl;
   final String? linkPreviewTitle;
 
+  bool get isEncrypted => content.startsWith('E2E::');
+
   const Message({
     required this.id,
     required this.chatId,

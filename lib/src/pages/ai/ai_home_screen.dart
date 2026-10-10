@@ -6,6 +6,7 @@ import '../../models/ai_models.dart';
 import '../../services/mock_data.dart';
 import '../../services/ai_byok_service.dart';
 import '../../widgets/ai/jarvis_dual_brain_widget.dart';
+import '../../widgets/ai/jarvis_logo_widget.dart';
 
 /// PIGEON™ — JARVIS AI Command Deck (De-cluttered v2)
 /// Clean, spacious cyberpunk HUD with neon glow accents.
@@ -29,7 +30,9 @@ class _AIHomeScreenState extends State<AIHomeScreen>
   @override
   void initState() {
     super.initState();
-    AIByokService.instance.init();
+    AIByokService.instance.ensureInitialized().then((_) {
+      if (mounted) setState(() {});
+    });
     _activeMessages = List.from(MockData.aiThreads.first.messages);
     _glowController = AnimationController(
       vsync: this,
@@ -65,9 +68,10 @@ class _AIHomeScreenState extends State<AIHomeScreen>
     });
 
     try {
-      // Build conversation history for context (last 10 messages)
+      // Build conversation history for context (strictly prior messages, skip index 0)
       final history = _activeMessages
-          .take(10)
+          .skip(1)
+          .take(8)
           .toList()
           .reversed
           .map((m) => {'role': m.role, 'content': m.content})
@@ -133,11 +137,11 @@ class _AIHomeScreenState extends State<AIHomeScreen>
             Positioned.fill(
               child: Center(
                 child: Opacity(
-                  opacity: 0.03,
-                  child: Image.asset(
-                    'assets/images/jarvis_icon_transparent.png',
-                    width: 280,
-                    height: 280,
+                  opacity: 0.05,
+                  child: const JarvisLogoWidget(
+                    size: 260,
+                    isAnimated: false,
+                    isGlowing: false,
                   ),
                 ),
               ),
@@ -172,16 +176,14 @@ class _AIHomeScreenState extends State<AIHomeScreen>
                               ),
                             ],
                           ),
-                          child: child,
-                        ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/images/jarvis_icon_transparent.png',
-                            fit: BoxFit.cover,
+                          child: const JarvisLogoWidget(
+                            size: 36,
+                            isAnimated: true,
+                            isGlowing: true,
                           ),
                         ),
                       ),
-                      const Gap(10),
+                      const Gap(12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,

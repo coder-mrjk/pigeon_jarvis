@@ -34,6 +34,7 @@ import '../pages/profile/download_app_screen.dart';
 import '../pages/legal/privacy_policy_screen.dart';
 import '../pages/legal/terms_of_service_screen.dart';
 import '../widgets/glass/glass_navigation_bar.dart';
+import '../widgets/ai/multiverse_portal_transition.dart';
 
 /// PIGEON Router — GoRouter configuration
 final pigeonRouter = GoRouter(
@@ -116,8 +117,9 @@ final pigeonRouter = GoRouter(
         ),
         GoRoute(
           path: '/ai',
-          pageBuilder: (context, state) => const NoTransitionPage(
-            child: AIHomeScreen(),
+          pageBuilder: (context, state) => buildQuantumSingularityPage(
+            key: state.pageKey,
+            child: const AIHomeScreen(),
           ),
         ),
         GoRoute(
@@ -237,7 +239,7 @@ class _MainShell extends StatelessWidget {
   final Widget child;
   const _MainShell({required this.child});
 
-  static const _paths = ['/home', '/groups', '/ai', '/search', '/profile'];
+  static const _paths = ['/home', '/groups', '/ai', '/profile', '/search'];
 
   int _getCurrentIndex(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;

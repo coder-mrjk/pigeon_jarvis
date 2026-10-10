@@ -16,8 +16,9 @@ class AIByokService {
 
   /// Ordered model fallback chain — tries each until one succeeds.
   static const List<String> _geminiModelFallback = [
-    'gemini-2.0-flash',
     'gemini-1.5-flash',
+    'gemini-2.0-flash',
+    'gemini-1.5-flash-latest',
     'gemini-pro',
   ];
 
@@ -51,6 +52,7 @@ PERSONALITY:
   String? _openRouterApiKey;
   String _activeProvider = 'gemini'; // 'gemini' | 'openai' | 'openrouter' | 'simulation'
   String _activePersona = 'creative'; // 'creative' | 'analytical' | 'executive' | 'cyberpunk'
+  bool _isInitialized = false;
 
   String? get geminiApiKey => _geminiApiKey;
   String? get openAiApiKey => _openAiApiKey;
@@ -70,6 +72,13 @@ PERSONALITY:
     _openRouterApiKey = prefs.getString(_keyOpenRouter);
     _activeProvider = prefs.getString(_keyActiveProvider) ?? 'gemini';
     _activePersona = prefs.getString(_keyActivePersona) ?? 'creative';
+    _isInitialized = true;
+  }
+
+  Future<void> ensureInitialized() async {
+    if (!_isInitialized) {
+      await init();
+    }
   }
 
   Future<void> setGeminiKey(String? key) async {
@@ -139,6 +148,7 @@ PERSONALITY:
     String? systemInstruction,
     List<Map<String, String>>? conversationHistory,
   }) async {
+    await ensureInitialized();
     final hemisphere = detectCognitiveHemisphere(prompt);
     final effectiveSystemPrompt = systemInstruction ?? jarvisSystemPrompt;
 
@@ -275,26 +285,41 @@ PERSONALITY:
       'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
     );
 
-    // Build conversation contents
+    // Build sanitized conversation turns ensuring strict alternating order:
+    // user -> model -> user -> model -> ... -> user
     final List<Map<String, dynamic>> contents = [];
 
-    // Add conversation history if provided
-    if (conversationHistory != null) {
+    if (conversationHistory != null && conversationHistory.isNotEmpty) {
+      String? lastRole;
       for (final msg in conversationHistory) {
+        final content = (msg['content'] ?? '').trim();
+        if (content.isEmpty) continue;
+        final role = (msg['role'] == 'assistant' || msg['role'] == 'model')
+            ? 'model'
+            : 'user';
+
+        // Discard consecutive identical roles to comply with Gemini API spec
+        if (role == lastRole) continue;
+
         contents.add({
-          'role': msg['role'] == 'assistant' ? 'model' : 'user',
+          'role': role,
           'parts': [
-            {'text': msg['content'] ?? ''}
+            {'text': content}
           ],
         });
+        lastRole = role;
+      }
+      // If the last turn in history was 'user', remove it so prompt can be the final 'user' turn
+      if (contents.isNotEmpty && contents.last['role'] == 'user') {
+        contents.removeLast();
       }
     }
 
-    // Add current user prompt
+    // Append the active prompt as the final 'user' turn
     contents.add({
       'role': 'user',
       'parts': [
-        {'text': prompt}
+        {'text': prompt.trim()}
       ],
     });
 
@@ -306,7 +331,7 @@ PERSONALITY:
       },
     };
 
-    if (systemInstruction != null) {
+    if (systemInstruction != null && !model.contains('gemini-pro')) {
       body['systemInstruction'] = {
         'parts': [
           {'text': systemInstruction}

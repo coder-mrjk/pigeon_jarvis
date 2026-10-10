@@ -209,7 +209,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ).animate(delay: 100.ms).fadeIn(duration: 300.ms),
 
-                  const Gap(32),
+                  const Gap(8),
+
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: PigeonColors.primaryBlue(context).withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: PigeonColors.primaryBlue(context).withValues(alpha: 0.25),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.shield_rounded, size: 12, color: PigeonColors.primaryBlue(context)),
+                        const Gap(5),
+                        Text(
+                          'Powered by KX Auth™ • Karthix Labs',
+                          style: GoogleFonts.dmMono(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: PigeonColors.primaryBlue(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ).animate(delay: 150.ms).fadeIn(duration: 300.ms),
+
+                  const Gap(24),
 
                   // Form
                   GlassCard(

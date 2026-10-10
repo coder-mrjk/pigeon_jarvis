@@ -752,8 +752,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       Flexible(
                         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(groupName, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context))),
-                          Text('$memberCount member${memberCount == 1 ? '' : 's'}',
-                            style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textSecondary(context))),
+                          Row(
+                            children: [
+                              Text('$memberCount member${memberCount == 1 ? '' : 's'}',
+                                style: GoogleFonts.dmSans(fontSize: 12, color: PigeonColors.textSecondary(context))),
+                              const Gap(6),
+                              Text('•', style: TextStyle(fontSize: 10, color: PigeonColors.textTertiary(context))),
+                              const Gap(4),
+                              Icon(Icons.lock_rounded, size: 10, color: PigeonColors.green(context)),
+                              const Gap(2),
+                              Text('E2EE', style: GoogleFonts.dmMono(fontSize: 10, fontWeight: FontWeight.w700, color: PigeonColors.green(context))),
+                            ],
+                          ),
                         ]),
                       ),
                     ]),
@@ -820,8 +830,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: PigeonColors.textPrimary(context)),
                                 ),
-                                Text(isOnline ? 'Online' : 'Offline',
-                                  style: GoogleFonts.dmSans(fontSize: 12, color: isOnline ? PigeonColors.green(context) : PigeonColors.textTertiary(context))),
+                                Row(
+                                  children: [
+                                    Text(isOnline ? 'Online' : 'Offline',
+                                      style: GoogleFonts.dmSans(fontSize: 12, color: isOnline ? PigeonColors.green(context) : PigeonColors.textTertiary(context))),
+                                    const Gap(6),
+                                    Text('•', style: TextStyle(fontSize: 10, color: PigeonColors.textTertiary(context))),
+                                    const Gap(4),
+                                    Icon(Icons.lock_rounded, size: 10, color: PigeonColors.green(context)),
+                                    const Gap(2),
+                                    Text('E2EE', style: GoogleFonts.dmMono(fontSize: 10, fontWeight: FontWeight.w700, color: PigeonColors.green(context))),
+                                  ],
+                                ),
                               ],
                             ),
                           ),

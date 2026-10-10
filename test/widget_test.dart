@@ -1,8 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pigeon/src/services/ai_byok_service.dart';
+import 'package:pigeon/src/services/e2e_encryption_service.dart';
 import 'package:pigeon/src/theme/pigeon_colors.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+
   group('PIGEON 2.0 Architectural Suite Tests', () {
     test('Zero-Cost BYOK Cognitive Intent Detection', () {
       final service = AIByokService.instance;
@@ -57,6 +62,21 @@ void main() {
       // JARVIS Multiverse Palette
       expect(PigeonColors.lightAiCyan.toARGB32(), 0xFF00C4EE);
       expect(PigeonColors.darkBgBase.toARGB32(), 0xFF0A0E1F);
+    });
+
+    test('Zero-Cost End-to-End Encryption (E2EE) AES-256 Engine', () {
+      final e2e = PigeonE2EService.instance;
+      final key = e2e.deriveDirectChatKey('user_alice', 'user_bob');
+
+      const plainText = 'Top secret neural blueprint for PIGEON 2.0';
+      final cipherText = e2e.encrypt(plainText: plainText, key: key);
+
+      expect(cipherText, isNot(equals(plainText)));
+      expect(cipherText.startsWith('E2E::'), isTrue);
+      expect(e2e.isEncrypted(cipherText), isTrue);
+
+      final decrypted = e2e.decrypt(cipherText: cipherText, key: key);
+      expect(decrypted, equals(plainText));
     });
   });
 }

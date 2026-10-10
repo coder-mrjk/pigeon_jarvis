@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// ⚡ PIGEON™ — Realistic Quantum Singularity Portal Transition
 /// A cinematic dimensional warp animation when entering the JARVIS Multiverse.
@@ -14,7 +15,7 @@ class MultiversePortalRoute<T> extends PageRouteBuilder<T> {
           transitionDuration: const Duration(milliseconds: 1200),
           reverseTransitionDuration: const Duration(milliseconds: 600),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return _QuantumSingularityPortal(
+            return QuantumSingularityPortal(
               animation: animation,
               child: child,
             );
@@ -22,11 +23,31 @@ class MultiversePortalRoute<T> extends PageRouteBuilder<T> {
         );
 }
 
-class _QuantumSingularityPortal extends StatelessWidget {
+/// Helper for GoRouter CustomTransitionPage
+CustomTransitionPage<void> buildQuantumSingularityPage({
+  required LocalKey key,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: key,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 1000),
+    reverseTransitionDuration: const Duration(milliseconds: 500),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return QuantumSingularityPortal(
+        animation: animation,
+        child: child,
+      );
+    },
+  );
+}
+
+class QuantumSingularityPortal extends StatelessWidget {
   final Animation<double> animation;
   final Widget child;
 
-  const _QuantumSingularityPortal({
+  const QuantumSingularityPortal({
+    super.key,
     required this.animation,
     required this.child,
   });

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gap/gap.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../services/ai_byok_service.dart';
+import '../../services/kx_auth_service.dart';
 
 /// 🛡️ PIGEON™ — BYOK AI Settings Studio (/ai/settings)
 /// Owner Cost: $0.00 forever.
@@ -30,6 +32,10 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
   }
 
   Future<void> _loadKeys() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      await KXAuthService.instance.restoreKeysFromCloud(user.uid);
+    }
     await AIByokService.instance.init();
     setState(() {
       _geminiController.text = AIByokService.instance.geminiApiKey ?? '';
@@ -49,6 +55,12 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
     await AIByokService.instance.setGeminiKey(_geminiController.text);
     await AIByokService.instance.setOpenAiKey(_openAiController.text);
 
+    // Sync encrypted keys to cloud vault for cross-device support
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      await KXAuthService.instance.syncKeysToCloud(user.uid);
+    }
+
     // Test connectivity
     try {
       final res = await AIByokService.instance.complete(
@@ -56,7 +68,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
       );
       setState(() {
         _isValidating = false;
-        _statusMessage = '✓ Connected: ${res.provider}';
+        _statusMessage = '✓ Connected: ${res.provider} (Synced to KX Vault)';
         _statusColor = Colors.greenAccent;
       });
     } catch (e) {

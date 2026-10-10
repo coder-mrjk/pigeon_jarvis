@@ -3,6 +3,7 @@ import '../models/chat_model.dart';
 import '../models/group_model.dart';
 import '../models/community_model.dart';
 import '../models/group_invitation_model.dart';
+import 'e2e_encryption_service.dart';
 
 /// PIGEON™ — Firestore Service
 /// Handles all Firestore operations: chats, messages, groups, communities, invitations.
@@ -28,7 +29,16 @@ class FirestoreService {
         .snapshots()
         .map((snapshot) {
           final chats = snapshot.docs
-              .map((doc) => Chat.fromJson({'id': doc.id, ...doc.data() as Map<String, dynamic>}))
+              .map((doc) {
+                final data = doc.data() as Map<String, dynamic>;
+                var lastMsg = data['lastMessage'] as String?;
+                if (lastMsg != null && PigeonE2EService.instance.isEncrypted(lastMsg)) {
+                  final key = PigeonE2EService.instance.deriveGroupChatKey(doc.id);
+                  lastMsg = PigeonE2EService.instance.decrypt(cipherText: lastMsg, key: key);
+                  data['lastMessage'] = lastMsg;
+                }
+                return Chat.fromJson({'id': doc.id, ...data});
+              })
               .toList();
           chats.sort((a, b) {
             final aTime = a.lastMessageAt?.millisecondsSinceEpoch ?? 0;
@@ -109,7 +119,15 @@ class FirestoreService {
         .orderBy('timestamp', descending: false)
         .snapshots()
         .map((snapshot) => snapshot.docs
-            .map((doc) => Message.fromJson({'id': doc.id, ...doc.data()}))
+            .map((doc) {
+              final data = doc.data();
+              var content = data['content'] as String? ?? '';
+              if (PigeonE2EService.instance.isEncrypted(content)) {
+                final key = PigeonE2EService.instance.deriveGroupChatKey(chatId);
+                content = PigeonE2EService.instance.decrypt(cipherText: content, key: key);
+              }
+              return Message.fromJson({'id': doc.id, ...data, 'content': content});
+            })
             .toList());
   }
 
@@ -122,8 +140,16 @@ class FirestoreService {
     final messageRef = chatRef.collection('messages').doc(message.id.isEmpty ? null : message.id);
     final batch = _db.batch();
 
+    // 🔒 Encrypt outgoing message content with AES-256-CBC
+    final roomKey = PigeonE2EService.instance.deriveGroupChatKey(message.chatId);
+    final encryptedContent = PigeonE2EService.instance.encrypt(
+      plainText: message.content,
+      key: roomKey,
+    );
+
     final msgData = message.toJson();
     if (message.id.isEmpty) msgData['id'] = messageRef.id;
+    msgData['content'] = encryptedContent;
     batch.set(messageRef, msgData);
 
     final Map<String, dynamic> unreadUpdates = {};
@@ -134,7 +160,7 @@ class FirestoreService {
     }
 
     batch.update(chatRef, {
-      'lastMessage': message.content,
+      'lastMessage': encryptedContent,
       'lastMessageAt': message.timestamp.millisecondsSinceEpoch,
       'lastMessageSenderId': message.senderId,
       ...unreadUpdates,
