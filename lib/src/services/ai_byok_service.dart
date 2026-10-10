@@ -22,6 +22,13 @@ class AIByokService {
     'gemini-3.5-flash',
   ];
 
+  /// Direct OpenAI ChatGPT model fallback list (BYOK)
+  static const List<String> _openAiModelFallback = [
+    'gpt-4o-mini',
+    'gpt-4o',
+    'gpt-3.5-turbo',
+  ];
+
   /// JARVIS™ Core Identity System Prompt — ensures JARVIS never reveals
   /// it is Gemini, ChatGPT, or any third-party model.
   static const String jarvisSystemPrompt = '''
@@ -60,9 +67,9 @@ PERSONALITY:
   String get activeProvider => _activeProvider;
   String get activePersona => _activePersona;
   bool get hasActiveKey =>
-      (_activeProvider == 'gemini' && (_geminiApiKey?.isNotEmpty ?? false)) ||
-      (_activeProvider == 'openai' && (_openAiApiKey?.isNotEmpty ?? false)) ||
-      (_activeProvider == 'openrouter' && (_openRouterApiKey?.isNotEmpty ?? false));
+      (_geminiApiKey?.isNotEmpty ?? false) ||
+      (_openAiApiKey?.isNotEmpty ?? false) ||
+      (_openRouterApiKey?.isNotEmpty ?? false);
 
   /// Initialize and load encrypted keys from SharedPreferences
   Future<void> init() async {
@@ -141,7 +148,7 @@ PERSONALITY:
     return 'creative';
   }
 
-  /// Execute AI completion using BYOK Key with multi-model fallback.
+  /// Execute AI completion using BYOK Key with multi-model fallback and auto-failover.
   /// Errors are surfaced in the result, NOT silently swallowed.
   Future<AICompletionResult> complete({
     required String prompt,
@@ -152,9 +159,79 @@ PERSONALITY:
     final hemisphere = detectCognitiveHemisphere(prompt);
     final effectiveSystemPrompt = systemInstruction ?? jarvisSystemPrompt;
 
-    // ─── Google AI Studio (Gemini) with Multi-Model Fallback ───
-    if (_activeProvider == 'gemini' && _geminiApiKey != null && _geminiApiKey!.isNotEmpty) {
-      String? lastError;
+    final promptLower = prompt.toLowerCase();
+    final requestedOpenAi =
+        promptLower.contains('gpt') || promptLower.contains('openai');
+
+    final hasOpenAiKey = _openAiApiKey != null && _openAiApiKey!.isNotEmpty;
+    final hasGeminiKey = _geminiApiKey != null && _geminiApiKey!.isNotEmpty;
+
+    // ─── 1. Direct OpenAI Routing (when active or prompt explicitly requests GPT) ───
+    if (hasOpenAiKey &&
+        (_activeProvider == 'openai' || requestedOpenAi || !hasGeminiKey)) {
+      String? lastOpenAiError;
+      for (final model in _openAiModelFallback) {
+        try {
+          final result = await _callOpenAiApi(
+            prompt: prompt,
+            apiKey: _openAiApiKey!,
+            model: model,
+            systemInstruction: effectiveSystemPrompt,
+            conversationHistory: conversationHistory,
+          );
+          return AICompletionResult(
+            text: result,
+            provider: '$model (BYOK)',
+            hemisphere: hemisphere,
+            isSimulated: false,
+          );
+        } catch (e) {
+          lastOpenAiError = e.toString();
+          debugPrint('OpenAI [$model] failed: $lastOpenAiError — trying next model...');
+          continue;
+        }
+      }
+
+      // If user explicitly requested GPT but it failed, attempt Gemini backup if available
+      if (hasGeminiKey && requestedOpenAi) {
+        debugPrint('OpenAI failed. Trying Gemini fallback...');
+        for (final model in _geminiModelFallback) {
+          try {
+            final result = await _callGeminiApi(
+              prompt: prompt,
+              apiKey: _geminiApiKey!,
+              model: model,
+              systemInstruction: effectiveSystemPrompt,
+              conversationHistory: conversationHistory,
+            );
+            return AICompletionResult(
+              text: result,
+              provider: '${model.replaceAll('models/', '')} (Gemini Backup)',
+              hemisphere: hemisphere,
+              isSimulated: false,
+            );
+          } catch (_) {
+            continue;
+          }
+        }
+      }
+
+      if (!hasGeminiKey) {
+        return AICompletionResult(
+          text: '⚠️ JARVIS Neural Link Interrupted\n\n'
+              'OpenAI failed to respond. Please check your API key in AI Settings.\n\n'
+              'Error: $lastOpenAiError',
+          provider: 'Error',
+          hemisphere: hemisphere,
+          isSimulated: true,
+          errorMessage: lastOpenAiError,
+        );
+      }
+    }
+
+    // ─── 2. Google AI Studio (Gemini) with Multi-Model Fallback ───
+    if (hasGeminiKey && _activeProvider != 'openrouter') {
+      String? lastGeminiError;
       for (final model in _geminiModelFallback) {
         try {
           final result = await _callGeminiApi(
@@ -171,27 +248,54 @@ PERSONALITY:
             isSimulated: false,
           );
         } catch (e) {
-          lastError = e.toString();
-          debugPrint('[$model] failed: $lastError — trying next model...');
+          lastGeminiError = e.toString();
+          debugPrint('[$model] failed: $lastGeminiError — trying next model...');
           continue;
         }
       }
-      // All models failed — return error to UI instead of silent fallback
+
+      // If Gemini fails or hits 429 quota exhaustion, auto-failover to OpenAI if available!
+      if (hasOpenAiKey) {
+        debugPrint('Gemini models exhausted ($lastGeminiError). Auto-failover to OpenAI BYOK...');
+        for (final model in _openAiModelFallback) {
+          try {
+            final result = await _callOpenAiApi(
+              prompt: prompt,
+              apiKey: _openAiApiKey!,
+              model: model,
+              systemInstruction: effectiveSystemPrompt,
+              conversationHistory: conversationHistory,
+            );
+            return AICompletionResult(
+              text: result,
+              provider: '$model (Auto-Failover BYOK)',
+              hemisphere: hemisphere,
+              isSimulated: false,
+            );
+          } catch (e) {
+            debugPrint('OpenAI failover model [$model] failed: $e');
+            continue;
+          }
+        }
+      }
+
+      // All models failed — return clear error to UI
       return AICompletionResult(
         text: '⚠️ JARVIS Neural Link Interrupted\n\n'
-            'All Gemini models failed to respond. '
-            'Please check your API key in AI Settings.\n\n'
-            'Error: $lastError\n\n'
-            '💡 Get a free key: Go to AI Settings → "Get Free Key" button.',
+            'All configured AI models failed to respond.\n\n'
+            'Error: $lastGeminiError\n\n'
+            '💡 If Gemini quota is exceeded (429), configure an OpenAI key in AI Settings for instant auto-failover, or generate a free Google AI Studio key.',
         provider: 'Error',
         hemisphere: hemisphere,
         isSimulated: true,
-        errorMessage: lastError,
+        errorMessage: lastGeminiError,
       );
     }
 
-    // ─── OpenRouter Unified Gateway ───
-    if (_activeProvider == 'openrouter' && _openRouterApiKey != null && _openRouterApiKey!.isNotEmpty) {
+    // ─── 3. OpenRouter Unified Gateway ───
+    if (_activeProvider == 'openrouter' &&
+        _openRouterApiKey != null &&
+        _openRouterApiKey!.isNotEmpty) {
       try {
         final result = await _callOpenRouterApi(
           prompt: prompt,
@@ -246,18 +350,35 @@ PERSONALITY:
           'with tasteful emojis. Return only the rewritten text.',
     };
 
-    if (hasActiveKey && _geminiApiKey != null && _geminiApiKey!.isNotEmpty) {
-      for (final model in _geminiModelFallback) {
-        try {
-          final res = await _callGeminiApi(
-            prompt: 'Rewrite this text: "$text"',
-            apiKey: _geminiApiKey!,
-            model: model,
-            systemInstruction: systemPrompt,
-          );
-          return res.trim();
-        } catch (_) {
-          continue;
+    if (hasActiveKey) {
+      if (_geminiApiKey != null && _geminiApiKey!.isNotEmpty) {
+        for (final model in _geminiModelFallback) {
+          try {
+            final res = await _callGeminiApi(
+              prompt: 'Rewrite this text: "$text"',
+              apiKey: _geminiApiKey!,
+              model: model,
+              systemInstruction: systemPrompt,
+            );
+            return res.trim();
+          } catch (_) {
+            continue;
+          }
+        }
+      }
+      if (_openAiApiKey != null && _openAiApiKey!.isNotEmpty) {
+        for (final model in _openAiModelFallback) {
+          try {
+            final res = await _callOpenAiApi(
+              prompt: 'Rewrite this text: "$text"',
+              apiKey: _openAiApiKey!,
+              model: model,
+              systemInstruction: systemPrompt,
+            );
+            return res.trim();
+          } catch (_) {
+            continue;
+          }
         }
       }
     }
@@ -358,6 +479,66 @@ PERSONALITY:
     }
 
     throw Exception('$model error (${response.statusCode}): '
+        '${_extractErrorMessage(response.body)}');
+  }
+
+  /// Direct REST call to OpenAI API (gpt-4o-mini, gpt-4o, etc.)
+  Future<String> _callOpenAiApi({
+    required String prompt,
+    required String apiKey,
+    required String model,
+    String? systemInstruction,
+    List<Map<String, String>>? conversationHistory,
+  }) async {
+    final uri = Uri.parse('https://api.openai.com/v1/chat/completions');
+
+    final List<Map<String, String>> messages = [];
+    if (systemInstruction != null && systemInstruction.isNotEmpty) {
+      messages.add({'role': 'system', 'content': systemInstruction});
+    }
+
+    if (conversationHistory != null && conversationHistory.isNotEmpty) {
+      for (final msg in conversationHistory) {
+        final content = (msg['content'] ?? '').trim();
+        if (content.isEmpty) continue;
+        final role = (msg['role'] == 'assistant' || msg['role'] == 'model')
+            ? 'assistant'
+            : 'user';
+        messages.add({'role': role, 'content': content});
+      }
+    }
+
+    messages.add({'role': 'user', 'content': prompt.trim()});
+
+    final body = {
+      'model': model,
+      'messages': messages,
+      'temperature': 0.7,
+      'max_tokens': 2048,
+    };
+
+    final response = await http
+        .post(
+          uri,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $apiKey',
+          },
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 30));
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+      final choices = json['choices'] as List?;
+      if (choices != null && choices.isNotEmpty) {
+        final text = choices[0]['message']?['content'] as String?;
+        if (text != null) return text;
+      }
+      throw Exception('Empty response from OpenAI $model');
+    }
+
+    throw Exception('OpenAI $model error (${response.statusCode}): '
         '${_extractErrorMessage(response.body)}');
   }
 

@@ -234,48 +234,56 @@ class _MultiverseWarpPortalScreenState extends State<MultiverseWarpPortalScreen>
             child: Align(
               alignment: Alignment.topCenter,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0xFF00E5FF),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color(0xFF00E5FF),
-                                    blurRadius: 10,
-                                    spreadRadius: 2,
+                        Flexible(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFF00E5FF),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Color(0xFF00E5FF),
+                                      blurRadius: 10,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'KARTHIX LABS // KX-CORE',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.orbitron(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.2,
+                                    color: const Color(0xFF00E5FF),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'KARTHIX LABS // KX-CORE',
-                              style: GoogleFonts.orbitron(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 2.0,
-                                color: const Color(0xFF00E5FF),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 12),
                         Text(
-                          'WARP FACTOR ${(1.0 + (progress * 8.9)).toStringAsFixed(1)}',
+                          'WARP ${(1.0 + (progress * 8.9)).toStringAsFixed(1)}',
                           style: GoogleFonts.orbitron(
-                            fontSize: 11,
+                            fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: 1.5,
+                            letterSpacing: 1.0,
                             color: const Color(0xFF8B5CF6),
                           ),
                         ),
@@ -319,7 +327,7 @@ class _MultiverseWarpPortalScreenState extends State<MultiverseWarpPortalScreen>
             child: Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

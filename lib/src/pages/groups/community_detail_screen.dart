@@ -426,11 +426,11 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen>
                   body: TabBarView(
                     controller: _tabController,
                     children: [
-                      _buildGroupsTab(context, uid, isAdmin, isCreator),
+                      _buildGroupsTab(uid, isAdmin, isCreator),
                       _buildMembersTab(context, uid, isAdmin, isCreator),
                       isAdmin && pendingRequests.isNotEmpty
                           ? _buildRequestsTab(context)
-                          : _buildAboutTab(context, uid, isCreator),
+                          : _buildAboutTab(uid, isCreator),
                     ],
                   ),
                 ),
@@ -449,7 +449,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen>
   }
 
   // ─── Groups Tab ──────────────────────────────────────────────
-  Widget _buildGroupsTab(BuildContext context, String uid, bool isAdmin, bool isCreator) {
+  Widget _buildGroupsTab(String uid, bool isAdmin, bool isCreator) {
     final allGroupIds = _community?.nestedGroupIds ?? [];
     if (allGroupIds.isEmpty) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -465,7 +465,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen>
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: _nestedGroups.length + 1,
-      itemBuilder: (context, index) {
+      itemBuilder: (_, index) {
         if (index == _nestedGroups.length) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -708,7 +708,7 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen>
   }
 
   // ─── About Tab ───────────────────────────────────────────────
-  Widget _buildAboutTab(BuildContext context, String uid, bool isCreator) {
+  Widget _buildAboutTab(String uid, bool isCreator) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

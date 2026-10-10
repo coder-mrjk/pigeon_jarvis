@@ -22,6 +22,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
   bool _obscureGemini = true;
   bool _obscureOpenAi = true;
   bool _isValidating = false;
+  String _selectedProvider = 'gemini';
   String? _statusMessage;
   Color _statusColor = Colors.greenAccent;
 
@@ -40,6 +41,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
     setState(() {
       _geminiController.text = AIByokService.instance.geminiApiKey ?? '';
       _openAiController.text = AIByokService.instance.openAiApiKey ?? '';
+      _selectedProvider = AIByokService.instance.activeProvider;
     });
   }
 
@@ -54,6 +56,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
     setState(() => _isValidating = true);
     await AIByokService.instance.setGeminiKey(_geminiController.text);
     await AIByokService.instance.setOpenAiKey(_openAiController.text);
+    await AIByokService.instance.setProvider(_selectedProvider);
 
     // Sync encrypted keys to cloud vault for cross-device support
     final user = FirebaseAuth.instance.currentUser;
@@ -155,6 +158,48 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Gap(24),
+
+            // Neural Engine Selector
+            Text(
+              'ACTIVE NEURAL ENGINE',
+              style: GoogleFonts.dmMono(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+                color: const Color(0xFF00E5FF),
+              ),
+            ),
+            const Gap(10),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white12),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildEngineOption(
+                      title: 'Gemini (Free)',
+                      provider: 'gemini',
+                      icon: Icons.auto_awesome,
+                      activeColor: const Color(0xFF00E5FF),
+                    ),
+                  ),
+                  const Gap(6),
+                  Expanded(
+                    child: _buildEngineOption(
+                      title: 'OpenAI (BYOK)',
+                      provider: 'openai',
+                      icon: Icons.psychology_rounded,
+                      activeColor: const Color(0xFF8B5CF6),
                     ),
                   ),
                 ],
@@ -303,6 +348,54 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEngineOption({
+    required String title,
+    required String provider,
+    required IconData icon,
+    required Color activeColor,
+  }) {
+    final isSelected = _selectedProvider == provider;
+    return InkWell(
+      onTap: () => setState(() => _selectedProvider = provider),
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? activeColor.withValues(alpha: 0.2) : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected ? activeColor : Colors.transparent,
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: isSelected ? activeColor : Colors.white54,
+            ),
+            const Gap(6),
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.orbitron(
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? Colors.white : Colors.white60,
+                ),
+              ),
+            ),
           ],
         ),
       ),

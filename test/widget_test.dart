@@ -78,5 +78,27 @@ void main() {
       final decrypted = e2e.decrypt(cipherText: cipherText, key: key);
       expect(decrypted, equals(plainText));
     });
+
+    test('Zero-Cost BYOK Provider Switching and Key Configuration', () async {
+      final service = AIByokService.instance;
+      await service.init();
+
+      expect(service.activeProvider, 'gemini');
+
+      await service.setProvider('openai');
+      expect(service.activeProvider, 'openai');
+
+      await service.setOpenAiKey('sk-test-openai-key');
+      expect(service.openAiApiKey, 'sk-test-openai-key');
+      expect(service.hasActiveKey, isTrue);
+
+      await service.setOpenAiKey(null);
+      expect(service.openAiApiKey, isNull);
+      expect(service.hasActiveKey, isFalse);
+
+      // Restore to gemini
+      await service.setProvider('gemini');
+      expect(service.activeProvider, 'gemini');
+    });
   });
 }
