@@ -37,42 +37,55 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      // The header lines up with the feed column on wide screens.
       appBar: AppBar(
-        title: ShaderMask(
-          shaderCallback: (r) => LinearGradient(
-            colors: [context.tokens.blue, context.tokens.pink],
-          ).createShader(r),
-          child: Text(
-            'PIGEON',
-            style: context.type.headlineSmall?.copyWith(
-              color: Colors.white,
-              letterSpacing: 2,
+        titleSpacing: 0,
+        title: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Padding(
+              padding: const EdgeInsets.only(left: Space4.l, right: Space4.xs),
+              child: Row(
+                children: [
+                  ShaderMask(
+                    shaderCallback: (r) => LinearGradient(
+                      colors: [context.tokens.blue, context.tokens.pink],
+                    ).createShader(r),
+                    child: Text(
+                      'PIGEON',
+                      style: context.type.headlineSmall?.copyWith(
+                        color: Colors.white,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Explore',
+                    icon: const Icon(Icons.search_rounded),
+                    onPressed: () => context.push('/explore'),
+                  ),
+                  IconButton(
+                    tooltip: 'Activity',
+                    onPressed: () => context.push('/activity'),
+                    icon: Badge(
+                      isLabelVisible: unread + requests > 0,
+                      label: Text('${unread + requests}'),
+                      backgroundColor: Tokens.badge,
+                      textColor: Colors.white,
+                      child: const Icon(Icons.favorite_border_rounded),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Create',
+                    icon: const Icon(Icons.add_box_outlined),
+                    onPressed: () => showCreateSheet(context),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Explore',
-            icon: const Icon(Icons.search_rounded),
-            onPressed: () => context.push('/explore'),
-          ),
-          IconButton(
-            tooltip: 'Activity',
-            onPressed: () => context.push('/activity'),
-            icon: Badge(
-              isLabelVisible: unread + requests > 0,
-              label: Text('${unread + requests}'),
-              backgroundColor: Tokens.badge,
-              textColor: Colors.white,
-              child: const Icon(Icons.favorite_border_rounded),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Create',
-            icon: const Icon(Icons.add_box_outlined),
-            onPressed: () => showCreateSheet(context),
-          ),
-        ],
       ),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),

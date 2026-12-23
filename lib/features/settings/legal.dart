@@ -25,7 +25,7 @@ const _privacy = [
   ),
   (
     'Your choices',
-    'You can make your account private, block and report people, sign out other devices, and delete your account and its data from Settings. Messages you sent in groups owned by others remain there in encrypted form.',
+    'You can make your account private, block and report people, sign out other devices, and delete your account and its data from Settings. Comments and reactions you left on other people\'s posts, and messages you sent in groups or Spaces owned by others, remain there.',
   ),
   ('Sharing', 'We do not sell your data or show advertising.'),
 ];

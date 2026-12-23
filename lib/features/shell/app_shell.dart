@@ -168,7 +168,9 @@ class _AppShellState extends ConsumerState<AppShell>
                   ),
                 ),
               ),
-              Expanded(child: widget.shell),
+              // Each route's modal barrier hides whatever was painted before
+              // it from screen readers. A container keeps that off the rail.
+              Expanded(child: Semantics(container: true, child: widget.shell)),
             ],
           ),
         ),

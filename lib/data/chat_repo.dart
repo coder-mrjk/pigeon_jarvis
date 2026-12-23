@@ -360,7 +360,15 @@ class ChatRepo {
         'reads.$_uid': FieldValue.serverTimestamp(),
         'typing.$_uid': FieldValue.delete(),
       });
-    await batch.commit();
+    try {
+      await batch.commit();
+    } on FirebaseException catch (e) {
+      // The rules refuse direct messages to someone who has blocked you.
+      if (e.code == 'permission-denied' && !chat.isGroup) {
+        throw Exception('You can\'t send messages to this person.');
+      }
+      rethrow;
+    }
   }
 
   Future<void> edit(

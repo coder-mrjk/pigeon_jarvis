@@ -62,8 +62,18 @@ class SettingsScreen extends ConsumerWidget {
           'For your safety, sign out and sign in again, then delete.',
         );
       }
-      await deletion.run(profile.username);
-      await ref.read(keyStoreProvider).wipe();
+      // Deleting the device list would otherwise look like a remote sign-out
+      // and end the session halfway through.
+      final sessions = ref.read(sessionRepoProvider);
+      final keyStore = ref.read(keyStoreProvider);
+      sessions.currentId = null;
+      try {
+        await deletion.run(profile.username);
+      } catch (_) {
+        await sessions.register();
+        rethrow;
+      }
+      await keyStore.wipe();
     });
   }
 
