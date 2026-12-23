@@ -104,3 +104,6 @@ macos/Flutter/GeneratedPluginRegistrant.swift
 
 # Rules test dependencies
 test_rules/node_modules/
+
+# Firebase emulator logs
+*-debug.log

@@ -1,36 +1,28 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'firebase_options.dart';
+
 import 'app.dart';
+import 'firebase_options.dart';
 
-@pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // If you're going to use other Firebase services in the background, such as Firestore,
-  // make sure you call `initializeApp` before using other Firebase services.
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  debugPrint("Handling a background message: ${message.messageId}");
-}
+/// Run against local emulators with:
+/// flutter run --dart-define=USE_EMULATOR=true
+const _useEmulator = bool.fromEnvironment('USE_EMULATOR');
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize Firebase with auto-generated options (fixes Web support)
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  } catch (e) {
-    debugPrint("Firebase initialization error: $e");
-  }
-
-  runApp(
-    const ProviderScope(
-      child: PigeonApp(),
-    ),
+  await Firebase.initializeApp(
+    options: _useEmulator
+        ? DefaultFirebaseOptions.currentPlatform.copyWith(
+            projectId: 'demo-pigeon',
+          )
+        : DefaultFirebaseOptions.currentPlatform,
   );
+  if (_useEmulator) {
+    FirebaseFirestore.instance.useFirestoreEmulator('localhost', 8080);
+    await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
+  }
+  runApp(const ProviderScope(child: PigeonApp()));
 }

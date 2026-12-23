@@ -32,7 +32,8 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Project (Lint Check)
-        run: flutter analyze
+        # Infos (such as SDK deprecation notices) are listed but do not fail the run.
+        run: flutter analyze --no-fatal-infos
 
       - name: Run Test Suite
         run: flutter test

@@ -14,12 +14,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   google_fonts: ^6.2.1
   flutter_animate: ^4.5.2
-  shimmer: ^3.0.0
   gap: ^3.0.1
-  permission_handler: ^11.3.1
-  flutter_local_notifications: ^17.2.1
-  emoji_picker_flutter: ^4.4.0
-
   # Navigation
   go_router: ^14.8.1
 
@@ -41,8 +36,14 @@ dependencies:
   share_plus: ^12.0.2
   http: ^1.2.1
   url_launcher: ^6.2.5
-  encrypt: ^5.0.3
-  crypto: ^3.0.6
+  cryptography: ^2.9.0
+  flutter_secure_storage: ^10.3.4
+  image_picker: ^1.2.4
+  file_picker: ^11.0.3
+  record: ^7.2.0
+  audioplayers: ^6.8.1
+  flutter_markdown_plus: ^1.1.0
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:
