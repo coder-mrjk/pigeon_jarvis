@@ -98,3 +98,9 @@ firebase-debug.log
 # Generated macOS Registrant
 macos/Flutter/GeneratedPluginRegistrant.swift
 .DS_Store
+
+# Visual Studio workspace state
+.vs/
+
+# Rules test dependencies
+test_rules/node_modules/
