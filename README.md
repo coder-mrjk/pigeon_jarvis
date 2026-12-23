@@ -4,6 +4,8 @@
 
 <h1 align="center">🕊️ PIGEON™</h1>
 <h3 align="center">The World's First AI-Powered Social Messaging Super-App</h3>
+
+<p align="center"><strong>PV-3.0 is a ground-up rebuild.</strong> For what the app does now and how to run it, read <a href="docs/SETUP.md">docs/SETUP.md</a>. The details below describe PV-2.5.</p>
 <p align="center"><em>Built with pride in India 🇮🇳 by Jaikarthick T. S. | KarthiX Labs</em></p>
 
 <p align="center">
