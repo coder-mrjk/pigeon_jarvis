@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../data/auth_repo.dart';
 import '../../data/crypto.dart';
+import '../../data/kx_auth.dart';
 import '../../data/providers.dart';
 import '../../data/user_repo.dart';
 
@@ -92,6 +93,24 @@ class BusyButton extends StatelessWidget {
   );
 }
 
+/// The same button in every Karthix Labs app.
+class KxButton extends StatelessWidget {
+  const KxButton({super.key, required this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    style: FilledButton.styleFrom(
+      backgroundColor: const Color(0xFF1D1B3A),
+      foregroundColor: Colors.white,
+      side: BorderSide(color: context.tokens.outline),
+    ),
+    onPressed: onPressed,
+    icon: const KxLogo(),
+    label: const Text('Sign in with KX'),
+  );
+}
+
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
@@ -142,11 +161,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   Future<void> _reset() async {
     final id = _identifier.text.trim();
-    if (id.isEmpty || AuthRepo.isKxId(id)) {
+    if (!AuthRepo.isEmail(id)) {
       setState(
-        () => _error = id.isEmpty
-            ? 'Type your email address first.'
-            : 'KX ID accounts have no mailbox, so their password cannot be reset.',
+        () => _error =
+            'Type your email address first. For a KX ID, choose Sign in with KX.',
       );
       return;
     }
@@ -159,11 +177,49 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final kx = _identifier.text.isNotEmpty && AuthRepo.isKxId(_identifier.text);
+    final kx = ref.read(kxAuthProvider);
     return AuthScaffold(
-      title: _creating ? 'Create your KX Auth account' : 'Welcome to PIGEON',
-      subtitle: 'Chat, share and think with JARVIS.',
+      title: kx.joining
+          ? 'Sign in to your account'
+          : _creating
+          ? 'Create your account'
+          : 'Welcome to PIGEON',
+      subtitle: kx.joining
+          ? 'Use the email or Google account you already have on PIGEON. Your KX ID is then connected to it.'
+          : 'Chat, share and think with JARVIS.',
       children: [
+        if (kx.joining)
+          TextButton(
+            onPressed: () => setState(kx.cancelJoin),
+            child: const Text('Cancel connecting'),
+          )
+        else ...[
+          KxButton(
+            onPressed: _busy
+                ? null
+                : () => _run(() => kx.signIn(create: _creating)),
+          ),
+          const SizedBox(height: Space4.m),
+        ],
+        OutlinedButton.icon(
+          onPressed: _busy
+              ? null
+              : () => _run(ref.read(authRepoProvider).signInWithGoogle),
+          icon: const Icon(Icons.account_circle_outlined),
+          label: const Text('Continue with Google'),
+        ),
+        const SizedBox(height: Space4.l),
+        Row(
+          children: [
+            const Expanded(child: Divider()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space4.m),
+              child: Text('or use email', style: context.type.bodySmall),
+            ),
+            const Expanded(child: Divider()),
+          ],
+        ),
+        const SizedBox(height: Space4.l),
         Form(
           key: _form,
           child: Column(
@@ -177,17 +233,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ],
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: 'Email or KX ID',
-                  helperText: _creating && kx
-                      ? '${AuthRepo.emailFor(_identifier.text)} · no password reset'
-                      : null,
-                  helperMaxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  errorMaxLines: 2,
                 ),
-                validator: (v) => (v ?? '').trim().length < 3
-                    ? 'Enter your email or KX ID'
-                    : null,
+                validator: (v) => AuthRepo.isEmail(v ?? '')
+                    ? null
+                    : 'Enter an email address. For a KX ID, choose Sign in with KX.',
               ),
               const SizedBox(height: Space4.m),
               TextFormField(
@@ -243,14 +295,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           onPressed: _submit,
         ),
         const SizedBox(height: Space4.m),
-        OutlinedButton.icon(
-          onPressed: _busy
-              ? null
-              : () => _run(ref.read(authRepoProvider).signInWithGoogle),
-          icon: const Icon(Icons.account_circle_outlined),
-          label: const Text('Continue with Google'),
-        ),
-        const SizedBox(height: Space4.m),
         TextButton(
           onPressed: () => setState(() {
             _creating = !_creating;
@@ -292,15 +336,41 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _username = TextEditingController();
   final _passphrase = TextEditingController();
   bool _busy = false;
+  bool _isKx = false;
+  String? _takenName;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     final user = ref.read(authRepoProvider).currentUser;
+    _isKx = KxAuth.isKxUser(user?.uid ?? '');
     _name.text = user?.displayName ?? '';
-    final handle = (user?.email ?? '').split('@').first.toLowerCase();
-    _username.text = handle.replaceAll(RegExp('[^a-z0-9_]'), '');
+    _suggest((user?.email ?? '').split('@').first);
+    if (_isKx) _suggestFromKx();
+  }
+
+  void _suggest(String handle) => _username.text = handle
+      .toLowerCase()
+      .replaceAll(RegExp('[^a-z0-9_]'), '')
+      .characters
+      .take(20)
+      .toString();
+
+  /// KX users have no email in Firebase. Someone with the same name on PIGEON
+  /// may be this person, which only signing in to that account can prove.
+  Future<void> _suggestFromKx() async {
+    try {
+      final name = await ref.read(kxAuthProvider).username();
+      if (!mounted || name == null || _username.text.isNotEmpty) return;
+      setState(() => _suggest(name));
+      final wanted = _username.text;
+      if (!usernamePattern.hasMatch(wanted)) return;
+      final free = await ref.read(userRepoProvider).usernameAvailable(wanted);
+      if (mounted && !free) setState(() => _takenName = wanted);
+    } catch (e) {
+      debugPrint('No username suggestion: $e');
+    }
   }
 
   @override
@@ -348,6 +418,32 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     title: 'Set up your profile',
     subtitle: 'This is how people find you.',
     children: [
+      if (_isKx) ...[
+        Glass(
+          padding: const EdgeInsets.all(Space4.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                _takenName == null
+                    ? 'Already on PIGEON?'
+                    : '@$_takenName is already on PIGEON. Is it you?',
+                style: context.type.titleSmall,
+              ),
+              const SizedBox(height: Space4.xs),
+              const Text(
+                'Sign in to that account once. After that, KX opens it too.',
+              ),
+              const SizedBox(height: Space4.m),
+              OutlinedButton(
+                onPressed: _busy ? null : ref.read(kxAuthProvider).joinExisting,
+                child: const Text('Connect my account'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Space4.l),
+      ],
       Form(
         key: _form,
         child: Column(

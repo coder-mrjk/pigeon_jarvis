@@ -22,6 +22,11 @@ service cloud.firestore {
     function onlyChanged(keys) { return changed().hasOnly(keys); }
     function onlyFields(keys) { return request.resource.data.keys().hasOnly(keys); }
 
+    // Ids such as 'alice_bob'. KX user ids contain '_' themselves (kx_...), so
+    // these cannot be split.
+    function isPairWithMe(id) {
+      return id.matches(uid() + '_.+') || id.matches('.+_' + uid());
+    }
     function str(v, max) { return v is string && v.size() <= max; }
 
     // A map field where the caller only added, changed or removed their own entry.
@@ -132,7 +137,7 @@ service cloud.firestore {
     match /follows/{followId} {
       allow get: if signedIn() && (
         resource == null
-          ? uid() in followId.split('_')
+          ? isPairWithMe(followId)
           : (resource.data.status == 'accepted'
              || uid() in [resource.data.follower, resource.data.target]));
       allow list: if signedIn() && (
@@ -160,7 +165,7 @@ service cloud.firestore {
     }
 
     match /blocks/{blockId} {
-      allow get: if signedIn() && blockId.split('_')[0] == uid();
+      allow get: if signedIn() && blockId.matches(uid() + '_.+');
       allow list: if signedIn() && resource.data.blocker == uid();
       allow create: if signedIn()
         && onlyFields(['blocker', 'blocked', 'createdAt'])
@@ -264,7 +269,7 @@ service cloud.firestore {
 
       allow get: if signedIn() && (
         resource == null
-          ? uid() in chatId.split('_')
+          ? isPairWithMe(chatId)
           : uid() in resource.data.members);
       allow list: if signedIn() && uid() in resource.data.members;
 

@@ -6,19 +6,24 @@ import '../../core/widgets.dart';
 import '../../data/auth_repo.dart';
 import '../../data/providers.dart';
 
-Future<void> showChangePassword(BuildContext context) async {
+/// [adding] sets a first password on an account that signs in with Google.
+Future<void> showChangePassword(
+  BuildContext context, {
+  bool adding = false,
+}) async {
   final changed = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => const _ChangePassword(),
+    builder: (_) => _ChangePassword(adding: adding),
   );
   if (changed == true && context.mounted) {
-    showMessage(context, 'Password changed.');
+    showMessage(context, adding ? 'Password added.' : 'Password changed.');
   }
 }
 
 class _ChangePassword extends ConsumerStatefulWidget {
-  const _ChangePassword();
+  const _ChangePassword({required this.adding});
+  final bool adding;
 
   @override
   ConsumerState<_ChangePassword> createState() => _ChangePasswordState();
@@ -47,9 +52,10 @@ class _ChangePasswordState extends ConsumerState<_ChangePassword> {
       _error = null;
     });
     try {
-      await ref
-          .read(authRepoProvider)
-          .changePassword(_current.text, _next.text);
+      final auth = ref.read(authRepoProvider);
+      await (widget.adding
+          ? auth.addPassword(_next.text)
+          : auth.changePassword(_current.text, _next.text));
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -92,13 +98,17 @@ class _ChangePasswordState extends ConsumerState<_ChangePassword> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Change password', style: context.type.titleLarge),
-                field(
-                  _current,
-                  'Current password',
-                  AutofillHints.password,
-                  (v) => v.isEmpty ? 'Enter your current password' : null,
+                Text(
+                  widget.adding ? 'Add a password' : 'Change password',
+                  style: context.type.titleLarge,
                 ),
+                if (!widget.adding)
+                  field(
+                    _current,
+                    'Current password',
+                    AutofillHints.password,
+                    (v) => v.isEmpty ? 'Enter your current password' : null,
+                  ),
                 field(
                   _next,
                   'New password',

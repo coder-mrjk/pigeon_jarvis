@@ -239,6 +239,21 @@ class AsyncView<T> extends StatelessWidget {
   );
 }
 
+class KxLogo extends StatelessWidget {
+  const KxLogo({super.key});
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(6),
+    child: Image.asset(
+      'assets/images/kx-logo.png',
+      width: 32,
+      height: 32,
+      excludeFromSemantics: true,
+    ),
+  );
+}
+
 String friendlyError(Object e) {
   final text = e.toString();
   if (text.contains('permission-denied')) {

@@ -13,7 +13,7 @@ const _privacy = [
   ),
   (
     'What we store',
-    'Your email address or KX ID, display name, username, bio, photo, posts, stories, comments, follows, spaces, chats, device names and last-seen time. Data is stored in Google Firebase (Authentication and Cloud Firestore).',
+    'Your email address or KX username, display name, username, bio, photo, posts, stories, comments, follows, spaces, chats, device names and last-seen time. Data is stored in Google Firebase (Authentication and Cloud Firestore).\n\nSigning in with KX happens on the KX Auth page, also run by Karthix Labs. PIGEON never sees your KX password. It receives your KX ID and username through a small service hosted on Vercel.',
   ),
   (
     'What is end-to-end encrypted',
@@ -37,7 +37,7 @@ const _terms = [
   ),
   (
     'Your account',
-    'Keep your password and recovery passphrase safe. We cannot recover a passphrase, and KX ID passwords cannot be reset. You are responsible for activity on your account.',
+    'Keep your password and recovery passphrase safe. We cannot recover a passphrase. KX passwords are reset on the KX Auth page. You are responsible for activity on your account.',
   ),
   (
     'Acceptable use',

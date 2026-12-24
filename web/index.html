@@ -97,6 +97,9 @@
   </script>
 </head>
 <body>
+  <!-- The plugin's default, 11.9.1, can crash Firestore when signing out
+       ("ca9" assertion, fixed in 12.13.0). -->
+  <script>window.flutterfire_web_sdk_version = '12.19.0';</script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

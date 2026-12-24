@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'data/kx_auth.dart';
 import 'firebase_options.dart';
 
 /// Run against local emulators with:
@@ -12,6 +13,7 @@ import 'firebase_options.dart';
 const _useEmulator = bool.fromEnvironment('USE_EMULATOR');
 
 Future<void> main() async {
+  KxAuth.readCallback();
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: _useEmulator

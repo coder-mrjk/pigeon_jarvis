@@ -14,6 +14,7 @@ import '../features/jarvis/jarvis_settings.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/profile/profile_screens.dart';
 import '../features/settings/settings_screens.dart';
+import '../features/settings/sign_in_methods.dart';
 import '../features/shell/app_shell.dart';
 import '../features/spaces/space_screens.dart';
 import 'widgets.dart';
@@ -129,6 +130,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       page('/settings', (_) => const SettingsScreen()),
+      page('/settings/sign-in', (_) => const SignInMethodsScreen()),
       page('/settings/devices', (_) => const DevicesScreen()),
       page('/settings/blocked', (_) => const BlockedScreen()),
       page('/settings/jarvis', (_) => const JarvisSettingsScreen()),

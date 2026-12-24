@@ -9,6 +9,7 @@ import 'auth_repo.dart';
 import 'chat_repo.dart';
 import 'crypto.dart';
 import 'key_store.dart';
+import 'kx_auth.dart';
 import 'media_repo.dart';
 import 'models.dart';
 import 'post_repo.dart';
@@ -19,6 +20,15 @@ import 'user_repo.dart';
 
 final firestoreProvider = Provider((_) => FirebaseFirestore.instance);
 final authRepoProvider = Provider((_) => AuthRepo(FirebaseAuth.instance));
+
+/// A message for whichever screen is open, for things that finish later.
+final noticeProvider = StateProvider<String?>((_) => null);
+final kxAuthProvider = Provider(
+  (ref) => KxAuth(
+    FirebaseAuth.instance,
+    notify: (message) => ref.read(noticeProvider.notifier).state = message,
+  ),
+);
 final keyStoreProvider = Provider((_) => KeyStore());
 
 enum SessionStatus { loading, signedOut, needsProfile, needsUnlock, ready }
@@ -38,9 +48,16 @@ class SessionController extends Notifier<Session> {
 
   @override
   Session build() {
-    _sub?.cancel();
-    _sub = ref.read(authRepoProvider).changes.listen(_resolve);
-    ref.onDispose(() => _sub?.cancel());
+    var disposed = false;
+    ref.onDispose(() {
+      disposed = true;
+      _sub?.cancel();
+    });
+    // Coming back from KX Auth signs in first, so the sign-in page never shows.
+    ref.read(kxAuthProvider).finishRedirect().then((_) {
+      if (disposed) return;
+      _sub = ref.read(authRepoProvider).changes.listen(_resolve);
+    });
     return const Session(SessionStatus.loading);
   }
 
@@ -50,6 +67,7 @@ class SessionController extends Notifier<Session> {
       return;
     }
     try {
+      await ref.read(kxAuthProvider).completeJoin(user);
       final users = UserRepo(ref.read(firestoreProvider), user.uid);
       final profile = await users.get(user.uid);
       final keys = await ref.read(keyStoreProvider).readIdentity(user.uid);

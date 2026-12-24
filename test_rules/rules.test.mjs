@@ -226,3 +226,34 @@ test('media: size capped, cannot be listed', async () => {
   await assertFails(getDocs(collection(db('eve'), 'media')));
   await assertFails(deleteDoc(doc(db('eve'), 'media', 'm1')));
 });
+
+test('KX users, whose ids contain _, can follow, block and chat', async () => {
+  const kx = 'kx_ngf9L0uroS8I4Gu';
+  await seed((a) => setDoc(doc(a, 'users', kx), {
+    displayName: 'Meena', username: 'meena', bio: '', isPrivate: false, publicKey: 'k',
+  }));
+  const chatId = `bob_${kx}`;
+  for (const id of [kx, 'bob']) {
+    await assertSucceeds(getDoc(doc(db(id), 'chats', chatId)));
+    await assertSucceeds(getDoc(doc(db(id), 'follows', `${kx}_bob`)));
+  }
+  await assertFails(getDoc(doc(db('eve'), 'chats', chatId)));
+  await assertFails(getDoc(doc(db('eve'), 'follows', `${kx}_bob`)));
+
+  await assertSucceeds(setDoc(doc(db(kx), 'chats', chatId),
+    chatDoc({ members: ['bob', kx], ownerId: kx, lastAt: serverTimestamp() })));
+  await assertSucceeds(setDoc(doc(db(kx), 'chats', chatId, 'messages', 'm1'), message(kx)));
+  await assertSucceeds(setDoc(doc(db(kx), 'follows', `${kx}_bob`),
+    { follower: kx, target: 'bob', status: 'accepted', createdAt: serverTimestamp() }));
+
+  await assertSucceeds(getDoc(doc(db(kx), 'blocks', `${kx}_bob`)));
+  await assertSucceeds(setDoc(doc(db(kx), 'blocks', `${kx}_bob`),
+    { blocker: kx, blocked: 'bob', createdAt: serverTimestamp() }));
+  await assertFails(getDoc(doc(db('bob'), 'blocks', `${kx}_bob`)));
+});
+
+test('the app cannot read or change which KX ID belongs to whom', async () => {
+  await seed((a) => setDoc(doc(a, 'kxLinks', 'sub1'), { uid: 'alice' }));
+  await assertFails(getDoc(doc(db('alice'), 'kxLinks', 'sub1')));
+  await assertFails(setDoc(doc(db('eve'), 'kxLinks', 'sub1'), { uid: 'eve' }));
+});

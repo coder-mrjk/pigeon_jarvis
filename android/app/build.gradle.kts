@@ -41,6 +41,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Where KX Auth returns to: com.karthixlabs.pigeon://oauth/callback
+        manifestPlaceholders.putAll(mapOf("appAuthRedirectScheme" to "com.karthixlabs.pigeon"))
     }
 
     signingConfigs {

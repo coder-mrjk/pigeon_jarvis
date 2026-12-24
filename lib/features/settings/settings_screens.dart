@@ -10,7 +10,6 @@ import '../../data/account.dart';
 import '../../data/crypto.dart';
 import '../../data/providers.dart';
 import '../../data/session_repo.dart';
-import 'change_password.dart';
 
 export 'legal.dart';
 
@@ -148,12 +147,12 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: const Text('Needed to read your chats on a new device'),
               onTap: () => _backup(context, ref),
             ),
-            if (ref.read(authRepoProvider).hasPassword)
-              ListTile(
-                leading: const Icon(Icons.password_rounded),
-                title: const Text('Change password'),
-                onTap: () => showChangePassword(context),
-              ),
+            link(
+              Icons.login_rounded,
+              'Sign-in methods',
+              '/settings/sign-in',
+              subtitle: 'KX ID, Google, email and password',
+            ),
             link(Icons.devices_rounded, 'Linked devices', '/settings/devices'),
             link(Icons.block_rounded, 'Blocked accounts', '/settings/blocked'),
             heading('JARVIS'),

@@ -8,6 +8,7 @@ import 'package:pigeon/ai/ai_client.dart';
 import 'package:pigeon/core/router.dart';
 import 'package:pigeon/core/theme.dart';
 import 'package:pigeon/data/auth_repo.dart';
+import 'package:pigeon/data/kx_auth.dart';
 import 'package:pigeon/data/models.dart';
 import 'package:pigeon/data/post_repo.dart';
 import 'package:pigeon/data/providers.dart';
@@ -74,10 +75,26 @@ void main() {
     expect(redirectFor(SessionStatus.ready, '/chat/x'), isNull);
   });
 
-  test('a KX ID maps to its sign-in address', () {
-    expect(AuthRepo.emailFor(' @Jai '), 'jai@kxlabs.id');
-    expect(AuthRepo.emailFor('a@b.com'), 'a@b.com');
-    expect(AuthRepo.isKxId('a@b.com'), isFalse);
+  test('the email form accepts mailboxes, not KX IDs', () {
+    expect(AuthRepo.isEmail(' Jai@example.com '), isTrue);
+    expect(AuthRepo.isEmail('jai'), isFalse);
+    expect(AuthRepo.isEmail('jai@kxlabs.id'), isFalse);
+  });
+
+  test('the KX helper reply is read safely', () {
+    expect(KxAuth.readHelperReply(http.Response('{"token":"t"}', 200)), {
+      'token': 't',
+    });
+    expect(
+      () => KxAuth.readHelperReply(http.Response('{"error":"No."}', 409)),
+      throwsA(isA<KxException>().having((e) => e.message, 'message', 'No.')),
+    );
+    expect(
+      () => KxAuth.readHelperReply(http.Response('<html>', 502)),
+      throwsA(isA<KxException>()),
+    );
+    expect(KxAuth.isKxUser('kx_abc'), isTrue);
+    expect(KxAuth.isKxUser('abc'), isFalse);
   });
 
   test('feed authors are queried in groups the rules can check', () {
