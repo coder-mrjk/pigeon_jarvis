@@ -57,6 +57,26 @@ class AuthRepo {
   Future<void> resetPassword(String identifier) =>
       _auth.sendPasswordResetEmail(email: emailFor(identifier));
 
+  /// False for people who only sign in with Google.
+  bool get hasPassword =>
+      currentUser?.providerData.any((p) => p.providerId == 'password') ?? false;
+
+  Future<void> changePassword(String current, String next) async {
+    final user = currentUser!;
+    await user.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: user.email!, password: current),
+    );
+    await user.updatePassword(next);
+  }
+
+  static bool isWrongPassword(Object error) =>
+      error is FirebaseAuthException &&
+      const {
+        'wrong-password',
+        'invalid-credential',
+        'invalid-login-credentials',
+      }.contains(error.code);
+
   Future<void> signOut() async {
     if (!kIsWeb) {
       try {

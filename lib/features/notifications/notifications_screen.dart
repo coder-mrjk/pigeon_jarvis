@@ -51,7 +51,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final social = ref.read(socialRepoProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Activity')),
+      appBar: AppBar(
+        leading: const BackOrHome(),
+        title: const Text('Activity'),
+      ),
       body: AsyncView(
         value: ref.watch(notificationsProvider),
         builder: (items) {
@@ -90,7 +93,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           children: [
                             IconButton.filled(
                               tooltip: 'Accept',
-                              icon: const Icon(Icons.check_rounded),
+                              icon: Icon(
+                                Icons.check_rounded,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                              ),
                               onPressed: () => guard(
                                 context,
                                 () => social.accept(r.follower),

@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/models.dart';
 import '../data/providers.dart';
@@ -87,6 +89,32 @@ class Aurora extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Text people can select and copy. SelectableText is exposed to screen readers
+/// on the web as an empty text field, so select around plain text instead.
+class CopyableText extends StatelessWidget {
+  const CopyableText(this.text, {super.key, this.style});
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      SelectionArea(child: Text(text, style: style));
+}
+
+/// Goes back, or home when the page was opened from a link or a refresh.
+class BackOrHome extends StatelessWidget {
+  const BackOrHome({super.key});
+
+  @override
+  Widget build(BuildContext context) => context.canPop()
+      ? BackButton(onPressed: context.pop)
+      : IconButton(
+          tooltip: 'Home',
+          icon: const Icon(Icons.home_outlined),
+          onPressed: () => context.go('/home'),
+        );
 }
 
 /// Keeps content readable on wide screens.
@@ -228,6 +256,12 @@ void showMessage(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
+Future<void> copyText(BuildContext context, String text) =>
+    guard(context, () async {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (context.mounted) showMessage(context, 'Copied');
+    });
+
 /// Runs an action and reports a failure instead of losing it silently.
 Future<bool> guard(BuildContext context, Future<void> Function() action) async {
   try {
@@ -244,6 +278,7 @@ Future<bool> confirm(
   required String title,
   required String message,
   String action = 'Delete',
+  bool danger = true,
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -256,10 +291,12 @@ Future<bool> confirm(
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: context.tokens.danger,
-              foregroundColor: context.tokens.background,
-            ),
+            style: danger
+                ? FilledButton.styleFrom(
+                    backgroundColor: context.tokens.danger,
+                    foregroundColor: context.tokens.background,
+                  )
+                : null,
             onPressed: () => Navigator.pop(context, true),
             child: Text(action),
           ),

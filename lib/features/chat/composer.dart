@@ -95,12 +95,10 @@ class _ComposerState extends ConsumerState<Composer> {
 
   Future<void> _send() async {
     final text = _text.text.trim();
-    if (text.isEmpty || _sending) return;
+    if (text.isEmpty) return;
     _text.clear();
-    setState(() => _sending = true);
     final ok = await guard(context, () => widget.onSendText(text));
     if (!ok && mounted && _text.text.isEmpty) _text.text = text;
-    if (mounted) setState(() => _sending = false);
   }
 
   Future<void> _attach(Future<Attachment?> Function() pick) async {
@@ -258,6 +256,7 @@ class _ComposerState extends ConsumerState<Composer> {
         title: 'Ghostwriter suggestion',
         message: result,
         action: 'Use this',
+        danger: false,
       );
       if (use) _text.text = result;
     });

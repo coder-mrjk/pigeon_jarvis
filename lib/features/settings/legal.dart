@@ -70,6 +70,7 @@ class LegalScreen extends StatelessWidget {
     final terms = doc == 'terms';
     return Scaffold(
       appBar: AppBar(
+        leading: const BackOrHome(),
         title: Text(terms ? 'Terms of Service' : 'Privacy Policy'),
       ),
       body: Centered(
@@ -81,7 +82,7 @@ class LegalScreen extends StatelessWidget {
               const SizedBox(height: Space4.xl),
               Text(title, style: context.type.titleMedium),
               const SizedBox(height: Space4.s),
-              SelectableText(body, style: context.type.bodyLarge),
+              CopyableText(body, style: context.type.bodyLarge),
             ],
           ],
         ),

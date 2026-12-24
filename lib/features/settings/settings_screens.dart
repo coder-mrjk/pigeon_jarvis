@@ -10,6 +10,7 @@ import '../../data/account.dart';
 import '../../data/crypto.dart';
 import '../../data/providers.dart';
 import '../../data/session_repo.dart';
+import 'change_password.dart';
 
 export 'legal.dart';
 
@@ -104,7 +105,10 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(
+        leading: const BackOrHome(),
+        title: const Text('Settings'),
+      ),
       body: Centered(
         child: ListView(
           padding: const EdgeInsets.only(bottom: Space4.xxl),
@@ -144,6 +148,12 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: const Text('Needed to read your chats on a new device'),
               onTap: () => _backup(context, ref),
             ),
+            if (ref.read(authRepoProvider).hasPassword)
+              ListTile(
+                leading: const Icon(Icons.password_rounded),
+                title: const Text('Change password'),
+                onTap: () => showChangePassword(context),
+              ),
             link(Icons.devices_rounded, 'Linked devices', '/settings/devices'),
             link(Icons.block_rounded, 'Blocked accounts', '/settings/blocked'),
             heading('JARVIS'),
@@ -221,7 +231,10 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   Widget build(BuildContext context) {
     final repo = ref.watch(sessionRepoProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Linked devices')),
+      appBar: AppBar(
+        leading: const BackOrHome(),
+        title: const Text('Linked devices'),
+      ),
       body: StreamBuilder<List<DeviceSession>>(
         stream: _stream,
         builder: (context, snap) {
@@ -243,7 +256,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                     subtitle: Text(
                       s.id == repo.currentId
                           ? 'This device'
-                          : 'Active ${timeAgo(s.lastActive)} ago',
+                          : 'Last active: ${timeAgo(s.lastActive)}',
                     ),
                     trailing: s.id == repo.currentId
                         ? null
@@ -274,7 +287,10 @@ class BlockedScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Blocked accounts')),
+    appBar: AppBar(
+      leading: const BackOrHome(),
+      title: const Text('Blocked accounts'),
+    ),
     body: AsyncView(
       value: ref.watch(blockedProvider),
       builder: (ids) => ids.isEmpty

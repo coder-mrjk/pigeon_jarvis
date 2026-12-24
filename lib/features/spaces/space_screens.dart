@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -120,7 +119,6 @@ class SpacesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uid = ref.watch(uidProvider);
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Spaces'),
         actions: [
@@ -199,6 +197,7 @@ class SpaceScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const BackOrHome(),
         title: Text(value?.name ?? 'Space'),
         actions: [
           if (admin)
@@ -240,7 +239,7 @@ class SpaceScreen extends ConsumerWidget {
                       () => owner ? repo.delete(spaceId) : repo.leave(value),
                     ) &&
                     context.mounted) {
-                  context.pop();
+                  context.go('/spaces');
                 }
               },
               itemBuilder: (_) => [
@@ -414,7 +413,7 @@ class _ChannelScreenState extends ConsumerState<ChannelScreen> {
               title: const Text('Copy'),
               onTap: () {
                 Navigator.pop(sheet);
-                Clipboard.setData(ClipboardData(text: message.text));
+                copyText(context, message.text);
               },
             ),
             if (canDelete)
@@ -458,6 +457,7 @@ class _ChannelScreenState extends ConsumerState<ChannelScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const BackOrHome(),
         title: Text(channel == null ? 'Channel' : '# ${channel.name}'),
       ),
       body: Column(

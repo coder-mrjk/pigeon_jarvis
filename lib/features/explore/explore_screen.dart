@@ -45,6 +45,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final blocked = ref.watch(blockedProvider).valueOrNull ?? const {};
     return Scaffold(
       appBar: AppBar(
+        leading: const BackOrHome(),
         title: TextField(
           autofocus: false,
           onChanged: _search,

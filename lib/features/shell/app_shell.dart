@@ -135,7 +135,6 @@ class _AppShellState extends ConsumerState<AppShell>
       return Aurora(
         ai: index == 2,
         child: Scaffold(
-          backgroundColor: Colors.transparent,
           body: Row(
             children: [
               SafeArea(
@@ -180,7 +179,6 @@ class _AppShellState extends ConsumerState<AppShell>
     return Aurora(
       ai: index == 2,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
         extendBody: true,
         body: widget.shell,
         bottomNavigationBar: SafeArea(
@@ -200,6 +198,7 @@ class _AppShellState extends ConsumerState<AppShell>
                           label: _destinations[i].label,
                           excludeSemantics: true,
                           child: InkWell(
+                            borderRadius: BorderRadius.circular(Radii.l),
                             onTap: () => _go(i),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,

@@ -144,7 +144,7 @@ class MessageBubble extends StatelessWidget {
                 const SizedBox(width: 3),
               ],
               Text(
-                '${message.edited ? 'edited · ' : ''}${clockTime(message.createdAt)}',
+                '${message.edited && !message.deleted ? 'edited · ' : ''}${clockTime(message.createdAt)}',
                 style: context.type.bodySmall?.copyWith(
                   fontSize: 11,
                   color: softColor,
@@ -238,7 +238,7 @@ class MessageBubble extends StatelessWidget {
     final caption = body.text.isEmpty
         ? null
         : message.isAI
-        ? MarkdownBody(data: body.text, selectable: true)
+        ? SelectionArea(child: MarkdownBody(data: body.text))
         : Text(body.text, style: style);
 
     return switch (message.kind) {
@@ -308,6 +308,7 @@ class MessageBubble extends StatelessWidget {
             total: message.votes.length,
             chosen: message.votes[myId] == i,
             color: color,
+            accent: color == Colors.white ? color : context.tokens.blue,
             onTap: () => onVote(i),
           ),
       ],
@@ -323,6 +324,7 @@ class _PollOption extends StatelessWidget {
     required this.total,
     required this.chosen,
     required this.color,
+    required this.accent,
     required this.onTap,
   });
   final String label;
@@ -330,6 +332,7 @@ class _PollOption extends StatelessWidget {
   final int total;
   final bool chosen;
   final Color color;
+  final Color accent;
   final VoidCallback onTap;
 
   @override
@@ -349,7 +352,7 @@ class _PollOption extends StatelessWidget {
                   Icon(
                     chosen ? Icons.check_circle_rounded : Icons.circle_outlined,
                     size: 18,
-                    color: color,
+                    color: chosen ? accent : color,
                   ),
                   const SizedBox(width: Space4.s),
                   Expanded(
@@ -361,8 +364,10 @@ class _PollOption extends StatelessWidget {
               const SizedBox(height: 4),
               LinearProgressIndicator(
                 value: total == 0 ? 0 : count / total,
-                color: color,
-                backgroundColor: color.withValues(alpha: 0.2),
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(3),
+                color: accent,
+                backgroundColor: color.withValues(alpha: 0.16),
               ),
             ],
           ),

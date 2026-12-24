@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,8 +13,10 @@ import '../../core/widgets.dart';
 import '../../data/chat_repo.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import '../../data/user_repo.dart';
 import 'composer.dart';
 import 'message_bubble.dart';
+import 'poll_sheet.dart';
 
 const reactionEmojis = ['❤️', '👍', '😂', '😮', '😢', '🔥'];
 final _mention = RegExp(r'@jarvis(ai)?\b', caseSensitive: false);
@@ -44,11 +47,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _jarvisBusy = false;
   bool _jarvisAllowed = false;
   DateTime? _markedUpTo;
-  late final ChatRepo _repo = ref.read(chatRepoProvider);
+  late final ChatRepo _repo;
+  late final UserRepo _users;
 
   @override
   void initState() {
     super.initState();
+    _repo = ref.read(chatRepoProvider);
+    _users = ref.read(userRepoProvider);
     _scroll.addListener(_loadOlder);
     // Re-evaluates typing indicators and disappearing messages.
     _refresh = Timer.periodic(const Duration(seconds: 5), (_) {
@@ -68,14 +74,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _loadOlder() {
-    if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300 &&
-        !_loadingMore) {
-      _loadingMore = true;
+    if (_hasOlder &&
+        _scroll.position.pixels > _scroll.position.maxScrollExtent - 300) {
+      _hasOlder = false;
       setState(() => _limit += 40);
     }
   }
 
-  bool _loadingMore = false;
+  /// The last page came back full, so there is probably another one.
+  bool _hasOlder = false;
 
   Stream<List<Message>> _messages(Chat chat) {
     // Resubscribe when keys change, so newly readable messages decrypt.
@@ -93,10 +100,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// Everyone's profile is needed to encrypt, so load any that are missing.
   Future<List<Profile>> _loadMembers(Chat chat) async {
-    final loaded = _members(chat);
+    // A queued message still goes out after this screen has closed.
+    final loaded = mounted ? _members(chat) : const <Profile>[];
     if (loaded.length == chat.members.length) return loaded;
-    final users = ref.read(userRepoProvider);
-    return (await Future.wait(chat.members.map(users.get))).nonNulls.toList();
+    return (await Future.wait(chat.members.map(_users.get))).nonNulls.toList();
   }
 
   String _nameOf(String id) => id == ref.read(uidProvider)
@@ -155,22 +162,30 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _editing = null;
   });
 
-  Future<void> _sendText(Chat chat, String text) async {
+  /// Sends finish in the order they were written, even when typed quickly.
+  Future<void> _outbox = Future.value();
+
+  Future<void> _sendText(Chat chat, String text) {
     final editing = _editing;
-    final members = await _loadMembers(chat);
-    if (editing != null) {
-      _clearContext();
-      await _repo.edit(chat, members, editing, text);
-      return;
-    }
     final body = _body(text);
     final replyId = _replyTo?.id;
     _clearContext();
-    _typing = false;
-    await _repo.send(chat, members, body, replyTo: replyId);
-    if (_mention.hasMatch(text)) {
-      unawaited(_askJarvis(chat, text.replaceAll(_mention, '').trim()));
-    }
+    _typingStop?.cancel();
+    // Sending clears the typing mark itself; editing does not.
+    editing != null ? _stopTyping() : _typing = false;
+    final sent = _outbox.then((_) async {
+      final current = await _repo.watchChat(chat.id).first ?? chat;
+      final members = await _loadMembers(current);
+      editing != null
+          ? await _repo.edit(current, members, editing, text)
+          : await _repo.send(current, members, body, replyTo: replyId);
+      if (editing == null && _mention.hasMatch(text) && mounted) {
+        unawaited(_askJarvis(chat, text.replaceAll(_mention, '').trim()));
+      }
+    });
+    // A failure is reported to its own sender and must not stop the next one.
+    _outbox = sent.catchError((_) {});
+    return sent;
   }
 
   Future<void> _sendAttachment(
@@ -199,29 +214,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _createPoll(Chat chat) async {
-    final input = await askText(
-      context,
-      title: 'New poll',
-      hint: 'Question on the first line, then one option per line',
-      action: 'Send',
-      maxLength: 500,
-      maxLines: 8,
-    );
-    if (input == null || !mounted) return;
-    final lines = input
-        .split('\n')
-        .map((l) => l.trim())
-        .where((l) => l.isNotEmpty)
-        .toList();
-    if (lines.length < 3) {
-      showMessage(context, 'A poll needs a question and at least two options.');
-      return;
-    }
+    final poll = await showPollSheet(context);
+    if (poll == null || !mounted) return;
     await guard(context, () async {
       await _repo.send(
         chat,
         await _loadMembers(chat),
-        _body(lines.first, poll: lines.sublist(1).take(6).toList()),
+        _body(poll.question, poll: poll.options),
         kind: MessageKind.poll,
       );
     });
@@ -243,6 +242,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       message:
           'Messages JARVIS reads are sent to ${client.provider.label} using your key. They leave end-to-end encryption.',
       action: 'Allow for this chat',
+      danger: false,
     );
     return _jarvisAllowed ? client : null;
   }
@@ -300,8 +300,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         isScrollControlled: true,
         builder: (_) => SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Space4.xl),
-            child: SelectableText(result),
+            padding: const EdgeInsets.fromLTRB(
+              Space4.xl,
+              0,
+              Space4.xl,
+              Space4.xl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.auto_awesome, color: context.tokens.ai),
+                    const SizedBox(width: Space4.s),
+                    Text('JARVIS', style: context.type.titleLarge),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Copy',
+                      icon: const Icon(Icons.copy_rounded),
+                      onPressed: () => copyText(context, result),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space4.s),
+                SelectionArea(child: MarkdownBody(data: result)),
+                const SizedBox(height: Space4.m),
+                Text('Only you can see this.', style: context.type.bodySmall),
+              ],
+            ),
           ),
         ),
       );
@@ -386,7 +412,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         leading: Avatar(
                           name: name,
                           group: c.isGroup,
-                          mediaId: c.isGroup ? null : p?.avatarId,
+                          mediaId: c.isGroup ? c.avatarId : p?.avatarId,
                         ),
                         title: Text(name),
                         onTap: () => Navigator.pop(context, c),
@@ -465,13 +491,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     'Reply',
                     () => _compose(replyTo: message),
                   ),
-                  item(
-                    Icons.copy_rounded,
-                    'Copy',
-                    () => Clipboard.setData(
-                      ClipboardData(text: message.body!.text),
+                  if (message.body!.text.isNotEmpty)
+                    item(
+                      Icons.copy_rounded,
+                      'Copy',
+                      () => copyText(this.context, message.body!.text),
                     ),
-                  ),
                   item(
                     Icons.forward_rounded,
                     'Forward',
@@ -523,24 +548,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final chat = ref.watch(chatProvider(widget.chatId));
-    return Aurora(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: AsyncView(
-          value: chat,
-          builder: (chat) {
-            if (chat == null) {
-              return EmptyState(
-                icon: Icons.forum_outlined,
-                title: 'Chat unavailable',
-                message: 'It was deleted, or you are no longer a member.',
-                actionLabel: 'Back to chats',
-                onAction: () => context.go('/chats'),
-              );
-            }
-            return _conversation(chat);
-          },
-        ),
+    return Scaffold(
+      body: AsyncView(
+        value: chat,
+        builder: (chat) {
+          if (chat == null) {
+            return EmptyState(
+              icon: Icons.forum_outlined,
+              title: 'Chat unavailable',
+              message: 'It was deleted, or you are no longer a member.',
+              actionLabel: 'Back to chats',
+              onAction: () => context.go('/chats'),
+            );
+          }
+          return _conversation(chat);
+        },
       ),
     );
   }
@@ -648,7 +670,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               if (messages == null) {
                 return const Center(child: CircularProgressIndicator());
               }
-              _loadingMore = false;
+              _hasOlder = messages.length >= _limit;
               _markRead(chat, messages, uid);
               if (messages.isEmpty) {
                 return const EmptyState(

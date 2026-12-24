@@ -118,10 +118,7 @@ class PostCard extends ConsumerWidget {
                 Space4.l,
                 Space4.m,
               ),
-              child: SelectableText(
-                current.text,
-                style: context.type.bodyLarge,
-              ),
+              child: CopyableText(current.text, style: context.type.bodyLarge),
             ),
           if (post.mediaId != null)
             GestureDetector(

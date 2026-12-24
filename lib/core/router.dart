@@ -16,6 +16,7 @@ import '../features/profile/profile_screens.dart';
 import '../features/settings/settings_screens.dart';
 import '../features/shell/app_shell.dart';
 import '../features/spaces/space_screens.dart';
+import 'widgets.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -34,6 +35,9 @@ String? redirectFor(SessionStatus status, String path) {
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
+  // Opened pages get their own address, so the browser's Back button and
+  // refresh behave as people expect.
+  GoRouter.optionURLReflectsImperativeAPIs = true;
   final refresh = ValueNotifier(0);
   ref.listen(
     sessionProvider.select((s) => s.status),
@@ -45,7 +49,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: path,
         parentNavigatorKey: _rootKey,
-        builder: (_, state) => build(state),
+        builder: (_, state) =>
+            Aurora(ai: path == '/settings/jarvis', child: build(state)),
       );
 
   return GoRouter(
@@ -128,12 +133,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/settings/blocked', (_) => const BlockedScreen()),
       page('/settings/jarvis', (_) => const JarvisSettingsScreen()),
     ],
-    errorBuilder: (context, _) => Scaffold(
-      appBar: AppBar(),
-      body: Center(
-        child: TextButton(
-          onPressed: () => context.go('/home'),
-          child: const Text('This page does not exist. Go home.'),
+    errorBuilder: (context, _) => Aurora(
+      child: Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: TextButton(
+            onPressed: () => context.go('/home'),
+            child: const Text('This page does not exist. Go home.'),
+          ),
         ),
       ),
     ),

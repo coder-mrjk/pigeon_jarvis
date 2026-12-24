@@ -35,11 +35,11 @@ class UserRepo {
     required String displayName,
     required String username,
     required String publicKey,
-  }) => _db.runTransaction((tx) async {
+  }) => _claiming((tx) async {
     final handle = _db.collection('usernames').doc(username);
     final existing = await tx.get(handle);
     if (existing.exists && existing.data()?['uid'] != _uid) {
-      throw const UsernameTaken();
+      return false;
     }
     if (!existing.exists) tx.set(handle, {'uid': _uid});
     tx.set(_me, {
@@ -51,7 +51,15 @@ class UserRepo {
       'createdAt': FieldValue.serverTimestamp(),
       'lastSeen': FieldValue.serverTimestamp(),
     });
+    return true;
   });
+
+  /// Runs [claim], which returns false when someone else has the username.
+  /// Thrown after the transaction: on web, an error thrown inside one reaches
+  /// the caller without its message.
+  Future<void> _claiming(Future<bool> Function(Transaction tx) claim) async {
+    if (!await _db.runTransaction(claim)) throw const UsernameTaken();
+  }
 
   Future<void> update({
     String? displayName,
@@ -65,17 +73,17 @@ class UserRepo {
     'isPrivate': ?isPrivate,
   });
 
-  Future<void> changeUsername(String from, String to) =>
-      _db.runTransaction((tx) async {
-        final next = _db.collection('usernames').doc(to);
-        final existing = await tx.get(next);
-        if (existing.exists && existing.data()?['uid'] != _uid) {
-          throw const UsernameTaken();
-        }
-        if (!existing.exists) tx.set(next, {'uid': _uid});
-        tx.delete(_db.collection('usernames').doc(from));
-        tx.update(_me, {'username': to});
-      });
+  Future<void> changeUsername(String from, String to) => _claiming((tx) async {
+    final next = _db.collection('usernames').doc(to);
+    final existing = await tx.get(next);
+    if (existing.exists && existing.data()?['uid'] != _uid) {
+      return false;
+    }
+    if (!existing.exists) tx.set(next, {'uid': _uid});
+    tx.delete(_db.collection('usernames').doc(from));
+    tx.update(_me, {'username': to});
+    return true;
+  });
 
   /// Switching to private also hides the posts already published.
   Future<void> setPrivate(bool value) async {

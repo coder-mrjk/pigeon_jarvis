@@ -12,6 +12,7 @@ import 'package:pigeon/data/models.dart';
 import 'package:pigeon/data/post_repo.dart';
 import 'package:pigeon/data/providers.dart';
 import 'package:pigeon/features/chat/message_bubble.dart';
+import 'package:pigeon/features/chat/poll_sheet.dart';
 import 'package:pigeon/features/home/compose.dart';
 
 double _contrast(Color a, Color b) {
@@ -228,4 +229,40 @@ void main() {
       expect(voted, 1);
     });
   }
+
+  test('a poll needs a question and two different options', () {
+    expect(pollFrom('', ['a', 'b']), isNull);
+    expect(pollFrom('Dinner?', ['Dosa', ' ']), isNull);
+    expect(pollFrom('Dinner?', ['Dosa', 'dosa ']), isNull);
+    final poll = pollFrom(' Dinner? ', ['Dosa', '', ' Pizza ', 'Dosa'])!;
+    expect(poll.question, 'Dinner?');
+    expect(poll.options, ['Dosa', 'Pizza']);
+  });
+
+  testWidgets('the poll form sends only when it is complete', (tester) async {
+    PollDraft? sent;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark, useWebFonts: false),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => sent = await showPollSheet(context),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send poll'));
+    await tester.pumpAndSettle();
+    expect(sent, isNull);
+    await tester.enterText(find.byType(TextField).at(0), 'Dinner?');
+    await tester.enterText(find.byType(TextField).at(1), 'Dosa');
+    await tester.enterText(find.byType(TextField).at(2), 'Pizza');
+    await tester.pump();
+    await tester.tap(find.text('Send poll'));
+    await tester.pumpAndSettle();
+    expect(sent?.options, ['Dosa', 'Pizza']);
+  });
 }

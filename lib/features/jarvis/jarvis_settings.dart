@@ -68,7 +68,10 @@ class _JarvisSettingsScreenState extends ConsumerState<JarvisSettingsScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Jarvis settings')),
+      appBar: AppBar(
+        leading: const BackOrHome(),
+        title: const Text('Jarvis settings'),
+      ),
       body: Centered(
         child: ListView(
           padding: const EdgeInsets.all(Space4.l),
@@ -76,6 +79,7 @@ class _JarvisSettingsScreenState extends ConsumerState<JarvisSettingsScreen> {
             heading('Provider'),
             Wrap(
               spacing: Space4.s,
+              runSpacing: Space4.s,
               children: [
                 for (final p in AiProvider.values)
                   ChoiceChip(

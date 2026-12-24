@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -8,6 +9,7 @@ import '../../data/crypto.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../profile/profile_screens.dart';
+import 'composer.dart';
 
 /// Start a direct chat, or select several people for a group.
 class NewChatScreen extends ConsumerStatefulWidget {
@@ -51,6 +53,7 @@ class _NewChatScreenState extends ConsumerState<NewChatScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      leading: const BackOrHome(),
       title: Text(_group ? 'New group' : 'New chat'),
       actions: [
         TextButton(
@@ -118,7 +121,10 @@ class ChatInfoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uid = ref.watch(uidProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Chat details')),
+      appBar: AppBar(
+        leading: const BackOrHome(),
+        title: const Text('Chat details'),
+      ),
       body: AsyncView(
         value: ref.watch(chatProvider(chatId)),
         builder: (chat) {
@@ -136,13 +142,36 @@ class ChatInfoScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(Space4.l),
               children: [
                 if (chat.isGroup) ...[
-                  Center(child: Avatar(name: chat.name, group: true, size: 88)),
+                  Center(
+                    child: Avatar(
+                      name: chat.name,
+                      mediaId: chat.avatarId,
+                      group: true,
+                      size: 88,
+                    ),
+                  ),
                   const SizedBox(height: Space4.m),
                   Text(
                     chat.name,
                     textAlign: TextAlign.center,
                     style: context.type.headlineSmall,
                   ),
+                  if (admin)
+                    TextButton(
+                      onPressed: () => guard(context, () async {
+                        final media = ref.read(mediaRepoProvider);
+                        final photo = await pickPhoto(ImageSource.gallery);
+                        if (photo == null) return;
+                        await repo.setAvatar(
+                          chat.id,
+                          await media.uploadPublic(
+                            photo.bytes,
+                            photo.contentType,
+                          ),
+                        );
+                      }),
+                      child: const Text('Change photo'),
+                    ),
                   if (admin)
                     TextButton(
                       onPressed: () async {
@@ -163,6 +192,36 @@ class ChatInfoScreen extends ConsumerWidget {
                       child: const Text('Rename'),
                     ),
                 ],
+                if (!chat.isGroup)
+                  WithProfile(
+                    id: chat.partnerOf(uid),
+                    builder: (context, p) => InkWell(
+                      borderRadius: BorderRadius.circular(Radii.l),
+                      onTap: () => context.push('/u/${chat.partnerOf(uid)}'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(Space4.l),
+                        child: Column(
+                          children: [
+                            Avatar(
+                              name: p?.displayName ?? '',
+                              mediaId: p?.avatarId,
+                              size: 88,
+                            ),
+                            const SizedBox(height: Space4.m),
+                            Text(
+                              p?.displayName ?? '…',
+                              style: context.type.headlineSmall,
+                              textAlign: TextAlign.center,
+                            ),
+                            Text(
+                              '@${p?.username ?? ''}',
+                              style: context.type.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 SwitchListTile(
                   title: const Text('Mute'),
                   value: chat.muted[uid] == true,
@@ -372,7 +431,7 @@ class _SafetyNumber extends ConsumerWidget {
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('Safety number'),
-            content: SelectableText(number, style: context.type.titleLarge),
+            content: CopyableText(number, style: context.type.titleLarge),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),

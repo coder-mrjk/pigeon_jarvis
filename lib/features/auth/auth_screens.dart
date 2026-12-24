@@ -23,45 +23,42 @@ class AuthScaffold extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Aurora(
-    child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Space4.xl),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Glass(
-                radius: Radii.l,
-                padding: const EdgeInsets.all(Space4.xl),
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Image.asset(
-                        'assets/images/pigeon_icon_hq.png',
-                        height: 64,
-                        semanticLabel: 'PIGEON',
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(Space4.xl),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Glass(
+              radius: Radii.l,
+              padding: const EdgeInsets.all(Space4.xl),
+              child: AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Image.asset(
+                      'assets/images/pigeon_icon_hq.png',
+                      height: 64,
+                      semanticLabel: 'PIGEON',
+                    ),
+                    const SizedBox(height: Space4.l),
+                    Text(
+                      title,
+                      style: context.type.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: Space4.s),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      style: context.type.bodyMedium?.copyWith(
+                        color: context.tokens.textSoft,
                       ),
-                      const SizedBox(height: Space4.l),
-                      Text(
-                        title,
-                        style: context.type.headlineSmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: Space4.s),
-                      Text(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        style: context.type.bodyMedium?.copyWith(
-                          color: context.tokens.textSoft,
-                        ),
-                      ),
-                      const SizedBox(height: Space4.xl),
-                      ...children,
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: Space4.xl),
+                    ...children,
+                  ],
                 ),
               ),
             ),
@@ -507,32 +504,29 @@ class SplashScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final error = ref.watch(sessionProvider).error;
-    return Aurora(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: error == null
-            ? Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      'assets/images/pigeon_icon_hq.png',
-                      height: 96,
-                      semanticLabel: 'PIGEON',
-                    ),
-                    const SizedBox(height: Space4.xl),
-                    const CircularProgressIndicator(),
-                  ],
-                ),
-              )
-            : EmptyState(
-                icon: Icons.cloud_off_rounded,
-                title: 'Could not sign you in',
-                message: friendlyError(error),
-                actionLabel: 'Try again',
-                onAction: () => ref.read(sessionProvider.notifier).retry(),
+    return Scaffold(
+      body: error == null
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/images/pigeon_icon_hq.png',
+                    height: 96,
+                    semanticLabel: 'PIGEON',
+                  ),
+                  const SizedBox(height: Space4.xl),
+                  const CircularProgressIndicator(),
+                ],
               ),
-      ),
+            )
+          : EmptyState(
+              icon: Icons.cloud_off_rounded,
+              title: 'Could not sign you in',
+              message: friendlyError(error),
+              actionLabel: 'Try again',
+              onAction: () => ref.read(sessionProvider.notifier).retry(),
+            ),
     );
   }
 }

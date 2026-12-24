@@ -156,6 +156,11 @@ ThemeData buildTheme(Brightness brightness, {bool useWebFonts = true}) {
         primary: t.blue,
         onPrimary: brightness == Brightness.dark ? t.background : Colors.white,
         secondary: t.pink,
+        secondaryContainer: Color.alphaBlend(
+          t.blue.withValues(alpha: 0.24),
+          t.surface,
+        ),
+        onSecondaryContainer: t.text,
         surface: t.surface,
         onSurface: t.text,
         onSurfaceVariant: t.textSoft,
@@ -200,7 +205,8 @@ ThemeData buildTheme(Brightness brightness, {bool useWebFonts = true}) {
 
   return base.copyWith(
     extensions: [t],
-    scaffoldBackgroundColor: t.background,
+    // Aurora paints the background, once per page.
+    scaffoldBackgroundColor: Colors.transparent,
     textTheme: text,
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -214,6 +220,7 @@ ThemeData buildTheme(Brightness brightness, {bool useWebFonts = true}) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: t.surface,
+      hoverColor: t.blue.withValues(alpha: 0.05),
       border: border(t.outline),
       enabledBorder: border(t.outline),
       focusedBorder: border(t.blue, 2),

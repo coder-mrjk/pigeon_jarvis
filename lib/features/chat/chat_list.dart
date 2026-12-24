@@ -55,7 +55,6 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
     final blocked = ref.watch(blockedProvider).valueOrNull ?? const {};
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Chats'),
         actions: [

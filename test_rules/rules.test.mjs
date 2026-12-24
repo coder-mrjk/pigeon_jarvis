@@ -189,6 +189,20 @@ test('group admin and leave rules', async () => {
   await assertFails(getDoc(doc(db('bob'), 'chats', 'g1')));
 });
 
+test('only admins change the group photo, and removed people lose access', async () => {
+  await seed((a) => setDoc(doc(a, 'chats', 'g1'), chatDoc({
+    type: 'group', name: 'G', members: ['alice', 'bob', 'eve'], admins: ['alice'],
+  })));
+  await seed((a) => setDoc(doc(a, 'chats/g1/messages/m1'), { senderId: 'alice', cipher: 'c' }));
+  await assertSucceeds(updateDoc(doc(db('alice'), 'chats', 'g1'), { avatarId: 'photo1' }));
+  await assertFails(updateDoc(doc(db('bob'), 'chats', 'g1'), { avatarId: 'photo2' }));
+
+  await assertSucceeds(updateDoc(doc(db('alice'), 'chats', 'g1'),
+    { members: ['alice', 'bob'], 'keys.2': { alice: 'x', bob: 'x' }, epoch: 2 }));
+  await assertFails(getDoc(doc(db('eve'), 'chats/g1/messages/m1')));
+  await assertFails(setDoc(doc(db('eve'), 'chats/g1/messages/m2'), message('eve')));
+});
+
 test('spaces: create with first channel, join, announcements', async () => {
   const d = db('alice');
   const b = writeBatch(d);

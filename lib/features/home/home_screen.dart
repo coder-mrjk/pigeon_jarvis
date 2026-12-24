@@ -36,7 +36,6 @@ class HomeScreen extends ConsumerWidget {
     final requests = ref.watch(requestsProvider).valueOrNull?.length ?? 0;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
       // The header lines up with the feed column on wide screens.
       appBar: AppBar(
         titleSpacing: 0,
@@ -381,22 +380,40 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
                   ),
                 ),
               ),
-            Center(
-              child: Container(
-                padding: const EdgeInsets.all(Space4.l),
-                margin: const EdgeInsets.all(Space4.xl),
-                color: story.mediaId != null && story.text.isNotEmpty
-                    ? Colors.black54
-                    : null,
-                child: Text(
-                  story.text,
-                  textAlign: TextAlign.center,
-                  style: context.type.headlineSmall?.copyWith(
-                    color: Colors.white,
+            // Text alone fills the middle; a caption sits under its photo.
+            if (story.text.isNotEmpty)
+              Align(
+                alignment: story.mediaId == null
+                    ? Alignment.center
+                    : const Alignment(0, 0.82),
+                child: Semantics(
+                  container: true,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space4.l,
+                      vertical: Space4.m,
+                    ),
+                    margin: const EdgeInsets.all(Space4.xl),
+                    decoration: story.mediaId == null
+                        ? null
+                        : BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(Radii.m),
+                          ),
+                    child: Text(
+                      story.text,
+                      textAlign: TextAlign.center,
+                      style: story.mediaId == null
+                          ? context.type.headlineSmall?.copyWith(
+                              color: Colors.white,
+                            )
+                          : context.type.bodyLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                    ),
                   ),
                 ),
               ),
-            ),
             SafeArea(
               child: Column(
                 children: [
@@ -412,15 +429,17 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 2,
                                 ),
-                                child: LinearProgressIndicator(
-                                  minHeight: 3,
-                                  color: Colors.white,
-                                  backgroundColor: Colors.white30,
-                                  value: i < _index
-                                      ? 1
-                                      : i == _index
-                                      ? _progress.value
-                                      : 0,
+                                child: ExcludeSemantics(
+                                  child: LinearProgressIndicator(
+                                    minHeight: 3,
+                                    color: Colors.white,
+                                    backgroundColor: Colors.white30,
+                                    value: i < _index
+                                        ? 1
+                                        : i == _index
+                                        ? _progress.value
+                                        : 0,
+                                  ),
                                 ),
                               ),
                             ),
@@ -430,47 +449,50 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
                   ),
                   WithProfile(
                     id: story.authorId,
-                    builder: (context, p) => ListTile(
-                      leading: Avatar(
-                        name: p?.displayName ?? '',
-                        mediaId: p?.avatarId,
-                        size: 36,
-                      ),
-                      title: Text(
-                        p?.displayName ?? '',
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      subtitle: Text(
-                        timeAgo(story.createdAt),
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (mine)
-                            IconButton(
-                              tooltip: 'Delete story',
+                    builder: (context, p) => Semantics(
+                      container: true,
+                      child: ListTile(
+                        leading: Avatar(
+                          name: p?.displayName ?? '',
+                          mediaId: p?.avatarId,
+                          size: 36,
+                        ),
+                        title: Text(
+                          p?.displayName ?? '',
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        subtitle: Text(
+                          timeAgo(story.createdAt),
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (mine)
+                              IconButton(
+                                tooltip: 'Delete story',
+                                color: Colors.white,
+                                icon: const Icon(Icons.delete_outline_rounded),
+                                onPressed: () async {
+                                  _progress.stop();
+                                  if (await guard(
+                                        context,
+                                        () => ref
+                                            .read(postRepoProvider)
+                                            .deleteStory(story),
+                                      ) &&
+                                      context.mounted) {
+                                    ref.invalidate(storiesProvider);
+                                    Navigator.pop(context);
+                                  }
+                                },
+                              ),
+                            CloseButton(
                               color: Colors.white,
-                              icon: const Icon(Icons.delete_outline_rounded),
-                              onPressed: () async {
-                                _progress.stop();
-                                if (await guard(
-                                      context,
-                                      () => ref
-                                          .read(postRepoProvider)
-                                          .deleteStory(story),
-                                    ) &&
-                                    context.mounted) {
-                                  ref.invalidate(storiesProvider);
-                                  Navigator.pop(context);
-                                }
-                              },
+                              onPressed: () => Navigator.pop(context),
                             ),
-                          CloseButton(
-                            color: Colors.white,
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

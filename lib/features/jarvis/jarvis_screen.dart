@@ -78,7 +78,8 @@ class _JarvisScreenState extends ConsumerState<JarvisScreen> {
 
   Future<void> _generate(String id) async {
     final settings = ref.read(aiSettingsProvider);
-    final client = settings.client()!;
+    final client = settings.client();
+    if (client == null) throw Exception('Add an AI key in settings first.');
     final repo = ref.read(aiThreadRepoProvider);
     final history = await repo.watchTurns(id).first;
     if (!mounted || _threadId != id) return;
@@ -135,7 +136,12 @@ class _JarvisScreenState extends ConsumerState<JarvisScreen> {
     });
   }
 
-  Widget _history(BuildContext context, {VoidCallback? onPicked}) {
+  /// [ref] belongs to the widget that shows the list, so that one rebuilds.
+  Widget _history(
+    BuildContext context,
+    WidgetRef ref, {
+    VoidCallback? onPicked,
+  }) {
     final threads = ref.watch(aiThreadsProvider);
     return Column(
       children: [
@@ -260,7 +266,7 @@ class _JarvisScreenState extends ConsumerState<JarvisScreen> {
                       ? null
                       : () {
                           setState(() => _error = null);
-                          _generate(_threadId!);
+                          guard(context, () => _generate(_threadId!));
                         },
                   child: const Text('Retry'),
                 ),
@@ -322,7 +328,6 @@ class _JarvisScreenState extends ConsumerState<JarvisScreen> {
 
     return WarpPortal(
       child: Scaffold(
-        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: ShaderMask(
             shaderCallback: (r) =>
@@ -347,8 +352,9 @@ class _JarvisScreenState extends ConsumerState<JarvisScreen> {
                     context: context,
                     useRootNavigator: true,
                     builder: (sheet) => Consumer(
-                      builder: (_, _, _) => _history(
+                      builder: (_, sheetRef, _) => _history(
                         context,
+                        sheetRef,
                         onPicked: () => Navigator.pop(sheet),
                       ),
                     ),
@@ -370,7 +376,7 @@ class _JarvisScreenState extends ConsumerState<JarvisScreen> {
         body: wide
             ? Row(
                 children: [
-                  SizedBox(width: 280, child: _history(context)),
+                  SizedBox(width: 280, child: _history(context, ref)),
                   const VerticalDivider(width: 1),
                   Expanded(child: conversation),
                 ],
@@ -474,7 +480,7 @@ class _Turn extends StatelessWidget {
             color: t.surfaceHigh,
             borderRadius: BorderRadius.circular(Radii.m),
           ),
-          child: SelectableText(turn.text, style: context.type.bodyLarge),
+          child: CopyableText(turn.text, style: context.type.bodyLarge),
         ),
       );
     }
@@ -483,22 +489,23 @@ class _Turn extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MarkdownBody(
-            data: turn.text,
-            selectable: true,
-            styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context))
-                .copyWith(
-                  p: context.type.bodyLarge,
-                  codeblockDecoration: BoxDecoration(
-                    color: t.surface,
-                    borderRadius: BorderRadius.circular(Radii.s),
-                    border: Border.all(color: t.outline),
+          SelectionArea(
+            child: MarkdownBody(
+              data: turn.text,
+              styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context))
+                  .copyWith(
+                    p: context.type.bodyLarge,
+                    codeblockDecoration: BoxDecoration(
+                      color: t.surface,
+                      borderRadius: BorderRadius.circular(Radii.s),
+                      border: Border.all(color: t.outline),
+                    ),
+                    code: context.type.bodyMedium?.copyWith(
+                      fontFamily: 'monospace',
+                      backgroundColor: Colors.transparent,
+                    ),
                   ),
-                  code: context.type.bodyMedium?.copyWith(
-                    fontFamily: 'monospace',
-                    backgroundColor: Colors.transparent,
-                  ),
-                ),
+            ),
           ),
           Row(
             children: [
@@ -506,10 +513,7 @@ class _Turn extends StatelessWidget {
                 tooltip: 'Copy',
                 iconSize: 18,
                 icon: const Icon(Icons.copy_rounded),
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: turn.text));
-                  showMessage(context, 'Copied');
-                },
+                onPressed: () => copyText(context, turn.text),
               ),
               if (onRegenerate != null)
                 IconButton(

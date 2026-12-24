@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -41,8 +42,19 @@ class ChatRepo {
       .snapshots()
       .map((s) => s.docs.map(Chat.fromDoc).nonNulls.toList());
 
-  Stream<Chat?> watchChat(String id) =>
-      _chats.doc(id).snapshots().map(Chat.fromDoc);
+  Stream<Chat?> watchChat(String id) => _chats
+      .doc(id)
+      .snapshots()
+      .map(Chat.fromDoc)
+      .transform(
+        StreamTransformer.fromHandlers(
+          // Removed from the group while it was open: same as not existing.
+          handleError: (e, stack, sink) =>
+              e is FirebaseException && e.code == 'permission-denied'
+              ? sink.add(null)
+              : sink.addError(e, stack),
+        ),
+      );
 
   // ─── Keys ─────────────────────────────────────────────────
 
@@ -182,6 +194,9 @@ class ChatRepo {
 
   Future<void> rename(String chatId, String name) =>
       _chats.doc(chatId).update({'name': name.trim()});
+
+  Future<void> setAvatar(String chatId, String mediaId) =>
+      _chats.doc(chatId).update({'avatarId': mediaId});
 
   Future<void> leave(Chat chat) => _chats.doc(chat.id).update({
     'members': FieldValue.arrayRemove([_uid]),

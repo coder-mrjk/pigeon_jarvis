@@ -46,8 +46,8 @@ class ProfileScreen extends ConsumerWidget {
         ref.watch(blockedProvider).valueOrNull?.contains(id) ?? false;
 
     return Scaffold(
-      backgroundColor: userId == null ? Colors.transparent : null,
       appBar: AppBar(
+        leading: userId == null ? null : const BackOrHome(),
         title: Text(mine ? 'You' : 'Profile'),
         actions: [
           if (mine)
@@ -246,9 +246,7 @@ class _Header extends ConsumerWidget {
                           onPressed: () =>
                               guard(context, () => social.unfollow(profile.id)),
                           child: Text(
-                            follow!.accepted
-                                ? 'Unfollow'
-                                : 'Requested · cancel',
+                            follow!.accepted ? 'Unfollow' : 'Requested',
                           ),
                         ),
                 ),
@@ -301,7 +299,10 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
   Widget build(BuildContext context) {
     final mine = widget.userId == ref.watch(uidProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.followers ? 'Followers' : 'Following')),
+      appBar: AppBar(
+        leading: const BackOrHome(),
+        title: Text(widget.followers ? 'Followers' : 'Following'),
+      ),
       body: FutureBuilder<List<String>>(
         future: _ids,
         builder: (context, snap) {
@@ -419,7 +420,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: AppBar(
+        leading: const BackOrHome(),
+        title: const Text('Edit profile'),
+      ),
       body: Centered(
         maxWidth: 480,
         child: Form(
@@ -446,6 +450,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 validator: (v) =>
                     (v ?? '').trim().isEmpty ? 'Enter your name' : null,
               ),
+              const SizedBox(height: Space4.s),
               TextFormField(
                 controller: _username,
                 maxLength: 20,
@@ -457,6 +462,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ? null
                     : '3-20 characters: a-z, 0-9 and _',
               ),
+              const SizedBox(height: Space4.s),
               TextFormField(
                 controller: _bio,
                 maxLength: 300,

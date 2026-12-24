@@ -7,11 +7,11 @@ describe the earlier PV-2.5 app and have not been updated.
 
 | Area | Features |
 |---|---|
-| Messaging | Encrypted direct and group chats, replies, reactions, edit, delete, forward, pin, polls, photos, files, voice notes, disappearing messages |
+| Messaging | Encrypted direct and group chats, group photos, replies, reactions, edit, delete, forward, pin, polls, photos, files, voice notes, disappearing messages |
 | Social | Feed, stories, notes, likes, comments, follows, private accounts, explore |
 | JARVIS | Streaming chat with saved conversations, help inside chats (asks first), your own Gemini, OpenAI or OpenRouter key |
 | Spaces | Communities with channels |
-| Account | Email or KX ID and Google sign-in, linked devices, blocking, reporting, account deletion |
+| Account | Email or KX ID and Google sign-in, change password, linked devices, blocking, reporting, account deletion |
 
 ## Code layout
 
