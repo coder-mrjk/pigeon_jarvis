@@ -487,6 +487,12 @@ class _ChannelScreenState extends ConsumerState<ChannelScreen> {
                 return ListView.builder(
                   reverse: true,
                   itemCount: items.length,
+                  // Keeps a long press on its own message when a new one
+                  // shifts the list.
+                  findChildIndexCallback: (key) {
+                    final i = items.indexWhere((m) => ValueKey(m.id) == key);
+                    return i < 0 ? null : i;
+                  },
                   itemBuilder: (context, i) {
                     final m = items[i];
                     final counts = <String, int>{};
@@ -494,6 +500,7 @@ class _ChannelScreenState extends ConsumerState<ChannelScreen> {
                       counts[e] = (counts[e] ?? 0) + 1;
                     }
                     return Centered(
+                      key: ValueKey(m.id),
                       child: WithProfile(
                         id: m.senderId,
                         builder: (context, p) => ListTile(

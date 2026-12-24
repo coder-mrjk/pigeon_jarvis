@@ -680,7 +680,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 );
               }
               final pinned = messages
-                  .where((m) => m.id == chat.pinned)
+                  .where((m) => m.id == chat.pinned && !m.deleted)
                   .firstOrNull;
               return Column(
                 children: [
@@ -710,6 +710,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       reverse: true,
                       padding: const EdgeInsets.symmetric(vertical: Space4.m),
                       itemCount: messages.length,
+                      // Keeps each bubble's state (a press, a playing voice
+                      // note) when a new message shifts the list.
+                      findChildIndexCallback: (key) {
+                        final i = messages.indexWhere(
+                          (m) => ValueKey(m.id) == key,
+                        );
+                        return i < 0 ? null : i;
+                      },
                       itemBuilder: (context, i) {
                         final m = messages[i];
                         final older = i + 1 < messages.length
