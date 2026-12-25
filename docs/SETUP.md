@@ -116,6 +116,18 @@ firebase deploy --only hosting   # puts the built website live
 flutter build apk --release   # needs your own android/key.properties
 ```
 
+If the hosting upload times out on a slow connection, send one file at a time
+(Windows Command Prompt; use `export` instead of `set` on Mac and Linux), and run
+the deploy again if it still stops. Finished files are not sent twice.
+
+```bat
+set FIREBASE_HOSTING_UPLOAD_CONCURRENCY=1
+firebase deploy --only hosting
+```
+
+`firebase.json` leaves out `canvaskit/`, because a normal release build loads it
+from Google. A build made with `--no-web-resources-cdn` needs that line removed.
+
 ## Develop against local emulators
 
 Needs Node and Java 21.

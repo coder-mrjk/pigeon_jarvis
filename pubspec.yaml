@@ -54,8 +54,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Only what the app shows: everything listed here is downloaded or uploaded.
   assets:
-    - assets/images/
+    - assets/images/kx-logo.png
+    - assets/images/pigeon_icon_hq.png
 
 flutter_launcher_icons:
   # Android — adaptive icon (foreground layer on transparent/white background)
