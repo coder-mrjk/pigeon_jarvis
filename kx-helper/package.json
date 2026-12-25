@@ -2,12 +2,14 @@
   "name": "pigeon-kx-helper",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
-    "test": "../test_rules/node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-pigeon --config ../firebase.json \"node --test test/kx-login.test.mjs\""
+    "test": "../test_rules/node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-pigeon --config ../firebase.json \"node --test --no-experimental-require-module test/kx-login.test.mjs\""
   },
   "dependencies": {
-    "firebase-admin": "^14.7.0",
+    "firebase-admin": "^13.10.0",
     "jose": "^6.3.1"
   }
 }

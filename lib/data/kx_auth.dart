@@ -17,9 +17,11 @@ const kxClientId = kIsWeb
     ? 'mMOZyfrERdYzuSSkYZufkQnuGZbOYSMe'
     : 'BbzFNIqPKsYwtJgMwrtgylblbaQTjttT';
 
-/// Address of `kx-helper/`, for example
-/// `https://your-project.vercel.app/api/kx-login`. See docs/SETUP.md.
-const kxHelperUrl = String.fromEnvironment('KX_HELPER_URL');
+/// Address of the deployed `kx-helper/`. See docs/SETUP.md.
+const kxHelperUrl = String.fromEnvironment(
+  'KX_HELPER_URL',
+  defaultValue: 'https://pigeon-kx.vercel.app/api/kx-login',
+);
 
 class KxException implements Exception {
   const KxException(this.message);

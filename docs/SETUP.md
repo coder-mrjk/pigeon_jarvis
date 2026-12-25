@@ -90,9 +90,14 @@ and one helper serves both the website and the phone app.
    npx vercel --prod
    ```
 
-5. Give the app the address, in every run and build command:
-   `--dart-define=KX_HELPER_URL=https://<project>.vercel.app/api/kx-login`.
-   Without it, the KX button says that KX sign-in is not switched on yet.
+5. Open `https://pigeon-kx.vercel.app/api/kx-login` in a browser. Error 405 is
+   right: the helper runs and only answers the app. Error 500 means that a
+   setting is missing or wrong; the project's Logs page on Vercel says which.
+
+The app already uses that address. For another one, change `kxHelperUrl` in
+`lib/data/kx_auth.dart`, or add `--dart-define=KX_HELPER_URL=...` to a build.
+Say no when Vercel offers to connect the Git repository: it would deploy `main`,
+which has no helper.
 
 KX accepts only these return addresses, so run the web app on port 5050:
 `http://localhost:5050/callback`, `https://ai-pigeon.web.app/callback`,
